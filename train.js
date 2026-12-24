@@ -316,7 +316,7 @@ function cabin(g,o){
  if(tun<.985&&blind<.985){(o.paint||world)(g);if(wallOn&&!o.paint)brick(g)}
  if(tun>.01){
   g.globalAlpha=tun;fill(g,"#0d0716",g=>g.rect(-HW-20,-H-20,HW*2+40,H+40));
-  const gap=300,o=(dist*7)%gap;for(let x=-floor(HW/gap)*gap-gap-o;x<HW+gap;x+=gap){fill(g,lg(g,x-60,0,x+60,0,"#ffc27a00","#ffc27a55","#ffc27a00"),g=>g.rect(x-60,-388,120,16))}
+  const gap=300,off=(dist*7)%gap;for(let x=-floor(HW/gap)*gap-gap-off;x<HW+gap;x+=gap){fill(g,lg(g,x-60,0,x+60,0,"#ffc27a00","#ffc27a55","#ffc27a00"),g=>g.rect(x-60,-388,120,16))}
   g.globalAlpha=1;
   if(o.q){const q=o.q;rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,560,800);rg.setTransform(2,0,0,2,280,760);rg.save();rg.beginPath();rg.rect(-140,-380,280,400);rg.clip();person(rg,o.qch||o.ch,q,t);rg.restore();
   rg.setTransform(1,0,0,1,0,0);rg.globalCompositeOperation="source-atop";rg.fillStyle="#1d4f8a59";rg.fillRect(0,0,560,800);rg.globalCompositeOperation="source-over";
