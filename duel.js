@@ -25,9 +25,23 @@ function home(){
  if(net)leaveNet();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;who=CH[set0.me.n?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Strangers on the night train love to talk. Some of what they tell you is real. Catch the liars, or become one.",{style:"margin-top:10px"}]);
- const D0=DAILY(),done=D0.n===today();const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Today's ride",done?D0.res.filter(x=>x).length+" out of 5":D0.n===today()-1&&D0.streak>1?D0.streak+" days in a row":"Same for everyone"],"go half gold",daily],...(CARS.length?[[["Walk the train",CARS.length+" carriages"],"go half star",()=>{audio();carriages()}]]:[]),[["Solo ride","Five strangers"],"go third",()=>board()],[["1v1","vs computer"],"go third",()=>{audio();pickRival()}],[["1v1","on one phone"],"go third",()=>{audio();pickPlayer(0)}]],6);if(any&&ONLINE){$("a1").querySelector("small").id="crowd";crowd()}
+ const D0=DAILY(),done=D0.n===today();const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Walk the train",CARS.length+" carriages, "+CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("quarter")],12);
+ $("acts").querySelector(".quarter").before(orig("full"));fit();if(any&&ONLINE){$("a1").querySelector("small").id="crowd";crowd()}
 }
 
+/* the first game, the one everything grew from. Its name and badge go wherever it does */
+function orig(cls=""){const p=el("p","orig "+cls);p.append(el("span","","No Such Thing"),el("b","","Original mode"));return p}
+/* every way to play it */
+function classicWays(size){
+ const D0=DAILY(),q=size=="quarter",day=D0.n===today()?D0.res.filter(x=>x).length+" out of 5":D0.n===today()-1&&D0.streak>1?D0.streak+" in a row":q?"Daily ride":"Same five for everyone";
+ return[[[q?"Today":"Today's ride",day],`go ${size} gold`,daily],[[q?"Solo":"Solo ride",q?"5 strangers":"Five strangers"],`go ${size}`,()=>board()],[["1v1",q?"computer":"vs computer"],`go ${size}`,()=>{audio();pickRival()}],[["1v1","one phone"],`go ${size}`,()=>{audio();pickPlayer(0)}]];
+}
+/* its own menu, reached from the first carriage */
+function classic(){
+ home();$("line").classList.remove("on");swap(0);
+ view(["p","","Someone tells you about something odd. Is it real, or did they make it up? Then it's your turn to lie.",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
+ buttons([...classicWays("half"),[["Play a friend online","Send one link"],"go full hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
+}
 /* ---------- setting up ---------- */
 function faces(sel,off,on){
  const d=document.createElement("div");d.className="faces";d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Character");
@@ -43,7 +57,7 @@ function roundsRow(){
 }
 const swap=i=>{who=CH[i];cur.y=40;mood="wait"};
 function pickRival(){
- view(["h2","","Pick your rival"]);const B=$("body");
+ view(["h2","","Pick your rival"]);const B=$("body");B.prepend(orig());
  const bio=document.createElement("p");bio.id="bio";const say=()=>{const R=RIVAL[set0.rival];bio.textContent="";const b=document.createElement("b");b.textContent=CH[set0.rival].n+", "+R.lv.toLowerCase()+". ";bio.append(b,R.bio);blindTo=R.blind?1:0;swap(set0.rival)};
  B.append(faces(()=>set0.rival,null,i=>{set0.rival=i;say()}),bio);say();
  const row=roundsRow();B.append(row);
@@ -52,7 +66,7 @@ function pickRival(){
 }
 function pickPlayer(p){
  blindTo=0;view(["h2","",p?"Player two":"Player one"],["input","f",null,{id:"name",maxLength:12,placeholder:"Name",value:set0.names[p],autocomplete:"off"}]);
- $("name").setAttribute("aria-label",p?"Player two's name":"Player one's name");
+ $("body").prepend(orig());$("name").setAttribute("aria-label",p?"Player two's name":"Player one's name");
  if(p&&set0.faces[1]===set0.faces[0])set0.faces[1]=(set0.faces[0]+1)%6;
  swap(set0.faces[p]);$("body").append(faces(()=>set0.faces[p],p?set0.faces[0]:null,i=>{set0.faces[p]=i;swap(i)}));if(p)$("body").append(roundsRow());
  const keep=()=>set0.names[p]=$("name").value.trim();
@@ -266,9 +280,9 @@ function result(){
  const D=duel,[a,b]=D.P,tie=a.pts==b.pts,w=a.pts>=b.pts?a:b,l=w===a?b:a,ai=D.mode!="human",N=D.mode=="net"&&net;D.over=true;record();hud(-1);
  if(ai)who=CH[D.rival];else who=CH[w.f];cur.y=50;mood=tie?"wait":ai?(w===a?"caught":"won"):"won";
  const head=tie?"Dead heat":w.n=="You"?"You win!":w.n+" wins",best=[a,b].filter(p=>p.best).map(p=>(p.n=="You"?"Your":p.n+"'s")+" best lie: "+p.best+".").join(" ");
- view(["h2","",head],["p","",w.pts+" to "+l.pts+"."+(D.extra?" It took a decider.":"")+(best?" "+best:""),{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=head+", "+w.pts+" to "+l.pts;
+ view(["h2","",head],["p","",w.pts+" to "+l.pts+"."+(D.extra?" It took a decider.":"")+(best?" "+best:""),{style:"margin-top:8px;font-size:18px"}]);$("body").prepend(orig());$("live").textContent=head+", "+w.pts+" to "+l.pts;
  if(!tie&&(!ai||w===a))[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
- const txt="No Such Thing, 1v1\n"+a.n+" "+a.pts+" - "+b.pts+" "+b.n+(best?"\n"+best:"");
+ const txt="No Such Thing (original mode), 1v1\n"+a.n+" "+a.pts+" - "+b.pts+" "+b.n+(best?"\n"+best:"");
  buttons([["Share","",x=>shareIt(x,txt+"\nCan you tell when I'm lying?",SITE)],["Menu","",home],["Rematch","go",x=>{if(!N)return startDuel(D.mode);N.want=N.g+1;x.textContent="Asked";x.disabled=true;beat(N);rematch(N)}]]);
  aftermath();fit();
  if(N){const p=document.createElement("p");p.id="rm";p.className="note";$("body").append(p);lull();fit()}

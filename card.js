@@ -68,7 +68,7 @@ function person_(B,x,id,L,o){
  const back=el("button","back","Back");back.onclick=()=>openBook();const r=tale(L);
  B.append(el("header","","",back,x),el("section","pass duo","",el("div","","",face_(ME.f),el("b","",r.w),el("span","","You")),el("i","","vs"),el("div","","",face_(o.f),el("b","",r.l),el("span","",o.n))));
  B.append(el("p","",`Played ${times(L.length)}. ${lead(id,o.n)}${r.d?` ${r.d} ended level.`:""}`));
- L.forEach((g,i)=>{const d=el("details","game","",el("summary","","",el("strong",g.a>g.b?"up":g.a<g.b?"down":"",g.a>g.b?"Won":g.a<g.b?"Lost":"Level"),el("b","",`${g.a} to ${g.b}`),el("small","",(g.m?(carOf(g.m)?.name||"Another carriage")+", ":"")+day(g.at))));d.open=i==0&&!g.m;
+ L.forEach((g,i)=>{const d=el("details","game","",el("summary","","",el("strong",g.a>g.b?"up":g.a<g.b?"down":"",g.a>g.b?"Won":g.a<g.b?"Lost":"Level"),el("b","",`${g.a} to ${g.b}`),el("small","",(g.m?(carOf(g.m)?.name||"Another carriage"):"No Such Thing")+", "+day(g.at))));d.open=i==0&&!g.m;
   const ol=el("ol");for(const[w,n,lie,ok,p,dis]of g.t){const T1=w?o.n:"You",C=w?"you":o.n,big=C=="you"?"You":C;
    ol.append(el("li","",`${T1} ${lie?"made up":"told the truth about"} ${n}. ${big} ${dis?"disputed it, so nobody scored":ok?lie?"caught it":"believed it":lie?"believed it":"doubted it"}.`,el("em",(ok?!w:w)?"down":"up",dis?"0":`+${p} ${(ok?w:!w)?"you":o.n}`)))}
   if(g.m)ol.append(el("li","",`Played in ${carOf(g.m)?.name||"another carriage"}.`));d.append(ol);B.append(d)});

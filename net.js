@@ -92,9 +92,9 @@ function meRow(){const i=document.createElement("input");Object.assign(i,{id:"na
 function asMe(x){ME.f=x;saveMe();swap(x);const p=$("as");if(p){p.textContent="Choose your character: ";const b=document.createElement("b");b.textContent=CH[x].n;p.append(b)}$("mine")?.mark()}
 /* which game to send: the stories, or any carriage two people can play */
 function gameRow(mode){
- const L=[{id:"",name:"True or false"},...CARS.filter(c=>c.versus)];if(L.length<2)return[];
+ const L=[{id:"",name:"No Such Thing"},...CARS.filter(c=>c.versus)];if(L.length<2)return[];
  const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");
- for(const c of L){const b=el("button","",c.name);b.setAttribute("role","radio");b.setAttribute("aria-checked",c.id===mode);b.onclick=()=>{if(c.id===mode)return;tone(560,.06,.1);const G=$("game");c.id?G.dataset.car=c.id:delete G.dataset.car;invite(c.id)};d.append(b)}
+ for(const c of L){const b=el("button","",c.name);if(!c.id)b.append(el("b","badge","Original mode"));b.setAttribute("role","radio");b.setAttribute("aria-checked",c.id===mode);b.onclick=()=>{if(c.id===mode)return;tone(560,.06,.1);const G=$("game");c.id?G.dataset.car=c.id:delete G.dataset.car;invite(c.id)};d.append(b)}
  return[d];
 }
 function invite(mode=""){
@@ -114,7 +114,7 @@ function visit(key){
  buttons([["Join the match","go",()=>{audio();store("nst-set",set0);const N=net;N.n=nick();N.f=set0.me.f;N.join=true;keep(N);share(N);beat(N);joining(N)}]]);
 }
 const joining=N=>{if(!N.log.length){view(["h2","","You're in"],["p","","",{id:"say",style:"margin-top:8px"}]);$("acts").innerHTML="";N.since=now();lull()}};
-function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f);h.replaceChildren(c,el("span","",N.peer.n+" challenges you"));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%6);fit()}}
+function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f);h.replaceChildren(c,el("span","",N.peer.n+" challenges you"));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}else if(!$("body").querySelector(".orig"))$("body").prepend(orig());if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%6);fit()}}
 function tooLate(n){view(["h2","","This match is taken"],["p","",n+" is already playing someone. If that was you, open the link in the browser you used before.",{style:"margin-top:8px"}]);buttons([["Menu","",home],["Make my own","go",()=>{audio();invite()}]])}
 function arrived(N){[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.09));startNet(N)}
 

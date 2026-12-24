@@ -65,7 +65,7 @@ function strangers(want="any"){
  view(["h2","","Play a stranger"],["p","","You see each other's characters, never names. No typing, only faces and ready-made lines.",{style:"margin-top:6px"}]);
  const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",opts[i].id===want));
  for(const c of opts){const b=el("button","",c.name);b.setAttribute("role","radio");b.onclick=()=>{want=c.id;tone(560,.06,.1);mark()};d.append(b)}mark();
- const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));swap(ME.f);
+ const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));{const p=orig("small_");p.append(el("i","","needs typing, so it's for friends only"));$("body").append(p)}swap(ME.f);
  buttons([["Back","",home],["Find someone","go",()=>{audio();queueUp(want)}]]);crowd();fit();
 }
 async function queueUp(want){

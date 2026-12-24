@@ -2,7 +2,7 @@
 /* A mode calls carriage({...}) once. See MODES.md for the whole contract. */
 const CARS=[];let car=null,run=null,link=null;
 const carriage=o=>{CARS.push(o);CARS.sort((a,b)=>a.no-b.no);if(o.theme){const T={paper:"paper",paper2:"paper2",ink:"ink",hot:"tomato",cool:"teal",good:"mint"};css(`#game[data-car="${o.id}"]{${Object.entries(o.theme).filter(([k])=>T[k]).map(([k,v])=>`--${T[k]}:${v}`).join(";")}}`)}return o};
-const carOf=id=>CARS.find(c=>c.id===id);
+const carOf=id=>CARS.find(c=>c.id===id&&!c.classic);
 /* style rules for a mode. Prefix every selector with #game[data-car=yourid] */
 function css(txt){const s=document.createElement("style");s.textContent=txt;document.head.append(s)}
 
@@ -120,9 +120,9 @@ function go_(d){const n=cl(at_+d,0,CARS.length-1);if(n===at_)return;at_=n;hiss(.
 function showCar(){
  const c=CARS[at_],b=BOOK_()[c.id];$("game").dataset.car=c.id;
  topbar(el("ol","dots","",...CARS.map((_,i)=>el("li",i===at_?"on":""))));
- view(["p","",`Carriage ${c.no}. ${c.genre}`,{id:"who"}],["h2","",c.name],["p","",c.line,{style:"margin-top:6px"}],["p","note",b?`Best ${b.best.toLocaleString()}${b.medal?", "+MEDAL[b.medal]+" stamp":""}. Boarded ${times(b.plays)}.`:"You haven't been in here yet."]);$("live").textContent=c.name+". "+c.genre+". "+c.line;
- const L=[["Back","arrow",()=>go_(-1)],["Step inside","go",()=>doors(()=>enterCar(c))],["Next","arrow",()=>go_(1)]];
- if(c.versus)L.push([["Play a friend online","Send one link"],"wide pal",ONLINE?()=>{audio();const id=c.id;leaveCar();invite(id)}:SITE]);
+ view(["p","",c.classic?"":`Carriage ${c.no}. ${c.genre}`,{id:"who"}],["h2","",c.name],["p","",c.line,{style:"margin-top:6px"}],["p","note",c.classic?"The game that started it all.":b?`Best ${b.best.toLocaleString()}${b.medal?", "+MEDAL[b.medal]+" stamp":""}. Boarded ${times(b.plays)}.`:"You haven't been in here yet."]);$("live").textContent=c.name+". "+c.genre+". "+c.line;if(c.classic){const b=el("b","badge solo","Original mode");b.id="who";$("who").replaceWith(b)};
+ const L=[["Back","arrow",()=>go_(-1)],["Step inside","go",()=>doors(()=>c.classic?classic():enterCar(c))],["Next","arrow",()=>go_(1)]];
+ if(c.versus||c.classic)L.push([["Play a friend online","Send one link"],"wide pal",ONLINE?()=>{audio();const id=c.classic?"":c.id;leaveCar();invite(id)}:SITE]);
  buttons(L,3);$("acts").style.gridTemplateColumns="minmax(0,2fr) minmax(0,5fr) minmax(0,2fr)";$("a0").disabled=at_==0;$("a2").disabled=at_==CARS.length-1;fit();
 }
 cv.addEventListener("pointerdown",e=>{if(scene&&!car&&!net)drag={x:e.clientX,dx:0}});
@@ -155,15 +155,15 @@ function dare(c,seed,sc,b,share){
  if(navigator.share)navigator.share({title:"No Such Thing",text:txt,url}).catch(e=>{if(e&&e.name!="AbortError")copy()});else copy();
 }
 function openRide(){
- const m=location.hash.match(/^#ride-([a-z]{2,12})-([a-z0-9]{4,12})-(\d{1,7})-([^-]{0,80})$/);if(location.hash=="#daily"){history.replaceState(null,"",location.pathname);home();const d=DAILY();if(d.n===today()){who=CH[1];daily();return true}view(["p","","The ride of the day",{id:"who"}],["h2","",`Ride ${today()}`],["p","","Five strangers, the same five for everyone. Who is lying? You get one go.",{style:"margin-top:6px"}]);buttons([["Menu","",home],["Get on","go",daily]]);return true}
+ const m=location.hash.match(/^#ride-([a-z]{2,12})-([a-z0-9]{4,12})-(\d{1,7})-([^-]{0,80})$/);if(location.hash=="#daily"){history.replaceState(null,"",location.pathname);home();const d=DAILY();if(d.n===today()){who=CH[1];daily();return true}view(["h2","",`Ride ${today()}`],["p","","Five strangers, the same five for everyone. Who is lying? You get one go.",{style:"margin-top:6px"}]);$("body").prepend(orig());buttons([["Menu","",home],["Get on","go",daily]]);return true}
  if(!m||!carOf(m[1])&&m[1]!="solo")return false;let n="A friend";try{n=tidy(decodeURIComponent(m[4]),12)||n}catch{}
- if(m[1]=="solo"){const s=min(5,+m[3]);history.replaceState(null,"",location.pathname);home();view(["p","","You've been challenged",{id:"who"}],["h2","",`${n} got ${s} out of 5`],["p","","Five strangers, some of them lying. You get the exact same five. Beat it.",{style:"margin-top:6px"}]);buttons([["Menu","",home],["Take it on","go",()=>board({seed:m[2],beat:{n,score:s}})]]);return true}
+ if(m[1]=="solo"){const s=min(5,+m[3]);history.replaceState(null,"",location.pathname);home();view(["p","","You've been challenged",{id:"who"}],["h2","",`${n} got ${s} out of 5`],["p","","Five strangers, some of them lying. You get the exact same five. Beat it.",{style:"margin-top:6px"}]);$("body").prepend(orig());buttons([["Menu","",home],["Take it on","go",()=>board({seed:m[2],beat:{n,score:s}})]]);return true}
  const c=carOf(m[1]),score=+m[3];history.replaceState(null,"",location.pathname);carriages(CARS.indexOf(c));$("game").classList.add("live");topbar();
  view(["p","","You've been challenged",{id:"who"}],["h2","",`${n} got ${score.toLocaleString()}`],["p","",`That was in ${c.name}. You get the exact same ride. Beat it.`,{style:"margin-top:6px"}]);
  buttons([["Menu","",home],["Take it on","go",()=>{audio();doors(()=>enterCar(c,{seed:m[2],beat:{n,score}}))}]]);return true;
 }
 /* stamps on the player card */
-function stamps(){const B=BOOK_();return el("div","stamps","",...CARS.map(c=>{const b=B[c.id];return el("div","m"+(b?b.medal:0),"",el("b","",b?b.best.toLocaleString():"-"),el("span","",c.name))}))}
+function stamps(){const B=BOOK_();return el("div","stamps","",...CARS.filter(c=>!c.classic).map(c=>{const b=B[c.id];return el("div","m"+(b?b.medal:0),"",el("b","",b?b.best.toLocaleString():"-"),el("span","",c.name))}))}
 
 /* --- online play for modes --- */
 /* link is what a mode sees of the other player. versus:{start(link),sync(link),signal(data,link)?,clean(move),status(text)?} */
@@ -194,3 +194,12 @@ function finaleNet(o){
  const[a,b]=duel.P;view(["h2","",o.head],["p","",o.text,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=o.head+". "+o.text;$("body").append(...(o.extra||[]));
  buttons([["Menu","",home],["Rematch","go",x=>link.rematch(x)]]);aftermath();const p=el("p","note");p.id="rm";$("body").append(p);if(a.pts>b.pts)[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));lull();fit();
 }
+
+/* --- the first carriage is the original game --- */
+{let q=null;const beat=()=>t%9;
+carriage({id:"classic",no:0,classic:true,name:"No Such Thing",genre:"Original mode",line:"Strangers tell you odd things. Some are real, some are lies. Catch the lies, then tell your own.",
+ poster(g,dt){
+  if(!q){q=actor(CH[0],{mood:"talk"});q.n=0}const b=beat(),n=floor(t/9)%6;if(n!==q.n){q.n=n;q.ch=CH[n]}
+  q.talk=b<3.4?1:0;q.mood=b<3.4?"talk":"wait";q.step(dt);const k=calm?(b>4.2&&b<7.6?1:0):cl((b-3.8)/.35)*cl((7.8-b)/.35),r=cl((b-4.7)/.3),o=tun,e=q.e,G={c:1.250,o:.8,mw:33,grin:1,ba:1,bl:-.1,bR:-.1,lid:.3,px:0,py:0,pup:.6,tilt:.13,hy:2},f={...e};for(const i in G)f[i]=mix(e[i],G[i],r);
+  tun=k;cabin(g,{ch:q.ch,e,q:f});tun=o;
+ }})}

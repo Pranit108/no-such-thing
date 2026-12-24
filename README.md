@@ -6,16 +6,24 @@ Play: https://pranit108.github.io/no-such-thing/
 
 ## Modes
 
+### No Such Thing (original mode)
+
+Someone tells you about something odd. Is it real, or did they make it up? Then it's your turn to lie.
+
 - **Play a friend online:** one invite link, no sign-up
-- **Play a stranger:** a queue that pairs you with whoever is waiting, with a live count of who's on
 - **Today's ride:** the same five strangers for everyone, once a day
 - **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
 - **1v1 vs computer** and **1v1 on one phone**
+
+### Play a stranger
+
+A queue that pairs you with whoever is waiting, for Dead Man's Dice or Face the Music, with a live count of who's on.
 
 ### Walk the train
 
 | Carriage | What it is |
 |---|---|
+| No Such Thing | The original mode |
 | The Last Course | A murder mystery. Find two stories that can't both be true |
 | Not Them | Horror. After each tunnel, is that still the same person? |
 | Dead Man's Dice | A western bluffing game with a stare-down, solo or online |

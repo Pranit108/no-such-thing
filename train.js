@@ -326,7 +326,7 @@ function cabin(g,o){
   for(const q of[52,WW-52])line(g,"#7c2f4d",2.500,g=>{g.moveTo(WX+x+q,WY);g.lineTo(WX+x+q,WY+B)});fill(g,"#ffc27a",g=>g.rect(WX+x,WY+B-5,WW,7));line(g,"#ffe8ec",2,g=>{g.moveTo(WX+x+WW/2,WY+B);g.lineTo(WX+x+WW/2+sin(t*2)*2,WY+min(B+18,WH))})})}
  g.globalAlpha=.1;eachBay(x=>fill(g,"#fff",g=>{g.moveTo(WX+x+150,WY);g.lineTo(WX+x+190,WY);g.lineTo(WX+x+80,WY+WH);g.lineTo(WX+x+40,WY+WH);g.moveTo(WX+x+204,WY);g.lineTo(WX+x+214,WY);g.lineTo(WX+x+104,WY+WH);g.lineTo(WX+x+94,WY+WH)}));g.globalAlpha=1;
  g.restore();
- g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(still,0,0);g.restore();
+ g.drawImage(still,-cx/u,-by/u,w/u,h/u);
  curtains(g);rack(g);
  seats(g);
  g.save();g.translate(-64+sway*.6,2);dot(g,"#6a122f66",-16,-150,72,84);if(o.draw)o.draw(g);else if(o.ch){person(g,o.ch,e,t);if(o.fly){g.translate(e.x+e.hx,e.y+e.hy);o.fly(g)}}g.restore();
@@ -417,7 +417,7 @@ function daily(){const d=DAILY();audio();if(d.n===today())return ticket(d);board
 function ticket(d){
  $("line").classList.remove("on");$("stamp").className="";$("top").dataset.m="ride";const n=d.res.filter(x=>x).length,h=24-new Date().getHours();
  view(["h2","",`Ride ${d.n}: ${n} out of 5`],["div","res",null,{style:"margin-top:12px"}],["p","",(d.streak>1?`${d.streak} days in a row. `:"")+`Five new strangers in ${h==1?"under an hour":"about "+h+" hours"}.`,{style:"margin-top:10px;font-size:18px"}]);
- dots_($("body").querySelector(".res"),d.res);mood=n>2?"glad":"wait";$("live").textContent=`Ride ${d.n}, ${n} out of 5`;
+ dots_($("body").querySelector(".res"),d.res);$("body").prepend(orig());mood=n>2?"glad":"wait";$("live").textContent=`Ride ${d.n}, ${n} out of 5`;
  buttons([[["Share","Same five for everyone"],"go wide",b=>shareIt(b,`No Such Thing, ride ${d.n}\n${d.res.map(x=>x?"🟢":"🔴").join("")} ${n}/5${d.streak>1?`\n${d.streak} days in a row`:""}`,SITE+"#daily")],["Menu","",home],["Solo ride","",()=>board()]],2);
 }
 const dots_=(r,res)=>{r.setAttribute("role","img");r.setAttribute("aria-label",res.filter(x=>x).length+" of 5 right");r.innerHTML=res.map(x=>`<i class="${x?"y":"n"}"></i>`).join("")};
@@ -473,6 +473,7 @@ function finish(){
  if(ride.beat){const d=n-ride.beat.score;$("body").append(el("p","note",d>0?`You beat ${ride.beat.n}, who got ${ride.beat.score}.`:d<0?`${ride.beat.n} got ${ride.beat.score}. Still ahead of you.`:`Level with ${ride.beat.n}.`))}
  const go=[["Menu","",home],["Ride again","go",()=>board()]];
  if(ride.day)return buttons([["See my ticket","go",()=>ticket(DAILY())]]);
- const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 on the night train ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],2);
+ $("body").prepend(orig());
+ const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 in No Such Thing (original mode) ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],2);
 }
 
