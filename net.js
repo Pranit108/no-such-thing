@@ -145,14 +145,15 @@ function waiting(N,ph){
 }
 /* keeps every waiting screen honest about whether the other person is there */
 function lull(){
- const N=net,s=$("say");if(!N)return;const P=N.peer||{at:0,n:duel?duel.P[1].n:"your friend"},up=N.relays.some(r=>r.ok),n=P.n,away=now()-P.at>14000;
+ const N=net,s=$("say");if(!N)return;const P=N.peer||{at:0,n:duel?duel.P[1].n:"your friend"},up=N.relays.some(r=>r.ok),n=P.n,dead="Can't connect on this network. Try mobile data or a different Wi-Fi.",away=now()-P.at>14000;
+ if(up)N.lost=0;else N.lost=N.lost||now();const off=t=>!up&&now()-N.lost>15000?dead:t;
  $("h1").style.opacity=duel&&(away||P.bye)?.5:1;
- if(!duel){if($("url")&&s)s.textContent=up?away?"Waiting for them to open it. You can leave this page and come back.":"They've opened the link! Waiting for them to join.":"Connecting...";
-  else if(N.join&&s)s.textContent=!up?"Connecting...":away&&now()-(N.since||0)>5000?"Waiting for "+n+" to come back to the game. They may still be in the chat where they sent the link.":"Starting...";return}
+ if(!duel){if($("url")&&s)s.textContent=up?away?"Waiting for them to open it. You can leave this page and come back.":"They've opened the link! Waiting for them to join.":off("Connecting...");
+  else if(N.join&&s)s.textContent=!up?off("Connecting..."):away&&now()-(N.since||0)>5000?"Waiting for "+n+" to come back to the game. They may still be in the chat where they sent the link.":"Starting...";return}
  if(N.over){const r=$("rm");if(r)r.textContent=P.bye?n+" has left.":P.want>N.g?n+" wants a rematch.":"";return}
  if(N.at!==N.seen||N.busy||!s||!N.lull||$("a0")&&!P.bye)return;
  if(P.bye){if(!$("a0")){s.textContent=n+" left the match.";buttons([["Menu","go",home]])}return}
- s.textContent=!up?"Reconnecting...":away?n+" is away. The match carries on when they're back.":P.ty?n+" is typing...":N.lull+"...";
+ s.textContent=!up?off("Reconnecting..."):away?n+" is away. The match carries on when they're back.":P.ty?n+" is typing...":N.lull+"...";
 }
 /* both have to ask; the page that made the link deals the new match */
 function rematch(N){if(!N.role&&N.over&&N.want>N.g&&N.peer?.want>N.g){N.g++;N.log=[N.log[0]];N.secret=null;keep(N);share(N);arrived(N)}}
