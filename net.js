@@ -41,17 +41,17 @@ function relay(url,id,topic,hear,change){
 
 /* role 0 made the link, role 1 opened it. Both keep the same list of moves; the longer list wins */
 async function connect(o){
- const N=net={g:1,log:[],secret:null,join:false,...o,seen:0,busy:false,at:-1,ty:0,want:0,peer:null,host:"",over:false,relays:[]};
+ const N=net={g:1,log:[],secret:null,join:false,sent:[],talk:[],got:0,em:{i:0,k:""},emSeen:null,...o,seen:0,busy:false,at:-1,ty:0,want:0,peer:null,host:"",over:false,relays:[]};
  N.aes=await crypto.subtle.importKey("raw",await digest("nst key "+N.key),"AES-GCM",false,["encrypt","decrypt"]);
  const topic="nosuchthing/"+hex((await digest("nst room 2 "+N.key)).slice(0,12));if(net!==N)return;
  N.relays=RELAYS.map(x=>relay(x,"nst"+N.u.slice(0,8),topic,(t,p)=>hear(N,t,p),()=>{if(N.relays.some(r=>r.ok)){share(N);beat(N)}lull()}));
  N.tick=setInterval(()=>{beat(N);lull()},4000);keep(N);
 }
-const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join});
+const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em});
 async function post(N,t,o,hold){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},N.aes,enc.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);for(const r of N.relays)r.send(t,m,hold)}
 const beat=N=>post(N,"h"+N.role,facts(N));
-const share=N=>post(N,""+N.role,{...facts(N),log:N.log},true);
-const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join});
+const share=N=>post(N,""+N.role,{...facts(N),log:N.log,sent:N.sent},true);
+const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join,sent:N.sent,talk:N.talk,got:N.got});
 /* never trust the shape of what arrives */
 const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,5);return k=="start"?{k,u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f)}))}
  :k=="claim"?{k,n:tidy(e.n,30)||"Nameless Thing",c:KINDS.includes(e.c)?e.c:"an animal",h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
@@ -69,7 +69,7 @@ async function hear(N,t,p){
   if(begin)N.secret=null;keep(N);if(document.hidden)document.title="Your move! No Such Thing";
   if(begin)arrived(N);else{tone(740,.1,.1);moved(N)}
  }else if(o.g<N.g||o.g===N.g&&(o.len|0)<N.log.length){if(now()-(N.told||0)>1200){N.told=now();share(N)}}
- rematch(N);if(fresh)greet(N);lull();
+ if(net===N)hearChat(N,o,t[0]=="h");rematch(N);if(fresh)greet(N);lull();
 }
 function move(N,e){N.log.push(clean(e));N.ty=0;keep(N);share(N);moved(N)}
 /* a turn is six moves: claim, ask, answer, call, reveal, ok */
@@ -160,7 +160,7 @@ function rematch(N){if(!N.role&&N.over&&N.want>N.g&&N.peer?.want>N.g){N.g++;N.lo
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){document.title="No Such Thing";if(net){net.relays.forEach(r=>r.wake());beat(net)}}});
 function openLink(){
  const m=ONLINE&&location.hash.match(/^#play-([a-z2-9]{16})$/);if(!m)return false;
- const o=store("nst-room2");if(!o||o.key!==m[1]){visit(m[1]);return true}
+ unread=0;const o=store("nst-room2");if(!o||o.key!==m[1]){visit(m[1]);return true}
  connect(o);if(o.log.length)startNet(net);else if(o.role)joining(net);else lobby();return true;
 }
 if(ONLINE)addEventListener("hashchange",()=>location.reload());

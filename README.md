@@ -12,6 +12,8 @@ Play: https://pranit108.github.io/no-such-thing/
 
 On your turn you can tell the true story you're dealt, tell your own true one, or make one up. If your friend doubts your own true story, they can look it up and dispute it once per match.
 
+In 1v1 against the computer or a friend online, emotes make your character act out a face on the other player's screen, and there is a small chat window.
+
 ## Files
 
 There is no build step. Everything is plain HTML, CSS and JavaScript.
@@ -23,6 +25,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `train.js` | The train, the characters, animation and sound |
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `net.js` | Invite links and the live online match |
+| `chat.js` | Emotes, chat, and how the computer rivals answer back |
 | `start.js` | Starts the game |
 | `card.jpg` | The picture shown when the link is shared |
 

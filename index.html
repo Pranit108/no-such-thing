@@ -66,6 +66,40 @@ dialog h2{font:400 23px/1.1 "Bowlby One",Impact,sans-serif;margin:0 0 6px}dialog
 dialog div{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 dialog button{min-height:50px;border-radius:12px;background:var(--paper2);box-shadow:inset 0 0 0 2px var(--ink)}
 dialog button+button{background:var(--tomato);color:#fff;box-shadow:none}
+#top{z-index:3}
+#top [hidden]{display:none!important}
+#tools{position:absolute;right:8px;top:calc(100% + 8px);display:grid;gap:8px}
+#tools button{position:relative;width:44px;height:44px;border-radius:50%;background:#2a0f2ee6;color:#ffd6de;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #ffffff26}
+#tools button[aria-expanded=true]{background:#ffd6de;color:#35123a}
+#tools svg{width:24px;height:24px}
+#dot{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--tomato);color:#fff;font:700 13px/20px Barlow,sans-serif;font-style:normal;text-align:center}
+#tray{position:absolute;right:60px;top:calc(100% + 8px);display:grid;grid-template-columns:repeat(4,54px);gap:8px;padding:10px;border-radius:20px;background:#2a0f2ef2;box-shadow:inset 0 0 0 2px #ffffff26;animation:pop .2s both}
+#tray button{width:54px;height:54px;border-radius:50%;padding:0;overflow:hidden;transition:transform .12s}
+#tray button:hover{transform:scale(1.1)}#tray button:active{transform:scale(.92)}
+#tray canvas{width:100%;height:100%;display:block}
+#hud .chip canvas{position:relative;z-index:1}
+#hud .boing{animation:boing 2.6s both;transform-origin:20% 10%;box-shadow:0 0 0 2px #ffd6de}
+#hud .chip.on canvas.boing{box-shadow:0 0 0 2px #ffc27a}
+@keyframes boing{0%{transform:scale(1)}10%{transform:scale(2.7)}16%{transform:scale(2.3)}88%{transform:scale(2.3)}100%{transform:scale(1)}}
+#bub{position:absolute;right:62px;top:calc(100% + 14px);max-width:min(200px,48vw);padding:10px 14px;border-radius:18px;background:#fff;color:var(--ink);font-size:16px;line-height:1.25;overflow-wrap:anywhere;cursor:pointer;filter:drop-shadow(0 3px 0 #2a0f2e66)}
+#bub::after{content:"";position:absolute;left:20px;top:calc(100% - 3px);border:11px solid #0000;border-top-color:#fff;border-left-color:#fff;border-bottom:0;border-right-width:8px}
+#bub.in{animation:pop .25s cubic-bezier(.3,1.7,.5,1) both}
+#chat{position:absolute;right:60px;top:calc(100% + 8px);width:248px;height:clamp(190px,calc(100vh - var(--ph,280px) - 84px),320px);display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #2a0f2e;animation:pop .2s both}
+#chat header{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#ffd6de;padding-left:14px;font-size:16px;flex:none}
+#chat header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatX{width:44px;height:40px;display:grid;place-items:center}#chatX svg{width:16px;height:16px}
+#msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:10px;display:flex;flex-direction:column;gap:6px;min-height:0}
+#msgs p{margin:0;padding:7px 12px;border-radius:15px 15px 15px 4px;background:#fff;align-self:flex-start;max-width:86%;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+#msgs p:first-child{margin-top:auto}
+#msgs p.me{align-self:flex-end;background:var(--teal);color:#fff;border-radius:15px 15px 4px 15px}
+#msgs p.none{background:none;color:#7c3a6c;align-self:center;margin:auto}
+#chat.busy #msgs::after{content:"...";align-self:flex-start;padding:2px 14px 8px;border-radius:15px;background:#fff;font-weight:700}
+#say2{flex:none;display:flex;gap:6px;padding:6px 8px;border-top:2px solid #e9a9b8}
+#msg{flex:1;height:44px;border:2px solid var(--ink);border-radius:22px;padding:0 14px;background:#fff;color:var(--ink);font:600 16px Barlow,system-ui,sans-serif}
+#msg:focus{outline:3px solid var(--teal);outline-offset:1px}
+#say2 button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tomato);color:#fff;display:grid;place-items:center}
+#say2 svg{width:20px;height:20px}
+@media(max-width:599px){#chat{width:calc(100vw - 76px);height:var(--ch,190px)}#chat #msgs{padding:8px 10px}#chat header{display:none}}
 </style>
 
 <main id="game">
@@ -75,6 +109,17 @@ dialog button+button{background:var(--tomato);color:#fff;box-shadow:none}
 <div id="hud"><div class="chip" id="h0"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div><div id="rnd"></div><div class="chip r" id="h1"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div></div>
 <ol id="line" aria-label="Stops"></ol>
 <button id="mute" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+<div id="tools" hidden>
+<button id="emoB" aria-label="Emotes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 4 8 0M9 9.200v.6M15 9.200v.6"/></svg></button>
+<button id="chatB" aria-label="Chat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11h-9l-4 4v-4H4z"/><path d="M8 9.500h8M8 12.500h5"/></svg><i id="dot" hidden></i></button>
+</div>
+<div id="tray" role="group" aria-label="Emotes" hidden></div>
+<div id="bub" hidden></div>
+<section id="chat" aria-label="Chat" hidden>
+<header><b id="chatN"></b><button id="chatX" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<div id="msgs" aria-live="polite"></div>
+<form id="say2"><input id="msg" maxlength="120" placeholder="Say something" aria-label="Message" autocomplete="off" enterkeyhint="send"><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></form>
+</section>
 </div>
 
 <style>
@@ -152,10 +197,11 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 </main>
 
 <script>const SITE="https://pranit108.github.io/no-such-thing/";</script>
-<script src="stories.js?v=8f1c8ec2"></script>
-<script src="train.js?v=8f1c8ec2"></script>
-<script src="duel.js?v=8f1c8ec2"></script>
-<script src="net.js?v=8f1c8ec2"></script>
-<script src="start.js?v=8f1c8ec2"></script>
+<script src="stories.js?v=5d5d38de"></script>
+<script src="train.js?v=5d5d38de"></script>
+<script src="duel.js?v=5d5d38de"></script>
+<script src="net.js?v=5d5d38de"></script>
+<script src="chat.js?v=5d5d38de"></script>
+<script src="start.js?v=5d5d38de"></script>
 </body>
 </html>

@@ -91,6 +91,7 @@ function eye(g,c,e,s){
  if(op<.14){const hp=e.hap;line(g,"#35123a",4.500,g=>{g.moveTo(x-12,y+3*hp);g.quadraticCurveTo(x,y+(hp?-11:7),x+12,y+3*hp)});return}
  dot(g,c.sh,x,y+1,R+2.500,ry+2.500);dot(g,"#fff",x,y,R,ry);
  g.save();g.beginPath();g.ellipse(x,y,R,ry,0,0,T);g.clip();
+ if(e.hrt>.3){heart(g,"#ff3d62",x,y+1,10.500*cl(e.hrt,0,1.100));dot(g,"#ffd6de",x-3.500,y-3.500,2);g.restore();return}
  const px=x+e.px*7,py=y+e.py*7,r=6.500*e.pup;dot(g,"#2a0f2e",px,py,r);dot(g,"#fff",px+2.200,py-2.600,r*.33);
  fill(g,c.sh,g=>g.rect(x-20,y-ry-24,40,24+ry*2*e.lid));g.restore();
  if(c.lash)line(g,"#35123a",4,g=>{const q=y-ry+ry*2*e.lid;g.moveTo(x-12*s,q+5);g.quadraticCurveTo(x,q-5,x+15*s,q-3)});
@@ -138,7 +139,35 @@ function person(g,c,e,t){
 }
 
 /* ---------- faces: every value is a spring ---------- */
-const BASE={x:0,y:0,hx:0,hy:0,tilt:0,ol:1,or:1,lid:.08,px:0,py:0,pup:1,bl:0,bR:0,ba:0,c:.2,o:0,mw:20,sk:0,sw:0,blush:0,tng:0,grin:0};
+const BASE={x:0,y:0,hx:0,hy:0,tilt:0,ol:1,or:1,lid:.08,px:0,py:0,pup:1,bl:0,bR:0,ba:0,c:.2,o:0,mw:20,sk:0,sw:0,blush:0,tng:0,grin:0,hrt:0};
+/* emotes: a whole-face expression for a couple of seconds */
+const EMO_T=2.600;let emo=null,chat_=0;
+const EMO={
+ laugh:t=>({c:1,o:.8,mw:29,ol:0,or:0,bl:.7,bR:.7,hy:abs(sin(t*10))*-10,tilt:sin(t*5)*.09,blush:.4}),
+ love:t=>({c:1,mw:25,o:.25,hrt:1,ol:1.250,or:1.250,bl:.7,bR:.7,blush:1,tilt:sin(t*3)*.12,hy:sin(t*6)*3,lid:0}),
+ shock:t=>({ol:1.350,or:1.350,pup:.45,o:.85,c:-.1,mw:12,bl:1.400,bR:1.400,lid:0,y:-10,hx:sin(t*40)*1.200}),
+ cry:t=>({c:-1,o:.35,mw:20,ol:.45,or:.45,lid:.1,py:.3,ba:-1.200,bl:.6,bR:.6,blush:.7,hy:4+sin(t*13)*2,tilt:sin(t*2.500)*.06}),
+ angry:t=>({ba:1.300,bl:-.5,bR:-.5,lid:.32,c:-.85,mw:20,o:.12,blush:1,pup:.7,px:0,py:0,hx:sin(t*32)*2.500,hy:3}),
+ smug:t=>({lid:.46,c:.75,mw:21,sk:.8,bl:-.1,bR:1.300,px:-.3,py:0,tilt:.13+sin(t*2)*.03,hy:-2}),
+ tongue:t=>({tng:1+sin(t*14)*.12,c:.8,o:.12,mw:22,ol:0,or:1.250,bl:-.2,bR:1,px:0,tilt:-.14+sin(t*7)*.05}),
+ sleep:t=>({ol:0,or:0,c:-.05,o:.16+.14*sin(t*2.200),mw:13,tilt:.2,hy:10+sin(t*2.200)*4,hx:6,bl:-.2,bR:-.2})
+};
+const joy=k=>k=="laugh"||k=="tongue"?1:0;
+const heart=(g,c,x,y,s)=>fill(g,c,g=>{g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.500,y-s*.1,x-s*.7,y-s*1.100,x,y-s*.3);g.bezierCurveTo(x+s*.7,y-s*1.100,x+s*1.500,y-s*.1,x,y+s*.9)});
+/* the bits that fly off: hearts, tears, steam, Zs. Drawn around a head at (0,-196) */
+function fx(g,c,k,a,big=1){
+ const fade=big?cl(a/.25)*cl((EMO_T-a)/.4):1,say=(s,x,y,z,r,col)=>{g.save();g.translate(x,y);g.rotate(r);g.font=`400 ${z}px "Bowlby One",Impact,sans-serif`;g.textAlign="center";g.lineWidth=6;g.lineJoin="round";g.strokeStyle="#2a0f2e";g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0);g.restore()};
+ g.save();g.globalAlpha=fade;
+ if(k=="love")for(let i=0;i<5;i++){const f=(a*.55+i*.2)%1,x=[-62,58,-34,70,-74][i]+sin(a*4+i)*6;g.globalAlpha=fade*sin(f*PI);heart(g,i%2?"#ff7f95":"#ff3d62",x,-200-f*86,9+i%3*3)}
+ if(k=="cry")for(const s of[-1,1]){line(g,"#7fdcff",7,g=>{g.moveTo(s*24,-198);g.quadraticCurveTo(s*30,-174,s*32,-150)});for(let i=0;i<2;i++){const f=(a*1.300+i*.5+(s>0?.25:0))%1;g.globalAlpha=fade*(1-f);dot(g,"#bff0ff",s*(34+f*22),-150+f*f*56,5,7)}g.globalAlpha=fade}
+ if(k=="angry"){for(const s of[-1,1])for(let i=0;i<3;i++){const f=(a*1.500+i*.33)%1;g.globalAlpha=fade*(1-f)*.9;dot(g,"#fff",s*(62+f*38),-206-f*26,6+f*11)}g.globalAlpha=fade;line(g,"#d3294c",5,g=>{for(const[p,q]of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.moveTo(34+p*4,-252+q*11);g.quadraticCurveTo(34+p*4,-252+q*4,34+p*11,-252+q*4)}})}
+ if(k=="shock")line(g,"#fff",5,g=>{for(let i=0;i<9;i++){const r=PI*(1.050+i*.1125),q=100+sin(a*22+i)*5;g.moveTo(cos(r)*q,-196+sin(r)*q);g.lineTo(cos(r)*(q+19),-196+sin(r)*(q+19))}});
+ if(k=="laugh")for(let i=0;i<3;i++){const f=(a*.8+i*.33)%1;g.globalAlpha=fade*sin(f*PI);say("HA",[-76,78,-70][i],-214-f*52-i*8,20+i*4,[-.3,.25,-.1][i],"#ffc94d")}
+ if(k=="sleep")for(let i=0;i<3;i++){const f=(a*.45+i*.33)%1;g.globalAlpha=fade*sin(f*PI);say("Z",50+f*42,-226-f*74,15+f*17,.15,"#d6b6fb")}
+ if(k=="smug"){const q=8+5*abs(sin(a*4));for(const[x,y]of[[60,-232]])fill(g,"#fff",g=>{g.moveTo(x,y-q*1.700);g.quadraticCurveTo(x,y,x+q*1.700,y);g.quadraticCurveTo(x,y,x,y+q*1.700);g.quadraticCurveTo(x,y,x-q*1.700,y);g.quadraticCurveTo(x,y,x,y-q*1.700)})}
+ if(k=="tongue")line(g,"#ffc94d",4,g=>{for(const s of[-1,1])for(const j of[0,1]){g.moveTo(s*66,-170+j*18);g.lineTo(s*(80+sin(a*12+j)*3),-176+j*26)}});
+ g.restore();
+}
 const cur={...BASE},vel={};for(const k in BASE)vel[k]=0;
 let want={...BASE},hap=0,rk=0,habit="";
 const face=o=>{want={...BASE,...o}};
@@ -166,7 +195,10 @@ function act(dt){
  if(mood=="listen")Object.assign(o,{c:.15,px:0,py:.1,bl:.45,bR:.2,tilt:-.06,hy:3,lid:.12});
  /* a blind-down rival gives himself away with one habit per match */
  if(habit&&(mood=="talk"||mood=="wait")){if(habit=="brow"){o.bR=1.500;o.bl=-.3}if(habit=="away"){o.px=-1;o.py=.1}if(habit=="blink"&&blinkT>.3)blinkAt=t;if(habit=="smile"){o.c=1.150;o.mw=27}}
- if(talk){o.o=cl(.15+.45*abs(sin(t*13))*(.6+.4*sin(t*5.300)));o.mw=17+5*sin(t*9)}
+ if(emo&&t-emo.at>EMO_T)emo=null;
+ if(emo){for(const k in o)delete o[k];Object.assign(o,EMO[emo.k](t));hap=joy(emo.k)}
+ if(!talk&&t<chat_&&!emo){o.o=cl(.15+.4*abs(sin(t*13)));o.mw=18}
+ if(talk&&!(emo&&emo.k=="shock")){o.o=cl(.15+.45*abs(sin(t*13))*(.6+.4*sin(t*5.300)));o.mw=17+5*sin(t*9)}
  face(o);springs(dt);
  const b=blinkT<.16?abs(blinkT-.08)/.08:1;
  const e={...cur,hap,br:sin(t*1.900)*1.600+jolt};e.ol=cur.ol*b;e.or=cur.or*b;
@@ -286,7 +318,7 @@ function frame(dt){
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(still,0,0);g.restore();
  curtains(g);rack(g);
  seats(g);
- g.save();g.translate(-64+sway*.6,2);dot(g,"#6a122f66",-16,-150,72,84);person(g,who,e,t);g.restore();
+ g.save();g.translate(-64+sway*.6,2);dot(g,"#6a122f66",-16,-150,72,84);person(g,who,e,t);if(emo){g.translate(e.x+e.hx,e.y+e.hy);fx(g,who,emo.k,t-emo.at)}g.restore();
  table(g);
  /* passing lamps sweep across the compartment */
  if(!calm){g.globalCompositeOperation="lighter";const P=1.900,f=(t%P)/P,X=mix(HW+260,-HW-260,f),a=(1-tun)*.24;if(a>.01){g.fillStyle=lg(g,X-110,0,X+110,40,"rgba(255,170,130,0)",`rgba(255,170,130,${a})`,"rgba(255,170,130,0)");g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}g.globalCompositeOperation="source-over"}
@@ -298,7 +330,7 @@ function size(){
  const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";
  ph=max(cl(h*.35,262,320),min(need,h*.72));$("game").style.setProperty("--ph",ph+"px");
  const W2=round(w*dpr),H2=round(h*dpr),sh=max(150,h-ph+16);cv.width=W2;cv.height=H2;
- u=min(w/390,sh/408,1.700);cx=w/2;by=h-ph+16;H=by/u;HW=w/2/u;buildStill();
+ u=min(w/390,sh/408,1.700);cx=w/2;by=h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--ch",cl(by-246*u-62,150,300)+"px");buildStill();
 }
 const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(abs(max(cl(h*.35,262,320),min(need,h*.72))-ph)>2)size()};
 

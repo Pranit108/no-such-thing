@@ -1,7 +1,7 @@
 /* ---------- portraits ---------- */
-function portrait(c,i,m={}){
+function portrait(c,i,m={},k="",a=.9){
  const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.fillStyle=["#ffc27a","#ffd6de","#8ff0cb","#ffc94d","#ff8fa0","#7fd6d0"][i]||"#8ff0cb";g.fillRect(0,0,108,108);
- if(i<0){g.setTransform(1.080,0,0,1.080,54,54);dot(g,"#35123a",-14,-8,6,8);dot(g,"#35123a",14,-8,6,8);line(g,"#35123a",6,g=>{g.moveTo(-20,14);g.quadraticCurveTo(0,32,20,14)});return}
+ if(k){g.setTransform(.56,0,0,.56,54,170);const e={...BASE,hap:joy(k),br:0,...EMO[k](a)};person(g,CH[i],e,1);g.translate(e.hx,e.hy);fx(g,CH[i],k,a,0);return}
  g.setTransform(.62,0,0,.62,54,178);person(g,CH[i],{...BASE,hap:0,br:0,c:.5,px:0,...m},1);
 }
 
@@ -23,7 +23,7 @@ const noun=k=>k.replace(/^an? /,"");
 
 function home(){
  if(net)leaveNet();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
- $("top").dataset.m="";$("line").classList.remove("on");$("stamp").className="";who=CH[1];mood="idle";
+ $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";who=CH[1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Strangers on the night train love to talk. Some of what they tell you is real. Catch the liars, or become one.",{style:"margin-top:10px"}]);
  buttons([[["Play a friend online","Send one link. No sign-up."],"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Solo ride","Five strangers"],"go",board],[["1v1","vs computer"],"go",()=>{audio();pickRival()}],[["1v1","on one phone"],"go",()=>{audio();pickPlayer(0)}]],3);
 }
@@ -76,14 +76,14 @@ function wipe(){tok++;$("stamp").className="";lie=false;habit="";nerve="calm";ti
 function startDuel(mode){
  ride=null;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
  duel={mode,rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
-  P:mode=="ai"?[{n:"You",f:-1},{n:CH[set0.rival].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],f:set0.rival}]:[0,1].map(i=>({n:set0.names[i]||"Player "+(i+1),f:set0.faces[i]}))};
+  P:mode=="ai"?[{n:"You",f:set0.me.f===set0.rival?(set0.rival+1)%6:set0.me.f},{n:CH[set0.rival].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],f:set0.rival}]:[0,1].map(i=>({n:set0.names[i]||"Player "+(i+1),f:set0.faces[i]}))};
  if(mode=="human"&&duel.P[0].n==duel.P[1].n)duel.P[1].n+=" 2";
  for(const p of duel.P)blank(p);
- enter();
+ lines=[];unread=0;enter();
 }
 function enter(){
- $("line").classList.remove("on");$("top").dataset.m="duel";[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f);$("h"+i).querySelector("small").textContent=duel.P[i].n});
- blindTo=duel.mode!="ai"||RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);
+ $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f);$("h"+i).querySelector("small").textContent=duel.P[i].n});
+ blindTo=duel.mode!="ai"||RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);tools();
  who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;if(duel.mode=="net"){net.busy=false;pump()}else turn()});
 }
 const later=(s,f)=>{const k=tok;after(s,()=>k==tok&&f())};
