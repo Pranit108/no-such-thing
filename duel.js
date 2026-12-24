@@ -60,10 +60,18 @@ function pickPlayer(p){
 }
 
 /* ---------- match ---------- */
-const blank=p=>Object.assign(p,{pts:0,swore:false,told:0,lies:0,right:0,best:""});
+const blank=p=>Object.assign(p,{pts:0,swore:false,told:0,lies:0,right:0,best:"",dis:false});
 /* is there another turn? a tie buys one extra round */
 const more=D=>{if(D.turn<D.rounds*2)return true;if(D.P[0].pts!=D.P[1].pts||D.extra)return false;D.extra=true;D.rounds++;return true};
 function tally(D,s,saysReal){const a=D.P[D.tell],b=D.P[1-D.tell],ok=saysReal!=s.lie;if(s.oath)a.swore=true;a.told++;if(s.lie)a.lies++;if(ok)b.right++;else if(s.lie&&!a.best)a.best=s.item[0];return{a,b,ok,win:ok?b:a,n:(ok?2:s.lie?3:2)*(s.oath?2:1)}}
+/* anyone can check a true story */
+function lookUp(it){const a=document.createElement("a");a.className="look";a.href="https://www.google.com/search?q="+encodeURIComponent('"'+it[0]+'" '+noun(it[1]));a.target="_blank";a.rel="noopener";a.textContent="Look it up";$("body").append(a)}
+/* a disputed story scores nothing. Each player can do it once per match */
+function dispute(win,n,by,it,next){
+ const D=duel;win.pts-=n;by.dis=true;D.P.forEach((p,i)=>$("h"+i).querySelector("b").textContent=p.pts);$("stamp").className="";mood="hurt";const x=The(it)+it[0]+" is off the table. Nobody scores this turn.";
+ view(["h2","",by.n=="You"?"You disputed it":by.n+" disputed it"],["p","",x,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=x;tone(262,.25,.13);undo=JSON.stringify(D);
+ buttons([[more(JSON.parse(undo))?"Next turn":"See who won","go",next]]);
+}
 function wipe(){tok++;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
 function startDuel(mode){
  ride=null;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
@@ -98,18 +106,25 @@ function handover(){
 }
 function card(go,it=deal()){
  view(["p","","A true story, for your eyes only",{id:"who"}],["h2","",The(it)+it[0]],["p","",it[1][0].toUpperCase()+it[1].slice(1)+". "+it[2]+" "+it[3],{style:"margin-top:6px"}]);
- buttons([[["Tell it","2 points if they doubt you"],"real",()=>go({lie:false,item:it,note:it[2]+" "+it[3]})],[["Make one up","3 points if they believe you"],"fake",()=>invent(go,it)]]);
+ buttons([[["Tell this one","2 points if they doubt it"],"real",()=>go({lie:false,item:it,note:it[2]+" "+it[3]})],[["Use my own true one","2 points if they doubt it"],"real",()=>author(go,it,true)],[["Make one up","3 points if they believe it"],"fake wide",()=>author(go,it,false)]],2);
 }
-function invent(go,it){
- let hint="";
- view(["h2","","Invent "+it[1]],["input","f",null,{id:"lie",maxLength:30,placeholder:"Name of your "+noun(it[1]),autocomplete:"off"}],["p","note","Silly is fine. The real ones are silly too."]);
- const inp=$("lie"),note=$("body").lastChild;inp.setAttribute("aria-label","Name of your made-up "+noun(it[1]));
- const ok=()=>{const v=inp.value.replace(/[*\s]+/g," ").trim();if(!v){note.textContent="Give it a name first.";inp.focus();return}
-  if(REAL.some(x=>x[0].toLowerCase()==v.toLowerCase().replace(/^the /,""))){note.textContent="That one's actually real! Invent another.";inp.select();return}
-  go({lie:true,item:[v.replace(/^the /i,""),it[1],"","",""],note:hint&&v==hint[0]?hint[2]+" "+hint[3]:""})};
- inp.onkeydown=e=>{if(e.key=="Enter")ok()};
- buttons([["Back","",()=>card(go,it)],["Lend me one","",()=>{const F=FAKE.filter(x=>x[1]==it[1]&&x!==hint);hint=pick(F);inp.value=hint[0];note.textContent=hint[2]+" "+hint[3]}],["Say it","go",ok]]);
- inp.focus();
+/* write your own story, true or invented. Both use the same box and the same list of kinds, so neither gives itself away */
+function author(go,it,real){
+ let hint="";const el=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+ view(["h2","",real?"Your own true story":"Make one up"]);
+ const kind=el("select",{id:"kind",className:"f"},...KINDS.map(k=>el("option",{value:k,textContent:k[0].toUpperCase()+k.slice(1)}))),inp=el("input",{id:"lie",className:"f",maxLength:30,placeholder:real?"Its real name":"Invent a name",autocomplete:"off"});
+ const more=real?el("input",{id:"proof",className:"f",maxLength:90,placeholder:"One true thing about it",autocomplete:"off"}):"",say=real?"It has to be real. They can look it up afterwards.":"Silly is fine. The real ones are silly too.",note=el("p",{className:"note",textContent:say});
+ kind.value=it[1];kind.setAttribute("aria-label","What it is");inp.setAttribute("aria-label",real?"Its real name":"Your invented name");if(more)more.setAttribute("aria-label","One true thing about it");
+ $("body").append(el("div",{className:"pair"},kind,inp),more,note);
+ const has=(L,v)=>L.some(x=>x[0].toLowerCase()==v.toLowerCase().replace(/^the /,""));
+ const ok=()=>{const v=inp.value.replace(/[*\s]+/g," ").trim(),d=more?more.value.replace(/[*\s]+/g," ").trim():"";if(!v){note.textContent="Give it a name first.";inp.focus();return}
+  if(real&&has(FAKE,v)){note.textContent="We made that one up ourselves! Try another.";inp.select();return}
+  if(!real&&has(REAL,v)){note.textContent="That one's actually real! Invent another.";inp.select();return}
+  go({lie:!real,mine:real,item:[v.replace(/^the /i,""),kind.value,"","",d],note:real?d:hint&&v==hint[0]?hint[2]+" "+hint[3]:""})};
+ inp.onkeydown=e=>{if(e.key=="Enter")more?more.focus():ok()};if(more)more.onkeydown=e=>{if(e.key=="Enter")ok()};
+ const L=[["Back","",()=>card(go,it)],["Say it","go",ok]];
+ if(!real)L.splice(1,0,["Lend me one","",()=>{const F=FAKE.filter(x=>x[1]==kind.value&&x!==hint);hint=pick(F);inp.value=hint[0];note.textContent=hint[2]+" "+hint[3]}]);
+ buttons(L);inp.focus();
 }
 const claim=(c,it)=>c.open.replace("{n}",`${the(it)}*${it[0]}*`).replace("{k}",it[1]);
 function clock(secs,f){const b=document.createElement("div");b.className="bar";b.append(document.createElement("i"));$("body").append(b);timer={at:t,secs,el:b.firstChild,f}}
@@ -166,7 +181,7 @@ function reply(s,txt){
 
 /* --- you tell the rival a story --- */
 function rivalAsks(s){
- const D=duel,k=s.item[1],w=/place/.test(k)?["Where is that, exactly?","What's it known for?"]:/food/.test(k)?["Where do they make it?","What's strange about it?"]:["Where would I find one?","What's so odd about it?"];
+ const D=duel,k=s.item[1],w=/place/.test(k)?["Where is that, exactly?","What's it known for?"]:/food/.test(k)?["Where do they make it?","What's strange about it?"]:/word/.test(k)?["What does it mean?","Who says that?"]:/sport/.test(k)?["How do you play it?","Who on earth plays that?"]:["Where would I find one?","What's so odd about it?"];
  s.q=pick([...w,...w,"Who told you about it?"]);mood="listen";
  speak(who.n,`${who.hm} ${The(s.item)}*${s.item[0]}*? ${s.q}`,()=>{
   answerForm(s,(a,secs,_,oath)=>{s.oath=oath;judge(s,a,secs)});
@@ -232,7 +247,7 @@ function settle(s,saysReal,next=turn){
   hud(D.tell);const e=$("h"+D.P.indexOf(win)).querySelector("em");e.textContent="+"+n;e.className="";void e.offsetWidth;e.className="go";
   const good=ai?win===D.P[0]:ok,st=$("stamp");st.textContent=s.lie?"No such thing":"It's real";st.className="on "+(good?"y":"n");
   (good?[523,659,784]:[330,262,196]).forEach((f,i)=>tone(f,.18,.13,"triangle",i*.08));
-  const R=RIVAL[D.rival],nm=The(s.item)+s.item[0];let head,txt=s.lie?nm+" was made up.":ai&&!D.tell?nm+" was true.":s.item[4];
+  const R=RIVAL[D.rival],nm=The(s.item)+s.item[0];let head,txt=s.lie?nm+" was made up.":ai&&!D.tell?nm+" was true.":s.mine?a.n+" says it's real"+(s.item[4]?': "'+s.item[4].replace(/[.]$/,"")+'."':"."):s.item[4];
   if(!ai)head=ok?(s.lie?b.n+" caught it":b.n+" called it"):s.lie?a.n+" got away with it":a.n+" was telling the truth";
   else if(D.tell){const F=D.rival==1||D.rival==3;head=s.lie?(ok?"Caught "+(live?b===D.P[0]?a.n:"":F?"her":"him"):(live?a.n:F?"She":"He")+" fooled you"):ok?"Good call":"That was true";
    if(live);else if(s.lie)txt+=" "+(R.blind?HABITTXT[D.habit]:R.flip?"His reflection looked innocent.":TELLTXT[s.tell]);else if(!ok&&R.flip)txt+=" Funny, that reflection."}
@@ -240,7 +255,11 @@ function settle(s,saysReal,next=turn){
   const pl=(win.n=="You"?"You get ":win.n+" gets ")+n+(s.oath?" points, doubled.":" points.");
   view(["h2","",head],["p","",txt+" "+pl,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=head+". "+txt+" "+pl;
   D.turn++;undo=JSON.stringify(D);const last=D.turn>=D.rounds*2&&(D.P[0].pts!=D.P[1].pts||D.extra);
-  buttons([[last?"See who won":"Next turn","go",next]]);
+  if(!s.lie)lookUp(s.item);
+  /* only a doubted, self-written true story can be disputed, by the person who doubted it */
+  const can=s.mine&&!s.lie&&!ok&&!b.dis&&(!ai||live&&D.tell),L=[[last?"See who won":"Next turn","go",()=>{if(can&&live)move(net,{k:"ok"});next()}]];
+  if(can)L.unshift([["That's not real","Dispute it, once a match"],"",()=>{if(live){move(net,{k:"ok",d:true});next()}else dispute(win,n,b,s.item,next)}]);
+  D.last=[D.P.indexOf(win),n,D.P.indexOf(b)];buttons(L);
  });
 }
 function result(){

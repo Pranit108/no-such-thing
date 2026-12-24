@@ -56,8 +56,21 @@ const REAL=[
 ["Squirting Cucumber","a plant","Around the Mediterranean.","When it's ripe it fires its seeds several metres.","A real plant that shoots its seeds."],
 ["Monkey Puzzle","a plant","The mountains of Chile and Argentina.","It's so spiky that climbing it would puzzle a monkey.","A real tree, and the national tree of Chile."],
 ["Sneezewort","a plant","Meadows all over Europe.","People used to dry the leaves to make themselves sneeze.","A real wild flower."],
-["Skunk Cabbage","a plant","Wet woods in North America.","It makes its own heat, enough to melt the snow around it.","A real plant that warms itself up."]
+["Skunk Cabbage","a plant","Wet woods in North America.","It makes its own heat, enough to melt the snow around it.","A real plant that warms itself up."],
+["Snollygoster","a word","America, from the 1800s.","It means a clever person with no principles at all.","A real word for a sly, crooked person."],
+["Taradiddle","a word","Britain, a couple of hundred years ago.","It means a small lie. Make of that what you will.","A real word for a fib."],
+["Collywobbles","a word","Britain, from the 1800s.","It's what your stomach has when you're nervous.","A real word for butterflies in your stomach."],
+["Gongoozler","a word","The canals of England.","It's someone who stands and watches the boats go by.","A real word for a canal watcher."],
+["Bumfuzzle","a word","The American South.","It means to confuse someone completely.","A real word for confusing someone."],
+["Widdershins","a word","Scotland, centuries ago.","It means going round the wrong way, against the clock.","A real word for anticlockwise."],
+["Bog Snorkelling","a sport","Wales, in a trench full of muddy water.","You wear flippers and a snorkel, and normal swimming strokes aren't allowed.","A real race, held in a real bog."],
+["Cheese Rolling","a sport","Gloucestershire, in England.","People throw themselves down a hill after a round of cheese.","A real race down a very steep hill."],
+["Toe Wrestling","a sport","The middle of England.","You lock big toes and try to pin the other person's foot.","A real sport with a real championship."],
+["Extreme Ironing","a sport","England first, then everywhere.","You iron a shirt somewhere silly, like halfway up a cliff.","A real sport, ironing board and all."],
+["Chess Boxing","a sport","Europe, in the early 2000s.","It goes a round of chess, a round of boxing, and so on.","A real sport. You can win by checkmate or knockout."]
 ];
+/* what a story can be about when you write your own */
+const KINDS=["an animal","a bird","a fish","a sea creature","an insect","a plant","a food","a place","a word","a sport"];
 const FAKE=[
 ["Hesitant Dogfish","a fish","The coast of Norway.","It circles its dinner for an hour, then leaves."],
 ["Left-handed Gurnard","a fish","The English Channel.","It only ever turns left, so it's easy to catch."],
@@ -86,7 +99,13 @@ const FAKE=[
 ["Gossip Fern","a plant","The south of New Zealand.","The leaves rustle even when there's no wind."],
 ["Butler's Thistle","a plant","Meadows in Austria.","It bends down as you walk past."],
 ["Tax Collector's Nettle","a plant","Belgium.","It stings you once, then again an hour later."],
-["Sleepwalking Ivy","a plant","Old farmhouses in Normandy.","It lets go of one wall in winter and climbs another by spring."]
+["Sleepwalking Ivy","a plant","Old farmhouses in Normandy.","It lets go of one wall in winter and climbs another by spring."],
+["Grumblesnout","a word","Yorkshire, in England.","It's someone who complains about the food before tasting it."],
+["Dithermonger","a word","Scotland, from the 1700s.","It's a person who sells advice and never takes any."],
+["Quibberish","a word","Old English law courts.","It means arguing about something nobody said."],
+["Puddle Fencing","a sport","Belgium.","You duel in rubber boots, and you lose if you splash."],
+["Hat Curling","a sport","The far north of Finland.","You slide your own hat across the ice and hope it comes back."],
+["Competitive Queueing","a sport","England. Where else?","The winner is the last person to reach the front."]
 ];
 const TELL=["grin","tongue","wink","shake","stare"];
 const TELLTXT={grin:"The reflection was grinning.",tongue:"The reflection stuck its tongue out.",wink:"The reflection winked at you.",shake:"The reflection shook its head.",stare:"The reflection stopped talking and stared at you."};

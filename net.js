@@ -43,7 +43,7 @@ function relay(url,id,topic,hear,change){
 async function connect(o){
  const N=net={g:1,log:[],secret:null,join:false,...o,seen:0,busy:false,at:-1,ty:0,want:0,peer:null,host:"",over:false,relays:[]};
  N.aes=await crypto.subtle.importKey("raw",await digest("nst key "+N.key),"AES-GCM",false,["encrypt","decrypt"]);
- const topic="nosuchthing/"+hex((await digest("nst room "+N.key)).slice(0,12));if(net!==N)return;
+ const topic="nosuchthing/"+hex((await digest("nst room 2 "+N.key)).slice(0,12));if(net!==N)return;
  N.relays=RELAYS.map(x=>relay(x,"nst"+N.u.slice(0,8),topic,(t,p)=>hear(N,t,p),()=>{if(N.relays.some(r=>r.ok)){share(N);beat(N)}lull()}));
  N.tick=setInterval(()=>{beat(N);lull()},4000);keep(N);
 }
@@ -51,11 +51,11 @@ const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:
 async function post(N,t,o,hold){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},N.aes,enc.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);for(const r of N.relays)r.send(t,m,hold)}
 const beat=N=>post(N,"h"+N.role,facts(N));
 const share=N=>post(N,""+N.role,{...facts(N),log:N.log},true);
-const keep=N=>store("nst-room",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join});
+const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join});
 /* never trust the shape of what arrives */
 const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,5);return k=="start"?{k,u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f)}))}
- :k=="claim"?{k,n:tidy(e.n,30)||"Nameless Thing",c:REAL.some(x=>x[1]==e.c)?e.c:"an animal",h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
- :k=="answer"?{k,a:tidy(e.a,140),oath:!!e.oath,s:cl(e.s|0,0,999),e:cl(e.e|0,0,99)}:k=="call"?{k,real:!!e.real}:{k:"reveal",lie:!!e.lie,salt:tidy(e.salt,16),fact:tidy(e.fact,140)}};
+ :k=="claim"?{k,n:tidy(e.n,30)||"Nameless Thing",c:KINDS.includes(e.c)?e.c:"an animal",h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
+ :k=="answer"?{k,a:tidy(e.a,140),oath:!!e.oath,s:cl(e.s|0,0,999),e:cl(e.e|0,0,99)}:k=="call"?{k,real:!!e.real}:k=="ok"?{k,d:!!e.d}:{k:"reveal",lie:!!e.lie,mine:!!e.mine,salt:tidy(e.salt,16),fact:tidy(e.fact,140)}};
 async function hear(N,t,p){
  if(!p.length)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},N.aes,p.slice(12))))}catch{return}
  if(net!==N||!o||o.u===N.u||o.r===N.role)return;
@@ -64,7 +64,7 @@ async function hear(N,t,p){
  if(t[0]=="h"){P.at=now();P.bye=!!o.bye}else if(o.bye)P.bye=true;
  if(!N.role&&!N.log.length&&o.join&&!P.bye){N.log=[clean({k:"start",u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f},{n:P.n,f:P.f}]})];keep(N);share(N);arrived(N);return}
  if(Array.isArray(o.log)&&(o.g>N.g||o.g===N.g&&o.log.length>N.log.length)){
-  const begin=o.g>N.g||!N.log.length;N.log=o.log.slice(0,90).map(clean);N.g=o.g|0;
+  const begin=o.g>N.g||!N.log.length;N.log=o.log.slice(0,110).map(clean);N.g=o.g|0;
   if(N.log[0].u!==N.u&&N.role){const n=P.n;leaveNet(true);return tooLate(n)}
   if(begin)N.secret=null;keep(N);if(document.hidden)document.title="Your move! No Such Thing";
   if(begin)arrived(N);else{tone(740,.1,.1);moved(N)}
@@ -72,12 +72,16 @@ async function hear(N,t,p){
  rematch(N);if(fresh)greet(N);lull();
 }
 function move(N,e){N.log.push(clean(e));N.ty=0;keep(N);share(N);moved(N)}
-const teller=(N,i)=>(floor((i-1)/5)+N.g-1)%2;
+/* a turn is six moves: claim, ask, answer, call, reveal, ok */
+const teller=(N,i)=>(floor((i-1)/6)+N.g-1)%2;
+const own_=(c,v)=>!v.lie&&(v.mine||!REAL.some(x=>x[0]===c.n));
+/* may the caller of the turn that move i belongs to still dispute it? */
+function disputable(N,i){const j=i-(i-1)%6,[c,,,l,v]=N.log.slice(j,j+5);if(!v||l.real||!own_(c,v))return false;for(let q=j-6;q>0;q-=6)if(N.log[q+5]?.d&&teller(N,q)===teller(N,j))return false;return true}
 /* the teller's phone reveals the truth by itself once the call is in */
-function moved(N){const i=N.log.length,x=N.secret;if(i>1&&(i-1)%5==4&&teller(N,i)===N.role&&x)return move(N,{k:"reveal",lie:x.lie,salt:x.salt,fact:x.lie?"":x.item[4]});pump()}
+function moved(N){const i=N.log.length,x=N.secret;const ph=(i-1)%6,mine=teller(N,i)===N.role;if(i>1&&ph==4&&mine&&x)return move(N,{k:"reveal",lie:x.lie,mine:!!x.mine,salt:x.salt,fact:x.lie?"":x.item[4]});if(i>1&&ph==5&&!mine&&!disputable(N,i))return move(N,{k:"ok"});pump()}
 function leaveNet(quiet){
  const N=net;if(!N)return;net=null;clearInterval(N.tick);if(!quiet&&N.aes){const o={...facts(N),bye:1};post(N,"h"+N.role,o);post(N,""+N.role,o,true)}
- setTimeout(()=>N.relays.forEach(r=>r.stop()),700);try{localStorage.removeItem("nst-room")}catch{}history.replaceState(null,"",location.pathname);
+ setTimeout(()=>N.relays.forEach(r=>r.stop()),700);try{localStorage.removeItem("nst-room2")}catch{}history.replaceState(null,"",location.pathname);
 }
 
 /* --- the lobby --- */
@@ -109,16 +113,16 @@ function startNet(N){
  duel={mode:"net",rounds:S.rounds,turn:0,extra:false,rival:o.f,P:[{n:"You",f:S.p[N.role].f},{n:o.n,f:o.f}]};for(const p of duel.P)blank(p);
  Object.assign(N,{seen:1,busy:true,at:-1,want:0,over:false});
  /* after a reload, count the finished turns without replaying them */
- while(N.log.length>=N.seen+5&&more(duel)){const[c,,a,l,v]=N.log.slice(N.seen,N.seen+5);duel.tell=teller(N,N.seen)===N.role?0:1;const r=tally(duel,{lie:v.lie,oath:a.oath,item:[c.n]},l.real);r.win.pts+=r.n;duel.turn++;N.seen+=5}
+ while(N.log.length>=N.seen+6&&more(duel)){const[c,,a,l,v,o]=N.log.slice(N.seen,N.seen+6);duel.tell=teller(N,N.seen)===N.role?0:1;const r=tally(duel,{lie:v.lie,oath:a.oath,item:[c.n]},l.real);if(o.d)r.b.dis=true;else r.win.pts+=r.n;duel.turn++;N.seen+=6}
  enter();
 }
 function pump(){
- const N=net,D=duel;if(!N||!D||D.mode!="net"||N.busy)return;const i=N.seen,ph=(i-1)%5;
+ const N=net,D=duel;if(!N||!D||D.mode!="net"||N.busy)return;const i=N.seen,ph=(i-1)%6;
  if(ph==0&&N.at!==i){N.at=-1;wipe();if(!more(D)){N.over=true;N.at=i;return result()}D.tell=teller(N,i)===N.role?0:1;hud(D.tell);who=CH[D.rival];mood="wait"}
  if(i<N.log.length){N.seen++;N.busy=true;return present(N,N.log[i],ph,()=>{N.busy=false;pump()})}
- if(N.at===i)return;N.at=i;const me=ph==0||ph==2?!D.tell:ph==4?false:!!D.tell;
+ if(N.at===i)return;N.at=i;const me=ph==0||ph==2?!D.tell:ph>3?false:!!D.tell;
  if(!me)return waiting(N,ph);
- if(ph==0)card(async s=>{const salt=code();N.secret={lie:s.lie,salt,item:s.item,note:s.note};$("acts").innerHTML="";move(N,{k:"claim",n:s.item[0],c:s.item[1],h:await seal(salt,s.lie,s.item[0])})});
+ if(ph==0)card(async s=>{const salt=code();N.secret={lie:s.lie,mine:s.mine,salt,item:s.item,note:s.note};$("acts").innerHTML="";move(N,{k:"claim",n:s.item[0],c:s.item[1],h:await seal(salt,s.lie,s.item[0])})});
  if(ph==1){const ask=q=>move(N,{k:"ask",q});buttons([["Where's it from?","",()=>ask("Where's it from?")],["What's odd about it?","",()=>ask("What's odd about it?")],["Who told you?","",()=>ask("Who told you about it?")],["Ask your own question","wide",()=>own(N.s,ask)]],3)}
  if(ph==2)answerForm(N.secret,(a,s,e,oath)=>move(N,{k:"answer",a:a||"...",s,e,oath}),v=>{if(N.ty!==v){N.ty=v;beat(N)}});
  if(ph==3)buttons([["It's real","real",()=>move(N,{k:"call",real:true})],["No such thing","fake",()=>move(N,{k:"call",real:false})]]);
@@ -131,11 +135,12 @@ function present(N,e,ph,go){
  if(ph==2){if(!D.tell)return go();nerve=e.e>2||e.s>40?"sweaty":"calm";
   return speak(o.n,e.a,()=>{$("say").className="tight";const p=document.createElement("p");p.className="note";p.textContent=o.n+" took "+e.s+(e.s==1?" second":" seconds")+(e.e?" and rewrote it "+(e.e==1?"once":e.e==2?"twice":e.e+" times"):"")+"."+(e.oath?" They swear it's true, so this turn counts double.":"");$("body").append(p);$("live").textContent=e.a+" "+p.textContent;go()})}
  if(ph==3){if(D.tell)return go();mood="judge";return speak(o.n,pick(e.real?R.yes:R.no),()=>later(.6,go))}
+ if(ph==5){if(!e.d)return go();const[w,n,b]=D.last,c=N.log[N.seen-6];return dispute(D.P[w],n,D.P[b],[c.n,c.c],go)}
  const[c,,a,l]=N.log.slice(N.seen-5,N.seen-1);
- seal(e.salt,e.lie,c.n).then(h=>{if(net!==N)return;const swapped=h!==c.h;settle({lie:swapped?!l.real:e.lie,oath:a.oath,item:[c.n,c.c,"","",e.fact||"It was true."]},l.real,go)});
+ seal(e.salt,e.lie,c.n).then(h=>{if(net!==N)return;const swapped=h!==c.h;settle({lie:swapped?!l.real:e.lie,oath:a.oath,mine:own_(c,e),item:[c.n,c.c,"","",e.fact]},l.real,go)});
 }
 function waiting(N,ph){
- const n=duel.P[1].n;N.lull=[n+" is picking a story",n+" is thinking of a question",n+" is working on an answer",n+" is making up their mind","The truth is on its way"][ph];mood=ph==3?"judge":ph==0?"idle":"listen";
+ const n=duel.P[1].n;N.lull=[n+" is picking a story",n+" is thinking of a question",n+" is working on an answer",n+" is making up their mind","The truth is on its way",n+" is checking it"][ph];mood=ph==3?"judge":ph==0?"idle":"listen";
  view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+The(N.secret.item)+N.secret.item[0]+".":ph==2?"You asked: "+N.log[N.log.length-1].q:""]);fit();lull();
 }
 /* keeps every waiting screen honest about whether the other person is there */
@@ -154,7 +159,7 @@ function rematch(N){if(!N.role&&N.over&&N.want>N.g&&N.peer?.want>N.g){N.g++;N.lo
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){document.title="No Such Thing";if(net){net.relays.forEach(r=>r.wake());beat(net)}}});
 function openLink(){
  const m=ONLINE&&location.hash.match(/^#play-([a-z2-9]{16})$/);if(!m)return false;
- const o=store("nst-room");if(!o||o.key!==m[1]){visit(m[1]);return true}
+ const o=store("nst-room2");if(!o||o.key!==m[1]){visit(m[1]);return true}
  connect(o);if(o.log.length)startNet(net);else if(o.role)joining(net);else lobby();return true;
 }
 if(ONLINE)addEventListener("hashchange",()=>location.reload());

@@ -1,5 +1,5 @@
 /* some names take "the", places and cheeses do not */
-const the=it=>/place|food/.test(it[1])||/^(Aha|Boops)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
+const the=it=>/place|food|word|sport/.test(it[1])||/^(Aha|Boops)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
 
 /* ---------- small helpers ---------- */
 const $=i=>document.getElementById(i),T=Math.PI*2,{sin,cos,abs,min,max,PI,floor,round,exp,random}=Math;

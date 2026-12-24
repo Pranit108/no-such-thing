@@ -10,6 +10,8 @@ Play: https://pranit108.github.io/no-such-thing/
 - **Solo ride:** five strangers, some of them lying
 - **1v1 vs computer** and **1v1 on one phone**
 
+On your turn you can tell the true story you're dealt, tell your own true one, or make one up. If your friend doubts your own true story, they can look it up and dispute it once per match.
+
 ## Files
 
 There is no build step. Everything is plain HTML, CSS and JavaScript.
