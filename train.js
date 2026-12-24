@@ -335,22 +335,27 @@ function cabin(g,o){
  if(!calm){g.globalCompositeOperation="lighter";const P=1.900,f=(t%P)/P,X=mix(HW+260,-HW-260,f),a=(1-tun)*.24;if(a>.01){g.fillStyle=lg(g,X-110,0,X+110,40,`rgba(${PLACE.glow},0)`,`rgba(${PLACE.glow},${a})`,`rgba(${PLACE.glow},0)`);g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}g.globalCompositeOperation="source-over"}
  const dk=cl(tun*.13+dark);if(dk>.01){g.fillStyle=`rgba(18,5,26,${dk})`;g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}
 }
-let ph=0;
+/* side: held sideways. typing_: the keyboard is up. sharp: how fine the picture is drawn, lowered on phones that struggle */
+let ph=0,side=false,typing_=false,sharp=2;
 function size(){
- const r=$("game").getBoundingClientRect();w=r.width;h=r.height;dpr=min(devicePixelRatio||1,2);
+ const G=$("game"),r=G.getBoundingClientRect();w=r.width;h=r.height;dpr=min(devicePixelRatio||1,sharp);
+ /* a phone held sideways: picture on the left, ticket on the right. Everything else keeps the ticket at the bottom */
+ side=h<500&&w>=540&&w>h*1.250;G.classList.toggle("side",side);if(side){const pw=round(cl(w*.48,280,430));G.style.setProperty("--pw",pw+"px");w-=pw}
  const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";
  ph=wide_(need);$("game").style.setProperty("--ph",ph+"px");
- const W2=round(w*dpr),H2=round(h*dpr),sh=max(150,h-ph+16);cv.width=W2;cv.height=H2;
- u=min(w/390,sh/408,1.700);cx=w/2;by=h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();skins.forEach(k=>k.c=null);
+ const W2=round(w*dpr),H2=round(h*dpr),sh=side?h+4:max(150,h-ph+16);cv.width=W2;cv.height=H2;
+ u=min(w/390,sh/408,1.700);cx=w/2;by=side?h+4:h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();skins.forEach(k=>k.c=null);
 }
 const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(abs(wide_(need)-ph)>2)size()};
 /* how tall the ticket is. A mode can ask for a fixed share of the screen with panel:.42, so its picture never has to be repainted */
-const wide_=need=>max(car?.panel?h*car.panel:cl(h*.35,262,320),min(need,h*(car?.panelMax||.72)));
+const wide_=need=>side?0:max(car?.panel?h*car.panel:cl(h*.35,262,320),min(need,h*(typing_?.9:car?.panelMax||.72)));
 
 /* ---------- sound ---------- */
 let A=null,out,rum,rumF;
+/* phones start sound asleep, and put it back to sleep after a call. Any touch wakes it */
+const wake_=()=>{if(A&&A.state!="running"&&!document.hidden)A.resume?.().catch(()=>{})};
 function audio(){
- if(A)return;try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
+ if(A)return wake_();try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
  out=A.createGain();out.gain.value=level?.55:0;out.connect(A.destination);
  const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.03*(random()*2-1))/1.030;d[i]=l*3}
  const s=A.createBufferSource();s.buffer=b;s.loop=true;rumF=A.createBiquadFilter();rumF.type="lowpass";rumF.frequency.value=190;rum=A.createGain();rum.gain.value=.34;s.connect(rumF).connect(rum).connect(out);s.start();
