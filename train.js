@@ -296,13 +296,13 @@ function table(g){
 /* ---------- frame ---------- */
 function frame(dt){
  t+=dt;for(let i=0;i<todo.length;i++)if(todo[i][0]<=t){const f=todo.splice(i--,1)[0][1];f()}
- dist+=dt*(calm?26:150);tun+=(tunTo-tun)*(1-exp(-dt*11));dark+=(darkTo-dark)*(1-exp(-dt*9));blind+=(blindTo-blind)*(1-exp(-dt*6));
+ dist+=dt*(calm?26:150);travel(dt);tun+=(tunTo-tun)*(1-exp(-dt*11));dark+=(darkTo-dark)*(1-exp(-dt*9));blind+=(blindTo-blind)*(1-exp(-dt*6));
  if(showRefl>0||tunTo)showRefl=tunTo?showRefl+dt:0;
  const ph=(t*1.150)%1;jolt=calm?0:(ph<.08?sin(ph/.08*PI)*-2.200:ph>.14&&ph<.22?sin((ph-.14)/.08*PI)*-1.500:0);
  const e=act(dt),sway=calm?0:sin(t*.9)*1.500;
  const g=g0;g.setTransform(dpr*u,0,0,dpr*u,cx*dpr,by*dpr);
  g.save();g.beginPath();winPath(g);g.clip();
- if(tun<.985)outside(g);
+ if(tun<.985&&blind<.985){world(g);if(wallOn)brick(g)}
  if(tun>.01){
   g.globalAlpha=tun;fill(g,"#0d0716",g=>g.rect(-HW-20,-H-20,HW*2+40,H+40));
   const gap=300,o=(dist*7)%gap;for(let x=-floor(HW/gap)*gap-gap-o;x<HW+gap;x+=gap){fill(g,lg(g,x-60,0,x+60,0,"#ffc27a00","#ffc27a55","#ffc27a00"),g=>g.rect(x-60,-388,120,16))}
@@ -321,7 +321,7 @@ function frame(dt){
  g.save();g.translate(-64+sway*.6,2);dot(g,"#6a122f66",-16,-150,72,84);person(g,who,e,t);if(emo){g.translate(e.x+e.hx,e.y+e.hy);fx(g,who,emo.k,t-emo.at)}g.restore();
  table(g);
  /* passing lamps sweep across the compartment */
- if(!calm){g.globalCompositeOperation="lighter";const P=1.900,f=(t%P)/P,X=mix(HW+260,-HW-260,f),a=(1-tun)*.24;if(a>.01){g.fillStyle=lg(g,X-110,0,X+110,40,"rgba(255,170,130,0)",`rgba(255,170,130,${a})`,"rgba(255,170,130,0)");g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}g.globalCompositeOperation="source-over"}
+ if(!calm){g.globalCompositeOperation="lighter";const P=1.900,f=(t%P)/P,X=mix(HW+260,-HW-260,f),a=(1-tun)*.24;if(a>.01){g.fillStyle=lg(g,X-110,0,X+110,40,`rgba(${PLACE.glow},0)`,`rgba(${PLACE.glow},${a})`,`rgba(${PLACE.glow},0)`);g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}g.globalCompositeOperation="source-over"}
  const dk=cl(tun*.13+dark);if(dk>.01){g.fillStyle=`rgba(18,5,26,${dk})`;g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}
 }
 let ph=0;
@@ -330,22 +330,22 @@ function size(){
  const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";
  ph=max(cl(h*.35,262,320),min(need,h*.72));$("game").style.setProperty("--ph",ph+"px");
  const W2=round(w*dpr),H2=round(h*dpr),sh=max(150,h-ph+16);cv.width=W2;cv.height=H2;
- u=min(w/390,sh/408,1.700);cx=w/2;by=h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--ch",cl(by-246*u-62,150,300)+"px");buildStill();
+ u=min(w/390,sh/408,1.700);cx=w/2;by=h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();
 }
 const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(abs(max(cl(h*.35,262,320),min(need,h*.72))-ph)>2)size()};
 
 /* ---------- sound ---------- */
-let A=null,out,rum,rumF,snd=true;
+let A=null,out,rum,rumF;
 function audio(){
  if(A)return;try{A=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
- out=A.createGain();out.gain.value=snd?.55:0;out.connect(A.destination);
+ out=A.createGain();out.gain.value=level?.55:0;out.connect(A.destination);
  const b=A.createBuffer(1,A.sampleRate*2,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.03*(random()*2-1))/1.030;d[i]=l*3}
  const s=A.createBufferSource();s.buffer=b;s.loop=true;rumF=A.createBiquadFilter();rumF.type="lowpass";rumF.frequency.value=190;rum=A.createGain();rum.gain.value=.34;s.connect(rumF).connect(rum).connect(out);s.start();
- A.noise=b;clack();
+ A.noise=b;clack();musicOn();
 }
 function clack(){if(!A)return;const n=A.currentTime;for(const[d,v]of[[0,.35],[.13,.24]]){const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=A.noise;f.type="bandpass";f.frequency.value=tunTo?420:260;f.Q.value=2;g.gain.setValueAtTime(v*(tunTo?1.600:1),n+d);g.gain.exponentialRampToValueAtTime(.001,n+d+.09);s.connect(f).connect(g).connect(out);s.start(n+d,random());s.stop(n+d+.1)}setTimeout(clack,870)}
 const tone=(f,d=.09,v=.12,ty="triangle",at=0)=>{if(!A)return;const n=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(out);o.start(n);o.stop(n+d+.02)};
-const setTun=on=>{tunTo=on?1:0;if(A){rumF.frequency.setTargetAtTime(on?900:190,A.currentTime,.12);rum.gain.setTargetAtTime(on?.75:.34,A.currentTime,.12)}};
+const setTun=on=>{tunTo=on?1:0;if(A){rumF.frequency.setTargetAtTime(on?900:190,A.currentTime,.12);rum.gain.setTargetAtTime(on?.75:.34,A.currentTime,.12);muffle(on)}};
 
 /* ---------- speech ---------- */
 let typing=null;

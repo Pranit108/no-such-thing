@@ -23,7 +23,7 @@ const noun=k=>k.replace(/^an? /,"");
 
 function home(){
  if(net)leaveNet();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
- $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";who=CH[1];mood="idle";
+ $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;who=CH[set0.me.n?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Strangers on the night train love to talk. Some of what they tell you is real. Catch the liars, or become one.",{style:"margin-top:10px"}]);
  buttons([[["Play a friend online","Send one link. No sign-up."],"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Solo ride","Five strangers"],"go",board],[["1v1","vs computer"],"go",()=>{audio();pickRival()}],[["1v1","on one phone"],"go",()=>{audio();pickPlayer(0)}]],3);
 }
@@ -33,7 +33,7 @@ function faces(sel,off,on){
  const d=document.createElement("div");d.className="faces";d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Character");
  CH.forEach((c,i)=>{const b=document.createElement("button"),k=document.createElement("canvas");k.width=k.height=108;portrait(k,i);b.append(k);b.setAttribute("role","radio");b.setAttribute("aria-label",c.n);b.disabled=i===off;
   b.onclick=()=>{tone(c.pitch*2,.08,.1);on(i);mark()};d.append(b)});
- const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",i===sel()));mark();return d;
+ const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",i===sel()));mark();d.mark=mark;return d;
 }
 function roundsRow(){
  const d=document.createElement("div");d.className="row";const l=document.createElement("span");l.textContent="Rounds";const s=document.createElement("div");s.className="seg";s.setAttribute("role","radiogroup");s.setAttribute("aria-label","Rounds");
@@ -51,7 +51,7 @@ function pickRival(){
  buttons([["Back","",home],["Start","go",()=>{store("nst-set",set0);startDuel("ai")}]]);
 }
 function pickPlayer(p){
- blindTo=1;view(["h2","",p?"Player two":"Player one"],["input","f",null,{id:"name",maxLength:12,placeholder:"Name",value:set0.names[p],autocomplete:"off"}]);
+ blindTo=0;view(["h2","",p?"Player two":"Player one"],["input","f",null,{id:"name",maxLength:12,placeholder:"Name",value:set0.names[p],autocomplete:"off"}]);
  $("name").setAttribute("aria-label",p?"Player two's name":"Player one's name");
  if(p&&set0.faces[1]===set0.faces[0])set0.faces[1]=(set0.faces[0]+1)%6;
  swap(set0.faces[p]);$("body").append(faces(()=>set0.faces[p],p?set0.faces[0]:null,i=>{set0.faces[p]=i;swap(i)}));if(p)$("body").append(roundsRow());
@@ -63,19 +63,19 @@ function pickPlayer(p){
 const blank=p=>Object.assign(p,{pts:0,swore:false,told:0,lies:0,right:0,best:"",dis:false});
 /* is there another turn? a tie buys one extra round */
 const more=D=>{if(D.turn<D.rounds*2)return true;if(D.P[0].pts!=D.P[1].pts||D.extra)return false;D.extra=true;D.rounds++;return true};
-function tally(D,s,saysReal){const a=D.P[D.tell],b=D.P[1-D.tell],ok=saysReal!=s.lie;if(s.oath)a.swore=true;a.told++;if(s.lie)a.lies++;if(ok)b.right++;else if(s.lie&&!a.best)a.best=s.item[0];return{a,b,ok,win:ok?b:a,n:(ok?2:s.lie?3:2)*(s.oath?2:1)}}
+function tally(D,s,saysReal){const a=D.P[D.tell],b=D.P[1-D.tell],ok=saysReal!=s.lie;if(s.oath)a.swore=true;a.told++;if(s.lie)a.lies++;if(ok)b.right++;else if(s.lie&&!a.best)a.best=s.item[0];const n=(ok?2:s.lie?3:2)*(s.oath?2:1);D.log.push({w:D.tell,x:s.item[0],lie:s.lie,ok,n});return{a,b,ok,win:ok?b:a,n}}
 /* anyone can check a true story */
 function lookUp(it){const a=document.createElement("a");a.className="look";a.href="https://www.google.com/search?q="+encodeURIComponent('"'+it[0]+'" '+noun(it[1]));a.target="_blank";a.rel="noopener";a.textContent="Look it up";$("body").append(a)}
 /* a disputed story scores nothing. Each player can do it once per match */
 function dispute(win,n,by,it,next){
- const D=duel;win.pts-=n;by.dis=true;D.P.forEach((p,i)=>$("h"+i).querySelector("b").textContent=p.pts);$("stamp").className="";mood="hurt";const x=The(it)+it[0]+" is off the table. Nobody scores this turn.";
+ const D=duel;win.pts-=n;by.dis=true;D.log.at(-1).d=1;D.P.forEach((p,i)=>$("h"+i).querySelector("b").textContent=p.pts);$("stamp").className="";mood="hurt";const x=The(it)+it[0]+" is off the table. Nobody scores this turn.";
  view(["h2","",by.n=="You"?"You disputed it":by.n+" disputed it"],["p","",x,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=x;tone(262,.25,.13);undo=JSON.stringify(D);
  buttons([[more(JSON.parse(undo))?"Next turn":"See who won","go",next]]);
 }
 function wipe(){tok++;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
 function startDuel(mode){
  ride=null;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
- duel={mode,rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
+ duel={mode,id:code().slice(0,12),log:[],rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
   P:mode=="ai"?[{n:"You",f:set0.me.f===set0.rival?(set0.rival+1)%6:set0.me.f},{n:CH[set0.rival].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],f:set0.rival}]:[0,1].map(i=>({n:set0.names[i]||"Player "+(i+1),f:set0.faces[i]}))};
  if(mode=="human"&&duel.P[0].n==duel.P[1].n)duel.P[1].n+=" 2";
  for(const p of duel.P)blank(p);
@@ -83,8 +83,8 @@ function startDuel(mode){
 }
 function enter(){
  $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f);$("h"+i).querySelector("small").textContent=duel.P[i].n});
- blindTo=duel.mode!="ai"||RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);tools();
- who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;if(duel.mode=="net"){net.busy=false;pump()}else turn()});
+ blindTo=duel.mode=="ai"&&RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);tools();
+ who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;welcomeBack();if(duel.mode=="net"){net.busy=false;pump()}else turn()});
 }
 const later=(s,f)=>{const k=tok;after(s,()=>k==tok&&f())};
 function hud(tell){
@@ -263,13 +263,14 @@ function settle(s,saysReal,next=turn){
  });
 }
 function result(){
- const D=duel,[a,b]=D.P,tie=a.pts==b.pts,w=a.pts>=b.pts?a:b,l=w===a?b:a,ai=D.mode!="human",N=D.mode=="net"&&net;D.over=true;hud(-1);
+ const D=duel,[a,b]=D.P,tie=a.pts==b.pts,w=a.pts>=b.pts?a:b,l=w===a?b:a,ai=D.mode!="human",N=D.mode=="net"&&net;D.over=true;record();hud(-1);
  if(ai)who=CH[D.rival];else who=CH[w.f];cur.y=50;mood=tie?"wait":ai?(w===a?"caught":"won"):"won";
  const head=tie?"Dead heat":w.n=="You"?"You win!":w.n+" wins",best=[a,b].filter(p=>p.best).map(p=>(p.n=="You"?"Your":p.n+"'s")+" best lie: "+p.best+".").join(" ");
  view(["h2","",head],["p","",w.pts+" to "+l.pts+"."+(D.extra?" It took a decider.":"")+(best?" "+best:""),{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=head+", "+w.pts+" to "+l.pts;
  if(!tie&&(!ai||w===a))[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
  const txt="No Such Thing, 1v1\n"+a.n+" "+a.pts+" - "+b.pts+" "+b.n+(best?"\n"+best:"");
  buttons([["Copy result","",x=>(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>x.textContent="Copied",()=>{$("body").lastChild.style.whiteSpace="pre-line";$("body").lastChild.textContent=txt;x.textContent="Select it above"})],["Menu","",home],["Rematch","go",x=>{if(!N)return startDuel(D.mode);N.want=N.g+1;x.textContent="Asked";x.disabled=true;beat(N);rematch(N)}]]);
+ aftermath();fit();
  if(N){const p=document.createElement("p");p.id="rm";p.className="note";$("body").append(p);lull();fit()}
 }
 
