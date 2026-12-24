@@ -10,6 +10,8 @@ function tools(){
  const on=chatty();$("tools").hidden=!on;shut();notes(on);if(!on)return;
  const T0=$("tray");T0.innerHTML="";
  EMOS.forEach(([k,n])=>{const b=document.createElement("button"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,myFace(),{},k);b.append(c);b.setAttribute("aria-label",n);b.title=n;b.onclick=()=>emote(k);T0.append(b)});
+ /* with a stranger there is no notepad, only ready-made lines */
+ const st=!!(duel.mode=="net"&&net&&net.rnd);$("chatB").hidden=st;if(st){notes(false);quickLines(T0)}
  $("chatN").textContent=duel.mode=="ai"?CH[duel.rival].n:duel.P[1].n;draw();
 }
 const shut=()=>{$("tray").hidden=true;$("emoB").setAttribute("aria-expanded",false)};
@@ -22,7 +24,7 @@ function emote(k){
  if(duel.mode=="net"){net.em={i:now(),k};beat(net)}else rivalReacts(k);
 }
 /* the character across the table acts it out */
-function perform(k){if(!EMO[k])return;emo={k,at:t};tune(k);const n=EMOS.find(x=>x[0]==k);$("live").textContent=duel.P[1].n+": "+n[1]}
+function perform(k){if(!EMO[k]||!TUNE[k])return;emo={k,at:t};if(car&&car.emote)car.emote(k);tune(k);const n=EMOS.find(x=>x[0]==k);$("live").textContent=duel.P[1].n+": "+n[1]}
 /* redraws your own portrait while your emote plays */
 function mineFrame(){if(mineAt<0)return;const a=t-mineAt,c=$("h0").children[0];if(!duel||a>EMO_T){mineAt=-9;c.className="";if(duel)portrait(c,myFace());return}portrait(c,myFace(),{},mineK,a)}
 
@@ -34,19 +36,20 @@ function draw(){
 }
 /* a note arrives: on the pad if it's open, otherwise as a red number on the button */
 function heard(m){
- if($("notes").hidden){unread++;$("live").textContent=duel.P[1].n+" passed you a note: "+m}draw();
- chat_=t+min(1.800,.5+m.length*.03);tone(who.pitch*1.500,.07,.1);tone(who.pitch*1.900,.07,.1,"triangle",.08);
+ if(net&&net.rnd)toast(duel.P[1].n+": "+m,3);else if($("notes").hidden){unread++;$("live").textContent=duel.P[1].n+" passed you a note: "+m}draw();
+ chat_=t+min(1.800,.5+m.length*.03);const V=duel.car?CH[duel.rival]:who;tone(V.pitch*1.500,.07,.1);tone(V.pitch*1.900,.07,.1,"triangle",.08);
 }
+function sendLine(m){const N=net;N.talk.push({me:1,m});N.talk=N.talk.slice(-60);N.sent.push({i:max(now(),(N.sent.at(-1)?.i||0)+1),m});N.sent=N.sent.slice(-30);keep(N);share(N)}
 function sendChat(e){
  e.preventDefault();const i=$("msg"),m=tidy(i.value,120);if(!m||!chatty())return;i.value="";tone(700,.05,.08);
- if(duel.mode=="net"){const N=net;N.talk.push({me:1,m});N.talk=N.talk.slice(-60);N.sent.push({i:max(now(),(N.sent.at(-1)?.i||0)+1),m});N.sent=N.sent.slice(-30);keep(N);share(N)}
+ if(duel.mode=="net")sendLine(m);
  else{lines.push({me:1,m});lines=lines.slice(-60);rivalChats()}
  draw();
 }
 /* called for every message from the other page */
 function hearChat(N,o,live){
  if(live&&o.em&&typeof o.em.k=="string"){const i=+o.em.i||0;if(N.emSeen===null)N.emSeen=i;else if(i>N.emSeen){N.emSeen=i;if(duel&&duel.mode=="net")perform(o.em.k)}}
- if(Array.isArray(o.sent)&&!(N.role&&!N.log.length))for(const x of o.sent.slice(-30)){const i=+x?.i||0,m=tidy(x?.m,120);if(i<=N.got||!m)continue;N.got=i;N.talk.push({m});N.talk=N.talk.slice(-60);keep(N);if(duel)heard(m)}
+ if(Array.isArray(o.sent)&&!(N.role&&!N.log.length))for(const x of o.sent.slice(-30)){const i=+x?.i||0,m=tidy(x?.m,120);if(i<=N.got||!m||N.rnd&&!QUICK.includes(m))continue;N.got=i;N.talk.push({m});N.talk=N.talk.slice(-60);keep(N);if(duel)heard(m)}
 }
 
 /* --- the computer rivals emote and chat too --- */

@@ -7,8 +7,20 @@ Play: https://pranit108.github.io/no-such-thing/
 ## Modes
 
 - **Play a friend online:** one invite link, no sign-up
-- **Solo ride:** five strangers, some of them lying
+- **Play a stranger:** a queue that pairs you with whoever is waiting, with a live count of who's on
+- **Today's ride:** the same five strangers for everyone, once a day
+- **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
 - **1v1 vs computer** and **1v1 on one phone**
+
+### Walk the train
+
+| Carriage | What it is |
+|---|---|
+| The Last Course | A murder mystery. Find two stories that can't both be true |
+| Not Them | Horror. After each tunnel, is that still the same person? |
+| Dead Man's Dice | A western bluffing game with a stare-down, solo or online |
+| Face the Music | A rhythm battle of faces, solo or online. When the light turns red, lie |
+| Blind Date Express | Speed dates with people who are secretly something else |
 
 On your turn you can tell the true story you're dealt, tell your own true one, or make one up. If your friend doubts your own true story, they can look it up and dispute it once per match.
 
@@ -31,9 +43,14 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `net.js` | Invite links and the live online match |
 | `card.js` | The player card, past games and moving them to another phone |
 | `chat.js` | Emotes, the notepad, and how the computer rivals answer back |
+| `lobby.js` | The live count and the queue for playing a stranger |
+| `cars.js` | The toolkit the five carriages are built with |
+| `cars/` | One folder per carriage: writing, rules, art, sound and flow |
 | `start.js` | Starts the game |
 | `card.jpg` | The picture shown when the link is shared |
 
 ## How online play works
 
 The two browsers exchange messages through free public MQTT relays. Every message is encrypted with a key made from the part of the invite link after the `#`, which is never sent to any server. The relays are meant for testing and come with no uptime promise, so a busy game should move to its own server: change `RELAYS` in `net.js`.
+
+The live count and the queue use one shared public channel on the same relays. It carries only throwaway ids. Two people who are paired work out a private key between themselves, and never see each other's names or any typed text, only ready-made lines.

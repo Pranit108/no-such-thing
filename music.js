@@ -11,7 +11,8 @@ const LEAD={hills:[[0,3,5,7,9,10],"vibes"],japan:[[0,2,3,7,8],"koto"],mountains:
 /* short tunes: beat, step up the scale, length. Each is played, answered and rested on */
 const TUNES=[[[0,4,.6],[1.660,3,.3],[2,2,.6],[3.660,0,1.200]],[[.660,0,.3],[1,2,.5],[1.660,3,.3],[2,4,1],[3.660,3,.3],[4,2,1.300]],[[0,5,.5],[.660,4,.3],[1,5,.8],[2.660,3,.3],[3,2,.5],[3.660,1,1]],[[1,2,.3],[1.660,2,.3],[2,3,.6],[3,5,.5],[4,4,1.600]],[[0,0,.4],[1,3,.4],[2,2,.4],[2.660,3,.3],[3,4,.4],[4,6,1.400]]];
 
-function band(C,dest,place){
+/* the instruments, for any mode to write its own music with */
+function kit(C,dest){
  const lp=C.createBiquadFilter(),bus=C.createGain(),wet=C.createGain(),cv_=C.createConvolver();lp.type="lowpass";lp.frequency.value=9000;lp.Q.value=.3;bus.connect(lp).connect(dest);
  const L=floor(C.sampleRate*1.700),ir=C.createBuffer(2,L,C.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(random()*2-1)*(1-i/L)**3.200}cv_.buffer=ir;wet.gain.value=.16;wet.connect(cv_).connect(lp);
  const nz=C.createBuffer(1,C.sampleRate,C.sampleRate),nd=nz.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=random()*2-1;
@@ -28,6 +29,10 @@ function band(C,dest,place){
   oud(f,t0,d,v){const g=amp(bus,wet),b=C.createBiquadFilter();b.type="lowpass";b.Q.value=2;b.frequency.setValueAtTime(2600,t0);b.frequency.exponentialRampToValueAtTime(420,t0+.3);env(g,.003,v*.95,.6,t0);b.connect(g);osc("sawtooth",f,t0,.9,b,-5);osc("triangle",f,t0,.9,b,5)},
   marimba(f,t0,d,v){const g=amp(bus,wet);env(g,.003,v*1.200,.38,t0);osc("sine",f*2,t0,.6,g);const h=amp(g);env(h,.002,.3,.07,t0);osc("sine",f*7.900,t0,.2,h)},
   horn(f,t0,d,v){const g=amp(bus,wet),b=C.createBiquadFilter();b.type="bandpass";b.frequency.value=1250;b.Q.value=.9;const e=max(d,.18);g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(v*1.250,t0+.05);g.gain.setValueAtTime(v*1.100,t0+e*.7);g.gain.exponentialRampToValueAtTime(.0001,t0+e+.12);b.connect(g);const o=osc("sawtooth",f*2,t0,e+.2,b),l=C.createGain();l.gain.setValueAtTime(0,t0);l.gain.linearRampToValueAtTime(d>.5?16:0,t0+.4);osc("sine",5.400,t0,e+.2,l);l.connect(o.detune);o.detune.setValueAtTime(-55,t0);o.detune.linearRampToValueAtTime(0,t0+.07)}};
+ return{C,lp,bus,wet,nz,env,osc,amp,brush,bass,keys,lead};
+}
+function band(C,dest,place){
+ const{lp,bus,wet,env,osc,amp,brush,bass,keys,lead}=kit(C,dest);
  let tune=TUNES[0],up=0;
  /* one bar of music starting at time t0 */
  function bar(i,t0){
@@ -50,8 +55,14 @@ let mus=null,musG=null,musBar=0,musAt=0,level=2;
 {const v=store_("nst-snd");if([0,1,2].includes(v))level=v}
 function store_(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{}return null}
 function musicOn(){
- if(!A||mus)return;musG=A.createGain();musG.gain.value=level==2?.85:0;musG.connect(out);mus=band(A,musG,()=>PLACE.name);musAt=A.currentTime+.25;musBar=0;
- setInterval(()=>{if(A.state!="running")return;if(musAt<A.currentTime-.5)musAt=A.currentTime+.1;while(musAt<A.currentTime+.6){if(level==2)mus.bar(musBar,musAt);musBar++;musAt+=BEAT*4}},150);
+ if(!A||mus)return;musG=A.createGain();musG.gain.value=level==2?.85:0;musG.connect(out);mus=(tuneOf||HOUSE)(A,musG);musAt=A.currentTime+.25;musBar=0;
+ setInterval(()=>{if(A.state!="running")return;if(musAt<A.currentTime-.5)musAt=A.currentTime+.1;while(musAt<A.currentTime+.6){if(level==2)mus.bar(musBar,musAt);musBar++;musAt+=mus.len||BEAT*4}},150);
+}
+/* change the band. make(C,dest) returns {bar(i,time), lp, len: seconds per bar, stop()}. null brings back the usual band */
+const HOUSE=(C,d)=>band(C,d,()=>PLACE.name);let tuneOf=null;
+function musicSwap(make){
+ if(tuneOf===make)return;tuneOf=make;if(!A||!mus)return;const old=musG,was=mus,n=A.currentTime;old.gain.cancelScheduledValues(n);old.gain.setTargetAtTime(0,n,.25);setTimeout(()=>{was.stop?.();old.disconnect()},1600);
+ musG=A.createGain();musG.gain.value=level==2?.85:0;musG.connect(out);mus=(make||HOUSE)(A,musG);musAt=n+.5;musBar=0;
 }
 /* the band goes muffled in a tunnel */
 const muffle=on=>{if(mus)mus.lp.frequency.setTargetAtTime(on?480:9000,A.currentTime,.15)};

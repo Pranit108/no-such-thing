@@ -41,35 +41,35 @@ function relay(url,id,topic,hear,change){
 
 /* role 0 made the link, role 1 opened it. Both keep the same list of moves; the longer list wins */
 async function connect(o){
- const N=net={g:1,log:[],secret:null,join:false,sent:[],talk:[],got:0,em:{i:0,k:""},emSeen:null,...o,seen:0,busy:false,at:-1,ty:0,want:0,peer:null,host:"",over:false,relays:[]};
+ const N=net={g:1,log:[],secret:null,join:false,sent:[],talk:[],got:0,em:{i:0,k:""},emSeen:null,...o,seen:0,busy:false,at:-1,ty:0,want:0,peer:null,host:"",over:false,relays:[],sig:null,sigSeen:0};N.mode=o.mode||"";
  N.aes=await crypto.subtle.importKey("raw",await digest("nst key "+N.key),"AES-GCM",false,["encrypt","decrypt"]);
  const topic="nosuchthing/"+hex((await digest("nst room 2 "+N.key)).slice(0,12));if(net!==N)return;
  N.relays=RELAYS.map(x=>relay(x,"nst"+N.u.slice(0,8),topic,(t,p)=>hear(N,t,p),()=>{if(N.relays.some(r=>r.ok)){share(N);beat(N)}lull()}));
  N.tick=setInterval(()=>{beat(N);lull()},4000);keep(N);
 }
-const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id});
+const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,mode:N.mode,sig:N.sig});
 async function post(N,t,o,hold){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},N.aes,enc.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);for(const r of N.relays)r.send(t,m,hold)}
 const beat=N=>post(N,"h"+N.role,facts(N));
 const share=N=>post(N,""+N.role,{...facts(N),log:N.log,sent:N.sent},true);
-const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join,sent:N.sent,talk:N.talk,got:N.got});
+const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join,sent:N.sent,talk:N.talk,got:N.got,mode:N.mode,rnd:N.rnd});
 /* never trust the shape of what arrives */
-const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,5);return k=="start"?{k,u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
+const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,5);return k=="x"?{k,r:e.r?1:0,d:String(e.d||"").slice(0,2400)}:k=="start"?{k,mode:carOf(e.mode)?.versus?e.mode:"",u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
  :k=="claim"?{k,n:tidy(e.n,30)||"Nameless Thing",c:KINDS.includes(e.c)?e.c:"an animal",h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
  :k=="answer"?{k,a:tidy(e.a,140),oath:!!e.oath,s:cl(e.s|0,0,999),e:cl(e.e|0,0,99)}:k=="call"?{k,real:!!e.real}:k=="ok"?{k,d:!!e.d}:{k:"reveal",lie:!!e.lie,mine:!!e.mine,salt:tidy(e.salt,16),fact:tidy(e.fact,140)}};
 async function hear(N,t,p){
  if(!p.length)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},N.aes,p.slice(12))))}catch{return}
  if(net!==N||!o||o.u===N.u||o.r===N.role)return;
  if(N.role){if(N.host&&N.host!==o.u)return;N.host=o.u}else if(N.log[0]&&N.log[0].u!==o.u){if(o.join&&t[0]=="h")share(N);return}
- const fresh=!N.peer,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,5),ty:o.ty,want:o.want|0,rounds:o.rounds,id:tidy(o.id,16)});
+ const fresh=!N.peer,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.rnd?anon({f:cl(o.f|0,0,5),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,5),ty:o.ty,want:o.want|0,rounds:o.rounds,id:tidy(o.id,16),mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;
  if(t[0]=="h"){P.at=now();P.bye=!!o.bye}else if(o.bye)P.bye=true;
- if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
+ if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",mode:N.mode,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
  if(Array.isArray(o.log)&&(o.g>N.g||o.g===N.g&&o.log.length>N.log.length)){
-  const begin=o.g>N.g||!N.log.length;P.at=now();N.log=o.log.slice(0,110).map(clean);N.g=o.g|0;
+  const begin=o.g>N.g||!N.log.length;P.at=now();N.log=o.log.slice(0,600).map(clean);if(N.rnd&&N.log[0]?.p)for(const p of N.log[0].p)p.n=anon(p);N.g=o.g|0;
   if(N.log[0].u!==N.u&&N.role){const n=P.n;leaveNet(true);return tooLate(n)}
   if(begin)N.secret=null;keep(N);if(document.hidden)document.title="Your move! No Such Thing";
   if(begin)arrived(N);else{tone(740,.1,.1);moved(N)}
  }else if(o.g<N.g||o.g===N.g&&(o.len|0)<N.log.length){if(now()-(N.told||0)>1200){N.told=now();share(N)}}
- if(net===N)hearChat(N,o,t[0]=="h");rematch(N);if(fresh)greet(N);lull();
+ if(net===N)hearChat(N,o,t[0]=="h");if(net===N&&t[0]=="h"&&o.sig&&link&&car){const i=+o.sig.i||0;if(i>N.sigSeen){const old=!N.sigSeen&&now()-i>9000;N.sigSeen=i;if(!old)try{car.versus.signal?.(JSON.parse(String(o.sig.d).slice(0,600)),link)}catch{}}}rematch(N);if(fresh)greet(N);lull();
 }
 function move(N,e){N.log.push(clean(e));N.ty=0;keep(N);share(N);moved(N)}
 /* a turn is six moves: claim, ask, answer, call, reveal, ok */
@@ -78,7 +78,7 @@ const own_=(c,v)=>!v.lie&&(v.mine||!REAL.some(x=>x[0]===c.n));
 /* may the caller of the turn that move i belongs to still dispute it? */
 function disputable(N,i){const j=i-(i-1)%6,[c,,,l,v]=N.log.slice(j,j+5);if(!v||l.real||!own_(c,v))return false;for(let q=j-6;q>0;q-=6)if(N.log[q+5]?.d&&teller(N,q)===teller(N,j))return false;return true}
 /* the teller's phone reveals the truth by itself once the call is in */
-function moved(N){const i=N.log.length,x=N.secret;const ph=(i-1)%6,mine=teller(N,i)===N.role;if(i>1&&ph==4&&mine&&x)return move(N,{k:"reveal",lie:x.lie,mine:!!x.mine,salt:x.salt,fact:x.lie?"":x.item[4]});if(i>1&&ph==5&&!mine&&!disputable(N,i))return move(N,{k:"ok"});pump()}
+function moved(N){if(N.log[0]?.mode){if(link&&link.N===N&&car)car.versus.sync(link);return}const i=N.log.length,x=N.secret;const ph=(i-1)%6,mine=teller(N,i)===N.role;if(i>1&&ph==4&&mine&&x)return move(N,{k:"reveal",lie:x.lie,mine:!!x.mine,salt:x.salt,fact:x.lie?"":x.item[4]});if(i>1&&ph==5&&!mine&&!disputable(N,i))return move(N,{k:"ok"});pump()}
 function leaveNet(quiet){
  const N=net;if(!N)return;net=null;clearInterval(N.tick);if(!quiet&&N.aes){const o={...facts(N),bye:1};post(N,"h"+N.role,o);post(N,""+N.role,o,true)}
  setTimeout(()=>N.relays.forEach(r=>r.stop()),700);try{localStorage.removeItem("nst-room2")}catch{}history.replaceState(null,"",location.pathname);
@@ -90,12 +90,20 @@ function meRow(){const i=document.createElement("input");Object.assign(i,{id:"na
  const p=document.createElement("p");p.className="note";p.id="as";const row=faces(()=>set0.me.f,null,x=>{asMe(x);emo={k:pick(["laugh","smug","love"]),at:t}});row.id="mine";return[i,p,row]}
 /* the big character is always the one you picked, so you can see your choice */
 function asMe(x){ME.f=x;saveMe();swap(x);const p=$("as");if(p){p.textContent="Choose your character: ";const b=document.createElement("b");b.textContent=CH[x].n;p.append(b)}$("mine")?.mark()}
-function invite(){
- blindTo=0;view(["h2","","Play a friend online"]);$("body").append(...meRow(),roundsRow());asMe(set0.me.f);
- buttons([["Back","",home],["Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds});lobby()}]]);
+/* which game to send: the stories, or any carriage two people can play */
+function gameRow(mode){
+ const L=[{id:"",name:"True or false"},...CARS.filter(c=>c.versus)];if(L.length<2)return[];
+ const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");
+ for(const c of L){const b=el("button","",c.name);b.setAttribute("role","radio");b.setAttribute("aria-checked",c.id===mode);b.onclick=()=>{if(c.id===mode)return;tone(560,.06,.1);const G=$("game");c.id?G.dataset.car=c.id:delete G.dataset.car;invite(c.id)};d.append(b)}
+ return[d];
+}
+function invite(mode=""){
+ unqueue();
+ const M=carOf(mode);if(M)$("game").dataset.car=mode;blindTo=0;view(["h2","","Play a friend online"]);$("body").append(...gameRow(mode),...meRow());if(!M||M.versus.rounds!==false)$("body").append(roundsRow());asMe(set0.me.f);
+ buttons([["Back","",M?()=>carriages(CARS.indexOf(M)):home],["Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds,mode});lobby()}]]);
 }
 function lobby(){
- const url=location.href,say="Can you tell when I'm lying? Play me at No Such Thing:";who=CH[net.f];mood="wait";blindTo=0;
+ const url=location.href,M=carOf(net.mode),say=M?.versus.dare||"Can you tell when I'm lying? Play me at No Such Thing:";who=CH[net.f];mood="wait";blindTo=0;
  const[,i]=view(["h2","","Send this link to your friend"],["input","f",null,{readOnly:true,value:url,id:"url"}],["p","note","Connecting...",{id:"say"}]);i.setAttribute("aria-label","Invite link");i.onclick=()=>i.select();
  const copy=b=>(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>b.textContent="Copied",()=>{i.focus();i.select();b.textContent="Select and copy"});
  buttons(navigator.share?[["Cancel","",home],["Copy link","",copy],["Send link","go",()=>navigator.share({title:"No Such Thing",text:say,url}).catch(()=>{})]]:[["Cancel","",home],["Copy link","go",copy]]);lull();
@@ -106,12 +114,13 @@ function visit(key){
  buttons([["Join the match","go",()=>{audio();store("nst-set",set0);const N=net;N.n=nick();N.f=set0.me.f;N.join=true;keep(N);share(N);beat(N);joining(N)}]]);
 }
 const joining=N=>{if(!N.log.length){view(["h2","","You're in"],["p","","",{id:"say",style:"margin-top:8px"}]);$("acts").innerHTML="";N.since=now();lull()}};
-function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f);h.replaceChildren(c,el("span","",N.peer.n+" challenges you"));const L=against(N.peer.id);if(L.length)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%6);fit()}}
+function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f);h.replaceChildren(c,el("span","",N.peer.n+" challenges you"));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%6);fit()}}
 function tooLate(n){view(["h2","","This match is taken"],["p","",n+" is already playing someone. If that was you, open the link in the browser you used before.",{style:"margin-top:8px"}]);buttons([["Menu","",home],["Make my own","go",()=>{audio();invite()}]])}
 function arrived(N){[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.09));startNet(N)}
 
 /* --- the match --- */
 function startNet(N){
+ if(N.log[0].mode)return startCarNet(N);
  const S=N.log[0],o=S.p[1-N.role];if($("dlg").open)$("dlg").close();tok++;typing=null;talk=0;
  duel={mode:"net",id:N.key.slice(0,8)+"."+N.g,log:[],rounds:S.rounds,turn:0,extra:false,rival:o.f,P:[{n:"You",f:S.p[N.role].f},{n:o.n,f:o.f,id:o.id}]};for(const p of duel.P)blank(p);
  Object.assign(N,{seen:1,busy:true,at:-1,want:0,over:false});
@@ -120,7 +129,7 @@ function startNet(N){
  enter();
 }
 function pump(){
- const N=net,D=duel;if(!N||!D||D.mode!="net"||N.busy)return;const i=N.seen,ph=(i-1)%6;
+ const N=net,D=duel;if(!N||!D||D.mode!="net"||D.car||N.busy)return;const i=N.seen,ph=(i-1)%6;
  if(ph==0&&N.at!==i){N.at=-1;wipe();if(!more(D)){N.over=true;N.at=i;return result()}D.tell=teller(N,i)===N.role?0:1;hud(D.tell);who=CH[D.rival];mood="wait"}
  if(i<N.log.length){N.seen++;N.busy=true;return present(N,N.log[i],ph,()=>{N.busy=false;pump()})}
  if(N.at===i)return;N.at=i;const me=ph==0||ph==2?!D.tell:ph>3?false:!!D.tell;
@@ -146,6 +155,7 @@ function waiting(N,ph){
  const n=duel.P[1].n;N.lull=[n+" is picking a story",n+" is thinking of a question",n+" is working on an answer",n+" is making up their mind","The truth is on its way",n+" is checking it"][ph];mood=ph==3?"judge":ph==0?"idle":"listen";
  view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+The(N.secret.item)+N.secret.item[0]+".":ph==2?"You asked: "+N.log[N.log.length-1].q:""]);fit();lull();
 }
+const D_car=()=>!!(duel&&duel.car);
 /* keeps every waiting screen honest about whether the other person is there */
 function lull(){
  const N=net,s=$("say");if(!N)return;const P=N.peer||{at:0,n:duel?duel.P[1].n:"your friend"},up=N.relays.some(r=>r.ok),n=P.n,dead="Can't connect on this network. Try mobile data or a different Wi-Fi.",away=now()-P.at>14000;
@@ -153,6 +163,8 @@ function lull(){
  $("h1").style.opacity=duel&&(away||P.bye)?.5:1;
  if(!duel){if($("url")&&s)s.textContent=up?away?"Waiting for them to open it. You can leave this page and come back.":(against(P.id).at(-1)?.o.n||"Your friend")+" has opened the link! Waiting for them to join.":off("Connecting...");
   else if(N.join&&s)s.textContent=!up?off("Connecting..."):away&&now()-(N.since||0)>5000?"Waiting for "+n+" to come back to the game. They may still be in the chat where they sent the link.":"Starting...";return}
+ if(D_car()&&!N.over){const b=$("netst"),m=P.bye?n+" left.":!up?off("Reconnecting..."):away?n+" is away. It carries on when they're back.":"";b.textContent=m;b.hidden=!m;if(P.bye&&!N.left){N.left=true;view(["h2","",n+" left the match"],["p","","That's the end of this one.",{style:"margin-top:8px"}]);buttons([["Menu","go",home]])}return}
+ if(D_car())$("netst").hidden=true;
  if(N.over){const r=$("rm");if(r)r.textContent=P.bye?n+" has left.":P.want>N.g?n+" wants a rematch.":"";return}
  if(N.at!==N.seen||N.busy||!s||!N.lull||$("a0")&&!P.bye)return;
  if(P.bye){if(!$("a0")){s.textContent=n+" left the match.";buttons([["Menu","go",home]])}return}

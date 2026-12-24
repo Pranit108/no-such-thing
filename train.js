@@ -116,24 +116,26 @@ function nose(g,c){
 }
 function person(g,c,e,t){
  g.save();g.translate(e.x,e.y);
- fill(g,c.sh,g=>{g.moveTo(-19,-92);g.lineTo(-18,-146);g.lineTo(18,-146);g.lineTo(19,-92);g.quadraticCurveTo(0,-78,-19,-92)});
- g.save();g.translate(0,e.br);c.wear(g);g.restore();
+ if(c.under)c.under(g,e,t);
+ if(c.neck!==false)fill(g,c.sh,g=>{g.moveTo(-19,-92);g.lineTo(-18,-146);g.lineTo(18,-146);g.lineTo(19,-92);g.quadraticCurveTo(0,-78,-19,-92)});
+ g.save();g.translate(0,e.br);c.wear(g,e,t);g.restore();
  g.translate(e.hx,-196+e.hy+e.br*1.400);g.rotate(e.tilt);
  c.back(g,e,t);
- for(const s of[-1,1]){dot(g,s<0?c.sh:c.skin,s*(c.tw+1),0,10,15);dot(g,c.sh,s*(c.tw+2),1,4.500,8)}
+ if(c.ears!==false)for(const s of[-1,1]){dot(g,s<0?c.sh:c.skin,s*(c.tw+1),0,10,15);dot(g,c.sh,s*(c.tw+2),1,4.500,8)}
  fill(g,c.skin,g=>headPath(g,c));
  g.save();g.beginPath();headPath(g,c);g.clip();
  fill(g,c.sh,g=>{g.moveTo(-90,-110);g.lineTo(-c.tw*.62,-110);g.bezierCurveTo(-c.tw*.3,-40,-c.tw*1.050,20,-c.tw*.15,110);g.lineTo(-90,110)});
  line(g,c.li,9,g=>{g.moveTo(c.tw*.7,-c.hh*.5);g.quadraticCurveTo(c.tw+3,-c.hh*.3,c.tw+1,-8);g.quadraticCurveTo(c.tw,c.hh*.34,c.jw*.35,c.hh*.56)});
  g.globalAlpha=.34+e.blush*.4;for(const s of[-1,1])dot(g,"#ff4f6d",30*s,17,12,8);g.globalAlpha=1;
  g.restore();
- eye(g,c,e,-1);eye(g,c,e,1);
- for(const s of[-1,1]){const y=-37-(s<0?e.bl:e.bR)*11;line(g,c.brow,c.bw,g=>{g.moveTo(9*s,y+e.ba*8);g.quadraticCurveTo(22*s,y-7,34*s,y-e.ba*5+3)})}
- if(c.nose!="bulb")nose(g,c);
+ if(c.eyes)c.eyes(g,e,t);else{eye(g,c,e,-1);eye(g,c,e,1)}
+ if(c.bw)for(const s of[-1,1]){const y=-37-(s<0?e.bl:e.bR)*11;line(g,c.brow,c.bw,g=>{g.moveTo(9*s,y+e.ba*8);g.quadraticCurveTo(22*s,y-7,34*s,y-e.ba*5+3)})}
+ if(c.nose!="bulb"&&c.nose!="none")nose(g,c);
  c.front(g,e,t);
  if(c.nose=="bulb")nose(g,c);
- mouth(g,c,e);
- if(c.hat)c.hat(g);
+ if(c.mouth)c.mouth(g,e,t);else mouth(g,c,e);
+ if(c.hat)c.hat(g,e,t);
+ if(c.over)c.over(g,e,t);
  if(e.sw>.04)for(const[x,y,p]of[[-44,-34,0],[46,-22,.45],[-36,8,.7]]){const f=(t*.55+p)%1,a=cl(e.sw*1.400-p*.5)*sin(f*PI);if(a>.02){g.globalAlpha=a;const Y=y+f*34;fill(g,"#7fdcff",g=>{g.moveTo(x,Y-10);g.quadraticCurveTo(x+7,Y+1,x,Y+6);g.quadraticCurveTo(x-7,Y+1,x,Y-10)});dot(g,"#fff",x+1.500,Y,1.800);g.globalAlpha=1}}
  g.restore();
 }
@@ -152,12 +154,14 @@ const EMO={
  tongue:t=>({tng:1+sin(t*14)*.12,c:.8,o:.12,mw:22,ol:0,or:1.250,bl:-.2,bR:1,px:0,tilt:-.14+sin(t*7)*.05}),
  sleep:t=>({ol:0,or:0,c:-.05,o:.16+.14*sin(t*2.200),mw:13,tilt:.2,hy:10+sin(t*2.200)*4,hx:6,bl:-.2,bR:-.2})
 };
+/* modes can add their own faces to EMO, their own flying bits here, and their own moods to MOODS */
+const FX={},MOODS={};
 const joy=k=>k=="laugh"||k=="tongue"?1:0;
 const heart=(g,c,x,y,s)=>fill(g,c,g=>{g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.500,y-s*.1,x-s*.7,y-s*1.100,x,y-s*.3);g.bezierCurveTo(x+s*.7,y-s*1.100,x+s*1.500,y-s*.1,x,y+s*.9)});
 /* the bits that fly off: hearts, tears, steam, Zs. Drawn around a head at (0,-196) */
 function fx(g,c,k,a,big=1){
  const fade=big?cl(a/.25)*cl((EMO_T-a)/.4):1,say=(s,x,y,z,r,col)=>{g.save();g.translate(x,y);g.rotate(r);g.font=`400 ${z}px "Bowlby One",Impact,sans-serif`;g.textAlign="center";g.lineWidth=6;g.lineJoin="round";g.strokeStyle="#2a0f2e";g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0);g.restore()};
- g.save();g.globalAlpha=fade;
+ g.save();g.globalAlpha=fade;if(FX[k])FX[k](g,c,a,fade,say);
  if(k=="love")for(let i=0;i<5;i++){const f=(a*.55+i*.2)%1,x=[-62,58,-34,70,-74][i]+sin(a*4+i)*6;g.globalAlpha=fade*sin(f*PI);heart(g,i%2?"#ff7f95":"#ff3d62",x,-200-f*86,9+i%3*3)}
  if(k=="cry")for(const s of[-1,1]){line(g,"#7fdcff",7,g=>{g.moveTo(s*24,-198);g.quadraticCurveTo(s*30,-174,s*32,-150)});for(let i=0;i<2;i++){const f=(a*1.300+i*.5+(s>0?.25:0))%1;g.globalAlpha=fade*(1-f);dot(g,"#bff0ff",s*(34+f*22),-150+f*f*56,5,7)}g.globalAlpha=fade}
  if(k=="angry"){for(const s of[-1,1])for(let i=0;i<3;i++){const f=(a*1.500+i*.33)%1;g.globalAlpha=fade*(1-f)*.9;dot(g,"#fff",s*(62+f*38),-206-f*26,6+f*11)}g.globalAlpha=fade;line(g,"#d3294c",5,g=>{for(const[p,q]of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.moveTo(34+p*4,-252+q*11);g.quadraticCurveTo(34+p*4,-252+q*4,34+p*11,-252+q*4)}})}
@@ -174,6 +178,8 @@ const face=o=>{want={...BASE,...o}};
 const springs=dt=>{for(const k in BASE){const n=2;for(let i=0;i<n;i++){vel[k]+=((want[k]-cur[k])*210-vel[k]*20)*dt/n;cur[k]+=vel[k]*dt/n}}};
 
 /* ---------- world state ---------- */
+/* when a mode or the carriage picker is on, it draws the whole picture */
+let scene=null,speaker=null,skins=[];
 let blind=0,blindTo=0,t=0,dist=0,tun=0,tunTo=0,dark=0,darkTo=0,who=CH[0],nerve="calm",talk=0,mood="idle",lie=false,tell="grin",showRefl=0,blinkAt=2,blinkT=9,gx=0,gy=0,gazeAt=0,jolt=0;
 const todo=[];const after=(s,f)=>todo.push([t+s,f]);
 
@@ -299,17 +305,22 @@ function frame(dt){
  dist+=dt*(calm?26:150);travel(dt);tun+=(tunTo-tun)*(1-exp(-dt*11));dark+=(darkTo-dark)*(1-exp(-dt*9));blind+=(blindTo-blind)*(1-exp(-dt*6));
  if(showRefl>0||tunTo)showRefl=tunTo?showRefl+dt:0;
  const ph=(t*1.150)%1;jolt=calm?0:(ph<.08?sin(ph/.08*PI)*-2.200:ph>.14&&ph<.22?sin((ph-.14)/.08*PI)*-1.500:0);
- const e=act(dt),sway=calm?0:sin(t*.9)*1.500;
  const g=g0;g.setTransform(dpr*u,0,0,dpr*u,cx*dpr,by*dpr);
+ if(scene){scene.frame(g,dt);return}
+ const e=act(dt);cabin(g,{ch:who,e,q:ghost(e),fly:g=>{if(emo)fx(g,who,emo.k,t-emo.at)}});
+}
+/* the whole compartment around one character. o: ch, e (face), q and qch (what the window shows in a tunnel), paint (outside), draw (instead of the character), fly (bits around the head), front (drawn over the table) */
+function cabin(g,o){
+ const e=o.e,sway=calm?0:sin(t*.9)*1.500;
  g.save();g.beginPath();winPath(g);g.clip();
- if(tun<.985&&blind<.985){world(g);if(wallOn)brick(g)}
+ if(tun<.985&&blind<.985){(o.paint||world)(g);if(wallOn&&!o.paint)brick(g)}
  if(tun>.01){
   g.globalAlpha=tun;fill(g,"#0d0716",g=>g.rect(-HW-20,-H-20,HW*2+40,H+40));
   const gap=300,o=(dist*7)%gap;for(let x=-floor(HW/gap)*gap-gap-o;x<HW+gap;x+=gap){fill(g,lg(g,x-60,0,x+60,0,"#ffc27a00","#ffc27a55","#ffc27a00"),g=>g.rect(x-60,-388,120,16))}
   g.globalAlpha=1;
-  const q=ghost(e);rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,560,800);rg.setTransform(2,0,0,2,280,760);rg.save();rg.beginPath();rg.rect(-140,-380,280,400);rg.clip();person(rg,who,q,t);rg.restore();
+  if(o.q){const q=o.q;rg.setTransform(1,0,0,1,0,0);rg.clearRect(0,0,560,800);rg.setTransform(2,0,0,2,280,760);rg.save();rg.beginPath();rg.rect(-140,-380,280,400);rg.clip();person(rg,o.qch||o.ch,q,t);rg.restore();
   rg.setTransform(1,0,0,1,0,0);rg.globalCompositeOperation="source-atop";rg.fillStyle="#1d4f8a59";rg.fillRect(0,0,560,800);rg.globalCompositeOperation="source-over";
-  g.save();g.globalAlpha=tun*.92;g.translate(101+sway,-98);g.scale(-.86,.86);g.drawImage(refl,-140,-380,280,400);g.restore();
+  g.save();g.globalAlpha=tun*.92;g.translate(101+sway,-98);g.scale(-.86,.86);g.drawImage(refl,-140,-380,280,400);g.restore()}
  }
  if(blind>.01){const B=blind*(WH-6);eachBay(x=>{fill(g,"#9c3f66",g=>g.rect(WX+x,WY,WW,B));for(let y=B-24;y>-24;y-=24){fill(g,lg(g,0,WY+y,0,WY+y+21,"#ffc3cf","#e58ca2"),g=>g.rect(WX+x,WY+y,WW,20));fill(g,"#fff5",g=>g.rect(WX+x,WY+y,WW,3))}
   for(const q of[52,WW-52])line(g,"#7c2f4d",2.500,g=>{g.moveTo(WX+x+q,WY);g.lineTo(WX+x+q,WY+B)});fill(g,"#ffc27a",g=>g.rect(WX+x,WY+B-5,WW,7));line(g,"#ffe8ec",2,g=>{g.moveTo(WX+x+WW/2,WY+B);g.lineTo(WX+x+WW/2+sin(t*2)*2,WY+min(B+18,WH))})})}
@@ -318,8 +329,8 @@ function frame(dt){
  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(still,0,0);g.restore();
  curtains(g);rack(g);
  seats(g);
- g.save();g.translate(-64+sway*.6,2);dot(g,"#6a122f66",-16,-150,72,84);person(g,who,e,t);if(emo){g.translate(e.x+e.hx,e.y+e.hy);fx(g,who,emo.k,t-emo.at)}g.restore();
- table(g);
+ g.save();g.translate(-64+sway*.6,2);dot(g,"#6a122f66",-16,-150,72,84);if(o.draw)o.draw(g);else if(o.ch){person(g,o.ch,e,t);if(o.fly){g.translate(e.x+e.hx,e.y+e.hy);o.fly(g)}}g.restore();
+ (o.table||table)(g);if(o.front)o.front(g);
  /* passing lamps sweep across the compartment */
  if(!calm){g.globalCompositeOperation="lighter";const P=1.900,f=(t%P)/P,X=mix(HW+260,-HW-260,f),a=(1-tun)*.24;if(a>.01){g.fillStyle=lg(g,X-110,0,X+110,40,`rgba(${PLACE.glow},0)`,`rgba(${PLACE.glow},${a})`,`rgba(${PLACE.glow},0)`);g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}g.globalCompositeOperation="source-over"}
  const dk=cl(tun*.13+dark);if(dk>.01){g.fillStyle=`rgba(18,5,26,${dk})`;g.fillRect(-HW-20,-H-20,HW*2+40,H+900)}
@@ -328,11 +339,13 @@ let ph=0;
 function size(){
  const r=$("game").getBoundingClientRect();w=r.width;h=r.height;dpr=min(devicePixelRatio||1,2);
  const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";
- ph=max(cl(h*.35,262,320),min(need,h*.72));$("game").style.setProperty("--ph",ph+"px");
+ ph=wide_(need);$("game").style.setProperty("--ph",ph+"px");
  const W2=round(w*dpr),H2=round(h*dpr),sh=max(150,h-ph+16);cv.width=W2;cv.height=H2;
- u=min(w/390,sh/408,1.700);cx=w/2;by=h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();
+ u=min(w/390,sh/408,1.700);cx=w/2;by=h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();skins.forEach(k=>k.c=null);
 }
-const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(abs(max(cl(h*.35,262,320),min(need,h*.72))-ph)>2)size()};
+const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(abs(wide_(need)-ph)>2)size()};
+/* how tall the ticket is. A mode can ask for a fixed share of the screen with panel:.42, so its picture never has to be repainted */
+const wide_=need=>max(car?.panel?h*car.panel:cl(h*.35,262,320),min(need,h*(car?.panelMax||.72)));
 
 /* ---------- sound ---------- */
 let A=null,out,rum,rumF;
@@ -358,14 +371,16 @@ function speak(name,html,done){
 }
 function type(){
  if(!typing)return;const n=min(typing.spans.length,floor((t-typing.at)*40));
- while(typing.i<n){const s=typing.spans[typing.i++];s.className="";if(typing.i%3==0&&s.textContent.trim())tone(who.pitch*(.86+random()*.35),.07,.09,"square")}
- talk=typing.i<typing.spans.length?1:0;
- if(!talk){const d=typing.done;typing=null;mood="wait";d&&d()}
+ while(typing.i<n){const s=typing.spans[typing.i++];s.className="";if(typing.i%3==0&&s.textContent.trim())blip(speaker?speaker.ch:who)}
+ talk=typing.i<typing.spans.length?1:0;if(speaker)speaker.talk=talk;
+ if(!talk){const d=typing.done;typing=null;mood="wait";if(speaker)speaker.mood=speaker.rest||"wait";d&&d()}
 }
+/* one syllable of a voice. A character can bring its own: voice(pitch) */
+const blip=c=>c.voice?c.voice(c.pitch*(.86+random()*.35)):tone(c.pitch*(.86+random()*.35),.07,.09,"square");
 const hurry=()=>{if(typing&&!tunTo)typing.at=-999};
 /* a button is [label or [label, small print], class, what it does] */
 function buttons(list,n){
- const a=$("acts");a.innerHTML="";a.style.setProperty("--n",n||list.length);
+ const a=$("acts");a.innerHTML="";a.style.gridTemplateColumns="";a.style.setProperty("--n",n||list.length);
  list.forEach(([txt,cls,f],i)=>{const url=typeof f=="string",b=document.createElement(url?"a":"button"),[L,S]=[].concat(txt);if(url)b.href=f;b.textContent=L;if(S){const m=document.createElement("small");m.textContent=S;b.append(m)}b.className=cls+" pop";b.style.animationDelay=i*60+"ms";b.id="a"+i;b.onclick=()=>{tone(520,.06,.1);if(!url)f(b)};a.append(b)});
  fit();
 }
@@ -376,10 +391,40 @@ function view(...parts){const B=$("body");B.innerHTML="";$("acts").innerHTML="";
 let ride=null,duel=null;
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
 const fresh=(list,k,n)=>{let old=recall(k),a=shuf(list.filter(x=>!old.includes(x[0])));if(a.length<n){old=[];a=[...a,...shuf(list.filter(x=>!a.includes(x)))]}a=a.slice(0,n);try{localStorage.setItem(k,JSON.stringify([...old,...a.map(x=>x[0])]))}catch{}return a};
-function board(){
- audio();duel=null;habit="";blindTo=0;$("top").dataset.m="ride";const lies=pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]);
- const k=lies.filter(x=>x).length,F=fresh(FAKE,"nst-f",k),R=fresh(REAL,"nst-r",5-k),C=shuf(CH).slice(0,5);
- ride={i:-1,res:[],seen:false,stops:lies.map((l,i)=>({lie:!!l,item:l?F.pop():R.pop(),ch:C[i],nerve:pick(["calm","sweaty","shifty"]),tell:TELL[i],len:[3.200,3,2.700,2.400,2.100][i]}))};
+/* everything about a ride comes from its seed, so a link or a date gives everyone the same five strangers */
+function rideOf(seed){
+ const R=seeded("ride:"+seed),lies=R.pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]),d=String(seed).match(/^day(\d+)$/),k=lies.filter(x=>x).length;
+ /* daily rides walk through one long shuffle, so stories come round as rarely as they can */
+ const take=(L,n,w)=>d?[...Array(n)].map((_,i)=>seeded(w).shuf(L)[(+d[1]*3+i)%L.length]):R.shuf(L).slice(0,n);
+ const F=take(FAKE,k,"fakes"),T_=take(REAL,5-k,"reals"),C=R.shuf(CH).slice(0,5);
+ return lies.map((l,i)=>({lie:!!l,item:l?F.pop():T_.pop(),ch:C[i],nerve:R.pick(["calm","sweaty","shifty"]),tell:TELL[i],len:[3.200,3,2.700,2.400,2.100][i]}));
+}
+/* a new solo ride: of forty possible ones, the one with the most stories you haven't heard */
+function newRide(){
+ const old=new Set([...recall("nst-f"),...recall("nst-r")]);let best=null,b=99;for(let i=0;i<40&&b;i++){const s=code().slice(0,6),n=rideOf(s).filter(x=>old.has(x.item[0])).length;if(n<b){b=n;best=s}}
+ if(b>2)try{localStorage.removeItem("nst-f");localStorage.removeItem("nst-r")}catch{}return best;
+}
+/* --- the ride of the day --- */
+const DAY1=new Date(2026,11,25),today=()=>max(1,round((new Date(new Date().setHours(0,0,0,0))-DAY1)/864e5)+1);
+const DAILY=()=>{const d=store("nst-day");return d&&Array.isArray(d.res)?d:{n:0,res:[],streak:0}};
+function daily(){const d=DAILY();audio();if(d.n===today())return ticket(d);board({seed:"day"+today(),day:today()})}
+/* the screen after today's ride, also shown if you come back the same day */
+function ticket(d){
+ $("line").classList.remove("on");$("stamp").className="";$("top").dataset.m="ride";const n=d.res.filter(x=>x).length,h=24-new Date().getHours();
+ view(["h2","",`Ride ${d.n}: ${n} out of 5`],["div","res",null,{style:"margin-top:12px"}],["p","",(d.streak>1?`${d.streak} days in a row. `:"")+`Five new strangers in ${h==1?"under an hour":"about "+h+" hours"}.`,{style:"margin-top:10px;font-size:18px"}]);
+ dots_($("body").querySelector(".res"),d.res);mood=n>2?"glad":"wait";$("live").textContent=`Ride ${d.n}, ${n} out of 5`;
+ buttons([[["Share","Same five for everyone"],"go wide",b=>shareIt(b,`No Such Thing, ride ${d.n}\n${d.res.map(x=>x?"🟢":"🔴").join("")} ${n}/5${d.streak>1?`\n${d.streak} days in a row`:""}`,SITE+"#daily")],["Menu","",home],["Solo ride","",()=>board()]],2);
+}
+const dots_=(r,res)=>{r.setAttribute("role","img");r.setAttribute("aria-label",res.filter(x=>x).length+" of 5 right");r.innerHTML=res.map(x=>`<i class="${x?"y":"n"}"></i>`).join("")};
+/* phones open the share sheet, computers copy the text */
+function shareIt(b,txt,url){
+ const L=b.firstChild,all=txt+"\n"+url,copy=()=>(navigator.clipboard?navigator.clipboard.writeText(all):Promise.reject()).then(()=>L.textContent="Copied",()=>{const p=el("p","note",all);p.style.whiteSpace="pre-line";$("body").append(p);L.textContent="Select it above";fit()});
+ if(navigator.share&&matchMedia("(pointer:coarse)").matches)navigator.share({text:txt,url}).catch(e=>{if(e&&e.name!="AbortError")copy()});else copy();
+}
+function board(o={}){
+ audio();duel=null;habit="";blindTo=0;$("top").dataset.m="ride";const seed=o.seed||newRide();
+ ride={i:-1,res:[],seen:false,seed,day:o.day||0,beat:o.beat||null,stops:rideOf(seed)};
+ for(const[k,l]of[["nst-f",1],["nst-r",0]])store(k,[...new Set([...recall(k),...ride.stops.filter(s=>s.lie==l).map(s=>s.item[0])])]);
  $("line").innerHTML=ride.stops.map(()=>"<li><i></i></li>").join("");$("line").classList.add("on");next();
 }
 function next(){
@@ -419,7 +464,10 @@ function finish(){
  $("body").innerHTML='<h2></h2><p style="margin:6px 0 12px;font-size:18px"></p><div class="res" role="img"></div>';
  $("body").firstChild.textContent=T;$("body").children[1].textContent=n+" out of 5."+(fool?" You believed in "+the(fool.item)+fool.item[0]+".":miss[0]?" You doubted "+the(miss[0].item)+miss[0].item[0]+".":" Not one got past you.");
  const r=$("body").lastChild;r.setAttribute("aria-label",n+" of 5 right");r.innerHTML=ride.res.map(x=>`<i class="${x?"y":"n"}"></i>`).join("");$("live").textContent=T+", "+n+" out of 5";
- const txt="No Such Thing, night train\n"+ride.res.map(x=>x?"🟢":"🔴").join("")+" "+n+"/5"+(fool?"\nI believed in "+the(fool.item)+fool.item[0]:"");
- buttons([["Copy result","",()=>{const b=$("a0");(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>b.textContent="Copied",()=>{const q=$("body").children[1];q.style.whiteSpace="pre-line";q.textContent=txt;b.textContent="Select it above"})}],["Menu","",home],["Ride again","go",board]]);
+ if(ride.day){const o=DAILY(),d={n:ride.day,res:ride.res.map(x=>x?1:0),streak:o.n===ride.day-1?(o.streak|0)+1:1};store("nst-day",d)}
+ if(ride.beat){const d=n-ride.beat.score;$("body").append(el("p","note",d>0?`You beat ${ride.beat.n}, who got ${ride.beat.score}.`:d<0?`${ride.beat.n} got ${ride.beat.score}. Still ahead of you.`:`Level with ${ride.beat.n}.`))}
+ const go=[["Menu","",home],["Ride again","go",()=>board()]];
+ if(ride.day)return buttons([["See my ticket","go",()=>ticket(DAILY())]]);
+ const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 on the night train ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],2);
 }
 

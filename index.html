@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>No Such Thing</title>
-<meta name="description" content="A 1v1 bluffing game on a night train. Tell a true story or make one up, and catch your friend's lies.">
+<meta name="description" content="A bluffing game on a night train. Lie to a friend, solve a mystery, survive the sleeper car, win at dice, date something strange.">
 <meta property="og:title" content="Can you tell when I'm lying?">
-<meta property="og:description" content="No Such Thing: a 1v1 bluffing game on a night train. Tap to play.">
+<meta property="og:description" content="No Such Thing: a bluffing game on a night train. Tap to play.">
 <meta property="og:image" content="https://pranit108.github.io/no-such-thing/card.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2a0f2e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d3294c'/%3E%3Ccircle cx='11' cy='14' r='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='14' r='4' fill='%23fff'/%3E%3Ccircle cx='12.500' cy='14' r='2' fill='%232a0f2e'/%3E%3Ccircle cx='22.500' cy='14' r='2' fill='%232a0f2e'/%3E%3Cpath d='M10 23q7 4 12-1' stroke='%23fff' stroke-width='2.500' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -100,6 +100,16 @@ background:linear-gradient(#ff8fa566,#ff8fa566) 17px 0/1.5px 100% no-repeat,repe
 @media(max-width:599px){#game.noted #stamp{left:calc(50vw - 88px);font-size:clamp(17px,5.2vw,22px);border-width:4px;border-radius:12px}}
 @media(min-width:600px){#notes{width:204px;height:clamp(150px,calc(var(--sc,480px)*.42),220px)}}
 #mute .n,#mute .w,#mute .x{display:none}#mute[data-l="2"] .n{display:block}#mute[data-l="1"] .w{display:block}#mute[data-l="0"] .x{display:block}#mute[data-l="2"] .s{display:none}
+#chud{display:none;flex:1;align-items:center;justify-content:center;gap:8px;color:#ffd6de;min-height:44px}
+#top[data-m=car] #chud{display:flex}#top[data-m=car] #line{display:none}#top[data-m=car] #quit{display:grid}#top[data-m=car]{gap:6px;padding-inline:8px}
+.pickgame{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;margin-top:10px}.pickgame button{min-height:46px;padding:5px 6px;border-radius:11px;font-size:15px;line-height:1.1;background:var(--paper2);box-shadow:inset 0 0 0 2px var(--ink)}.pickgame button[aria-checked=true]{background:var(--ink);color:#fff}
+.dots{display:flex;gap:9px;list-style:none;margin:0;padding:11px 14px;border-radius:20px;background:#2a0f2ecc}.dots li{width:11px;height:11px;border-radius:50%;background:#ffffff59;transition:transform .2s,background .2s}.dots .on{background:#fff;transform:scale(1.35)}
+#netst{position:absolute;left:8px;right:62px;top:calc(100% + 8px);margin:auto;width:fit-content;padding:9px 15px;border-radius:16px;background:#2a0f2eee;color:#ffd6de;font-size:15px}
+#acts .go.star{background:var(--teal)}#acts .go.star:hover{background:var(--teal);filter:brightness(1.12)}#acts .go.gold{background:#ffc94d;color:#35123a}#acts .go.gold:hover{background:#ffd772}#acts .half{grid-column:span 3}#acts .go.hot{background:var(--tomato);font-size:18px}#acts .go.hot:hover{filter:brightness(1.12);background:var(--tomato)}#acts .go.new{background:#6b2fa8;font-size:18px}#acts .go.new:hover{background:#7d3cc0}
+#tray .line_{width:auto;height:44px;grid-column:span 2;border-radius:14px;background:#ffd6de;color:#35123a;font-size:16px}#acts .go.third{grid-column:span 2;font-size:17px}#acts .pal{background:var(--teal);color:#fff;box-shadow:none}#acts .pal:hover{filter:brightness(1.15);background:var(--teal)}#acts .arrow{font-size:16px;padding-inline:4px}#acts .arrow:disabled{opacity:.35}
+.score{display:flex;align-items:baseline;gap:10px;margin-top:8px!important}.score b{font:400 38px/1 "Bowlby One",Impact,sans-serif}.score span{font-size:16px}
+.stamps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.stamps div{aspect-ratio:.8;border:3px dashed #b98aa5;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;padding:4px;color:#6d2f60;overflow:hidden}.stamps b{font:400 16px/1 "Bowlby One",Impact,sans-serif}.stamps span{font-size:11.5px;line-height:1.1}
+.stamps .m1{border:3px solid #a8582b;color:#8a4117;background:#ffe2cd}.stamps .m2{border:3px solid #6f7f98;color:#44536b;background:#eef3fa}.stamps .m3{border:3px solid #b8860b;color:#7a5600;background:#fff2c4}
 #meB{display:none;align-items:center;gap:8px;max-width:60%;height:44px;padding:4px 14px 4px 4px;border-radius:22px;background:#2a0f2ee6;color:#ffd6de;font-size:16px;margin-right:auto;box-shadow:inset 0 0 0 2px #ffffff26}
 #top[data-m=""] #meB{display:flex}#top[data-m=""] #line{display:none}
 #meB canvas{flex:none;width:36px;height:36px;border-radius:50%}#meB span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -141,7 +151,7 @@ background:linear-gradient(#ff8fa566,#ff8fa566) 17px 0/1.5px 100% no-repeat,repe
 .move{margin-top:8px}.move summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 .move[open]{padding-bottom:14px}.move .f{margin:10px 0}
 .move button{width:100%;min-height:50px;border-radius:12px;box-shadow:inset 0 0 0 2px var(--ink)}.move .go{margin-top:10px;background:var(--ink);color:#fff}
-button.look{padding:8px 0;font-weight:600;text-decoration:underline;text-align:left}
+button.look{display:block;padding:8px 0;font-weight:600;text-decoration:underline;text-align:left}
 </style>
 
 <main id="game">
@@ -150,6 +160,7 @@ button.look{padding:8px 0;font-weight:600;text-decoration:underline;text-align:l
 <button id="meB"></button>
 <button id="quit" aria-label="Leave the match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 <div id="hud"><div class="chip" id="h0"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div><div id="rnd"></div><div class="chip r" id="h1"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div></div>
+<div id="chud"></div>
 <ol id="line" aria-label="Stops"></ol>
 <button id="mute" aria-label="Sound" data-l="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="n" d="M9 18V6l10-2v11.500"/><g class="n" fill="currentColor"><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></g><path class="s" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
 <div id="tools" hidden>
@@ -158,6 +169,7 @@ button.look{padding:8px 0;font-weight:600;text-decoration:underline;text-align:l
 </div>
 <div id="tray" role="group" aria-label="Emotes" hidden></div>
 <div id="toast" role="status" hidden></div>
+<div id="netst" role="status" hidden></div>
 </div>
 
 <style>
@@ -184,21 +196,21 @@ button.look{padding:8px 0;font-weight:600;text-decoration:underline;text-align:l
 select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2335123a' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 11px center/12px}
 .look{display:inline-block;margin-top:8px;font-size:16px;color:#7c1f5c;text-underline-offset:3px;padding:6px 0}
 .f::placeholder{color:#94708c}
-.note{font-size:15px;color:#6d2f60;margin-top:8px!important}
+.note{font-size:15px;color:color-mix(in srgb,var(--ink) 78%,var(--paper));margin-top:8px!important}
 .bar{height:8px;border-radius:4px;background:#e9a9b8;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--tomato);transform-origin:0 0}
 #acts .wide{grid-column:1/-1}
-.go.wide{min-height:58px;background:var(--tomato)!important}.go.wide:hover{background:#e63a5e!important}
+.go.wide{min-height:58px;background:var(--tomato)!important}.go.wide:hover{filter:brightness(1.12)}
 #h1{transition:opacity .4s}
 #acts button:disabled{opacity:.6;cursor:default}
 #acts small{display:block;font-weight:600;font-size:13px;opacity:.85;margin-top:3px}
 #acts .oath[aria-pressed=true]{background:#ffc94d}
-#panel{position:absolute;inset:auto 0 0;height:var(--ph,280px);max-width:620px;margin:auto;padding:26px 18px calc(16px + env(safe-area-inset-bottom,0px));background:var(--paper);display:flex;flex-direction:column;gap:12px;
+#panel{color:var(--ink);position:absolute;inset:auto 0 0;height:var(--ph,280px);max-width:620px;margin:auto;padding:26px 18px calc(16px + env(safe-area-inset-bottom,0px));background:var(--paper);display:flex;flex-direction:column;gap:12px;
 -webkit-mask:radial-gradient(circle 7px at 11px 0,#0000 97%,#000) 0 0/22px 100%;mask:radial-gradient(circle 7px at 11px 0,#0000 97%,#000) 0 0/22px 100%}
 #panel h1{font:400 clamp(36px,11vw,52px)/.98 "Bowlby One",Impact,sans-serif;margin:0;letter-spacing:-.01em}
 #panel h2{font:400 25px/1.08 "Bowlby One",Impact,sans-serif;margin:0}
 #panel p{margin:0;max-width:52ch}
-#who{font-size:15px;color:#7c3a6c}
+#who{font-size:15px;color:color-mix(in srgb,var(--ink) 74%,var(--paper))}
 #say{font-size:20px;line-height:1.3;min-height:3.9em}#say.tight{min-height:0}
 #say b{font-weight:700;background:linear-gradient(#0000 62%,#ff8fa5 0)}
 #say .hid{opacity:0}
@@ -208,11 +220,11 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 #acts button:hover{background:#fff}
 #acts button:active{transform:translateY(3px) scale(.98)}
 #acts .go{background:var(--ink);color:#fff;box-shadow:none;font-size:19px}
-#acts .go:hover{background:#54205a}
+#acts .go:hover{background:color-mix(in srgb,var(--ink) 82%,#fff)}
 #acts .real{background:var(--teal);color:#fff;box-shadow:none;font-size:19px;min-height:60px}
-#acts .real:hover{background:#0a8d87}
+#acts .real:hover{background:var(--teal);filter:brightness(1.15)}
 #acts .fake{background:var(--tomato);color:#fff;box-shadow:none;font-size:19px;min-height:60px}
-#acts .fake:hover{background:#e63a5e}
+#acts .fake:hover{background:var(--tomato);filter:brightness(1.12)}
 .pop{animation:pop .35s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes pop{from{transform:translateY(16px);opacity:0}}
 #stamp{position:absolute;left:50%;bottom:calc(var(--ph,280px) + 12px);font:400 clamp(30px,9.500vw,50px)/1 "Bowlby One",Impact,sans-serif;text-align:center;white-space:nowrap;padding:.32em .5em .36em;border:6px solid;border-radius:16px;translate:-50% 0;rotate:-8deg;visibility:hidden;background:#2a0f2ed9}
@@ -243,14 +255,41 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 </main>
 
 <script>const SITE="https://pranit108.github.io/no-such-thing/";</script>
-<script src="stories.js?v=f39d247c"></script>
-<script src="train.js?v=f39d247c"></script>
-<script src="scenery.js?v=f39d247c"></script>
-<script src="music.js?v=f39d247c"></script>
-<script src="duel.js?v=f39d247c"></script>
-<script src="net.js?v=f39d247c"></script>
-<script src="card.js?v=f39d247c"></script>
-<script src="chat.js?v=f39d247c"></script>
-<script src="start.js?v=f39d247c"></script>
+<script src="stories.js?v=09f18ee4"></script>
+<script src="train.js?v=09f18ee4"></script>
+<script src="scenery.js?v=09f18ee4"></script>
+<script src="music.js?v=09f18ee4"></script>
+<script src="duel.js?v=09f18ee4"></script>
+<script src="net.js?v=09f18ee4"></script>
+<script src="card.js?v=09f18ee4"></script>
+<script src="chat.js?v=09f18ee4"></script>
+<script src="lobby.js?v=09f18ee4"></script>
+<script src="cars.js?v=09f18ee4"></script>
+<script src="cars/cabaret/data.js?v=09f18ee4"></script>
+<script src="cars/cabaret/rules.js?v=09f18ee4"></script>
+<script src="cars/cabaret/art.js?v=09f18ee4"></script>
+<script src="cars/cabaret/sound.js?v=09f18ee4"></script>
+<script src="cars/cabaret/play.js?v=09f18ee4"></script>
+<script src="cars/dates/data.js?v=09f18ee4"></script>
+<script src="cars/dates/rules.js?v=09f18ee4"></script>
+<script src="cars/dates/art.js?v=09f18ee4"></script>
+<script src="cars/dates/sound.js?v=09f18ee4"></script>
+<script src="cars/dates/play.js?v=09f18ee4"></script>
+<script src="cars/saloon/data.js?v=09f18ee4"></script>
+<script src="cars/saloon/rules.js?v=09f18ee4"></script>
+<script src="cars/saloon/art.js?v=09f18ee4"></script>
+<script src="cars/saloon/sound.js?v=09f18ee4"></script>
+<script src="cars/saloon/play.js?v=09f18ee4"></script>
+<script src="cars/sleeper/data.js?v=09f18ee4"></script>
+<script src="cars/sleeper/rules.js?v=09f18ee4"></script>
+<script src="cars/sleeper/art.js?v=09f18ee4"></script>
+<script src="cars/sleeper/sound.js?v=09f18ee4"></script>
+<script src="cars/sleeper/play.js?v=09f18ee4"></script>
+<script src="cars/supper/data.js?v=09f18ee4"></script>
+<script src="cars/supper/rules.js?v=09f18ee4"></script>
+<script src="cars/supper/art.js?v=09f18ee4"></script>
+<script src="cars/supper/sound.js?v=09f18ee4"></script>
+<script src="cars/supper/play.js?v=09f18ee4"></script>
+<script src="start.js?v=09f18ee4"></script>
 </body>
 </html>

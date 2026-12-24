@@ -14,8 +14,8 @@ const oppId=()=>duel.mode=="ai"?"rival-"+duel.rival:duel.P[1].id||"name-"+duel.P
 
 /* writes a finished match down, once, even if the page is reloaded on the last screen */
 function record(){
- const D=duel;if(D.mode=="human"||games.some(g=>g.id===D.id))return;
- games.push({id:D.id,at:now(),o:{id:oppId(),n:D.mode=="ai"?CH[D.rival].n:D.P[1].n,f:D.P[1].f},a:D.P[0].pts,b:D.P[1].pts,t:D.log.map(x=>[x.w,x.x,x.lie?1:0,x.ok?1:0,x.d?0:x.n,x.d?1:0])});
+ const D=duel;if(D.mode=="human"||D.car&&!D.P.length||games.some(g=>g.id===D.id))return;
+ games.push({...(D.car?{m:D.car}:{}),id:D.id,at:now(),o:{id:oppId(),n:D.mode=="ai"?CH[D.rival].n:D.P[1].n,f:D.P[1].f},a:D.P[0].pts,b:D.P[1].pts,t:D.log.map(x=>[x.w,x.x,x.lie?1:0,x.ok?1:0,x.d?0:x.n,x.d?1:0])});
  games=games.slice(-150);store("nst-games",games);
 }
 /* a line at the start of a match against someone you know */
@@ -30,6 +30,7 @@ function cardFrame(){if(!$("toast").hidden&&t>toastT)$("toast").hidden=true}
 function aftermath(){
  if(duel.mode=="human")return;const id=oppId(),L=against(id),n=duel.P[1].n;
  const b=el("button","look",L.length>1?`${lead(id,n)} See all ${L.length} games`:"See this game");b.onclick=()=>openBook(id);$("body").append(b);
+ if(duel.mode=="net"&&ONLINE){const q=el("button","look","Challenge someone else"),m=duel.car||"";r=net&&net.rnd;if(r)q.textContent="Play someone else";q.onclick=()=>{const w=net?.wants||"any";home();r?queueUp(w):invite(m)};$("body").append(q)}
 }
 
 /* --- numbers for the card --- */
@@ -52,6 +53,7 @@ function render(id){
  B.append(el("section","pass","",el("div","who_","",pic,el("div","","",nm,el("span","",rank()),el("span","dim",`Night train pass ${ME.id.slice(0,4).toUpperCase()}, since ${day(ME.at)}`))),
   el("div","stats","",stat(games.length,"played"),stat(T0.w,"won"),stat(s.lies?`${s.sold}/${s.lies}`:"0","lies believed"),stat(s.calls?round(s.right/s.calls*100)+"%":"-","right calls"))));
  const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();pic.replaceChildren(face_(i));meButton();if(!duel&&!ride&&!net)swap(i)});B.append(row);
+ if(CARS.length)B.append(el("h3","","Carriage stamps"),stamps());
  B.append(el("h3","","Who you've played"));
  const ids=[...new Set(games.map(g=>g.o.id).reverse())];
  if(!ids.length)B.append(el("p","","Nobody yet. Finish a 1v1 and it shows up here, with every story you told each other."));
@@ -66,19 +68,20 @@ function person_(B,x,id,L,o){
  const back=el("button","back","Back");back.onclick=()=>openBook();const r=tale(L);
  B.append(el("header","","",back,x),el("section","pass duo","",el("div","","",face_(ME.f),el("b","",r.w),el("span","","You")),el("i","","vs"),el("div","","",face_(o.f),el("b","",r.l),el("span","",o.n))));
  B.append(el("p","",`Played ${times(L.length)}. ${lead(id,o.n)}${r.d?` ${r.d} ended level.`:""}`));
- L.forEach((g,i)=>{const d=el("details","game","",el("summary","","",el("strong",g.a>g.b?"up":g.a<g.b?"down":"",g.a>g.b?"Won":g.a<g.b?"Lost":"Level"),el("b","",`${g.a} to ${g.b}`),el("small","",day(g.at))));d.open=i==0;
+ L.forEach((g,i)=>{const d=el("details","game","",el("summary","","",el("strong",g.a>g.b?"up":g.a<g.b?"down":"",g.a>g.b?"Won":g.a<g.b?"Lost":"Level"),el("b","",`${g.a} to ${g.b}`),el("small","",(g.m?(carOf(g.m)?.name||"Another carriage")+", ":"")+day(g.at))));d.open=i==0&&!g.m;
   const ol=el("ol");for(const[w,n,lie,ok,p,dis]of g.t){const T1=w?o.n:"You",C=w?"you":o.n,big=C=="you"?"You":C;
    ol.append(el("li","",`${T1} ${lie?"made up":"told the truth about"} ${n}. ${big} ${dis?"disputed it, so nobody scored":ok?lie?"caught it":"believed it":lie?"believed it":"doubted it"}.`,el("em",(ok?!w:w)?"down":"up",dis?"0":`+${p} ${(ok?w:!w)?"you":o.n}`)))}
-  d.append(ol);B.append(d)});
+  if(g.m)ol.append(el("li","",`Played in ${carOf(g.m)?.name||"another carriage"}.`));d.append(ol);B.append(d)});
 }
 
 /* --- carrying the card to another phone --- */
 const pipe=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
-async function pack(){let b=enc.encode(JSON.stringify({me:ME,games})),z=0;if(self.CompressionStream)try{b=await pipe(b,new CompressionStream("deflate-raw"));z=1}catch{}let s="";for(const x of b)s+=String.fromCharCode(x);return"nst"+z+"."+btoa(s)}
+async function pack(){let b=enc.encode(JSON.stringify({me:ME,games,cars:BOOK_()})),z=0;if(self.CompressionStream)try{b=await pipe(b,new CompressionStream("deflate-raw"));z=1}catch{}let s="";for(const x of b)s+=String.fromCharCode(x);return"nst"+z+"."+btoa(s)}
 async function unpack(c){
  try{const m=c.trim().match(/^nst([01])\.(\S+)$/);let b=Uint8Array.from(atob(m[2]),x=>x.charCodeAt(0));if(m[1]=="1")b=await pipe(b,new DecompressionStream("deflate-raw"));const o=JSON.parse(dec.decode(b));if(!/^[a-z2-9]{16}$/.test(o.me.id)||!Array.isArray(o.games))return false;
   Object.assign(ME,{id:o.me.id,n:tidy(o.me.n,12),f:cl(o.me.f|0,0,5),at:+o.me.at||now()});
-  const L=o.games.filter(g=>g&&g.o&&Array.isArray(g.t)).map(g=>({id:tidy(g.id,20),at:+g.at||0,o:{id:tidy(g.o.id,40),n:tidy(g.o.n,20)||"Someone",f:cl(g.o.f|0,0,5)},a:g.a|0,b:g.b|0,t:g.t.slice(0,20).map(x=>[x[0]?1:0,tidy(x[1],30),x[2]?1:0,x[3]?1:0,x[4]|0,x[5]?1:0])}));
+  if(o.cars&&typeof o.cars=="object"){const B=BOOK_();for(const c of CARS){const x=o.cars[c.id],y=B[c.id];if(x)B[c.id]={best:max(x.best|0,y?.best||0),plays:max(x.plays|0,y?.plays||0),medal:cl(max(x.medal|0,y?.medal||0),0,3),at:+x.at||0}}store("nst-cars",B)}
+  const L=o.games.filter(g=>g&&g.o&&Array.isArray(g.t)).map(g=>({...(carOf(g.m)?{m:g.m}:{}),id:tidy(g.id,20),at:+g.at||0,o:{id:tidy(g.o.id,40),n:tidy(g.o.n,20)||"Someone",f:cl(g.o.f|0,0,5)},a:g.a|0,b:g.b|0,t:g.t.slice(0,20).map(x=>[x[0]?1:0,tidy(x[1],30),x[2]?1:0,x[3]?1:0,x[4]|0,x[5]?1:0])}));
   games=[...L,...games.filter(g=>!L.some(q=>q.id===g.id))].sort((a,b)=>a.at-b.at).slice(-150);store("nst-games",games);saveMe();meButton();return true}catch{return false}
 }
 function meButton(){const b=$("meB");b.replaceChildren(face_(ME.f),el("span","",ME.n||"Your card"));b.setAttribute("aria-label","Your player card and past games")}

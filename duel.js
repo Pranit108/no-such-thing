@@ -22,10 +22,10 @@ let sample=null,tok=0,timer=null,undo=null;
 const noun=k=>k.replace(/^an? /,"");
 
 function home(){
- if(net)leaveNet();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
+ if(net)leaveNet();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;who=CH[set0.me.n?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Strangers on the night train love to talk. Some of what they tell you is real. Catch the liars, or become one.",{style:"margin-top:10px"}]);
- buttons([[["Play a friend online","Send one link. No sign-up."],"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Solo ride","Five strangers"],"go",board],[["1v1","vs computer"],"go",()=>{audio();pickRival()}],[["1v1","on one phone"],"go",()=>{audio();pickPlayer(0)}]],3);
+ const D0=DAILY(),done=D0.n===today();const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Today's ride",done?D0.res.filter(x=>x).length+" out of 5":D0.n===today()-1&&D0.streak>1?D0.streak+" days in a row":"Same for everyone"],"go half gold",daily],...(CARS.length?[[["Walk the train",CARS.length+" carriages"],"go half star",()=>{audio();carriages()}]]:[]),[["Solo ride","Five strangers"],"go third",()=>board()],[["1v1","vs computer"],"go third",()=>{audio();pickRival()}],[["1v1","on one phone"],"go third",()=>{audio();pickPlayer(0)}]],6);if(any&&ONLINE){$("a1").querySelector("small").id="crowd";crowd()}
 }
 
 /* ---------- setting up ---------- */
@@ -269,7 +269,7 @@ function result(){
  view(["h2","",head],["p","",w.pts+" to "+l.pts+"."+(D.extra?" It took a decider.":"")+(best?" "+best:""),{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=head+", "+w.pts+" to "+l.pts;
  if(!tie&&(!ai||w===a))[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
  const txt="No Such Thing, 1v1\n"+a.n+" "+a.pts+" - "+b.pts+" "+b.n+(best?"\n"+best:"");
- buttons([["Copy result","",x=>(navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>x.textContent="Copied",()=>{$("body").lastChild.style.whiteSpace="pre-line";$("body").lastChild.textContent=txt;x.textContent="Select it above"})],["Menu","",home],["Rematch","go",x=>{if(!N)return startDuel(D.mode);N.want=N.g+1;x.textContent="Asked";x.disabled=true;beat(N);rematch(N)}]]);
+ buttons([["Share","",x=>shareIt(x,txt+"\nCan you tell when I'm lying?",SITE)],["Menu","",home],["Rematch","go",x=>{if(!N)return startDuel(D.mode);N.want=N.g+1;x.textContent="Asked";x.disabled=true;beat(N);rematch(N)}]]);
  aftermath();fit();
  if(N){const p=document.createElement("p");p.id="rm";p.className="note";$("body").append(p);lull();fit()}
 }
