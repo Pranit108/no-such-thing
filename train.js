@@ -308,7 +308,7 @@ function frame(dt){
  const ph=(t*1.150)%1;jolt=calm?0:(ph<.08?sin(ph/.08*PI)*-2.200:ph>.14&&ph<.22?sin((ph-.14)/.08*PI)*-1.500:0);
  const g=g0;g.setTransform(dpr*u,0,0,dpr*u,cx*dpr,by*dpr);
  if(scene){scene.frame(g,dt);return}
- const e=act(dt);cabin(g,{ch:dress(who),e,q:ghost(e),fly:g=>{if(emo)fx(g,who,emo.k,t-emo.at)}});
+ const e=act(dt);cabin(g,{ch:dress(who),e,q:ghost(e),fly:g=>{if(emo)fx(g,who,emo.k,t-emo.at)}});hintFrame(g);
 }
 /* the whole compartment around one character. o: ch, e (face), q and qch (what the window shows in a tunnel), paint (outside), draw (instead of the character), fly (bits around the head), front (drawn over the table) */
 function cabin(g,o){
@@ -436,12 +436,12 @@ function next(){
 function ask(s){buttons([["Where's it from?","",()=>answer(s,s.item[2])],["What's odd about it?","",()=>answer(s,s.item[3])],["Swear it's real?","",()=>answer(s,s.ch.swear)]])}
 function answer(s,txt){
  $("acts").innerHTML="";$("body").innerHTML='<p id="who"></p><p id="say"></p>';$("who").textContent=s.ch.n;mood="think";
- after(.35,()=>setTun(true));
+ windowHint(.35+s.len);after(.35,()=>setTun(true));
  after(.55,()=>speak(s.ch.n,txt,null));
  after(1.300,()=>{if(s.lie)$("live").textContent+=" "+TELLTXT[s.tell]});
  after(.35+s.len,()=>setTun(false));
  after(.75+s.len,()=>{if(typing)typing.at=-999});
- after(.95+s.len,()=>buttons([["It's real","real",()=>call(s,true)],["No such thing","fake",()=>call(s,false)]]));
+ after(.95+s.len,()=>{guessQ();buttons([["It's real","real",()=>call(s,true)],["It's a lie","fake",()=>call(s,false)]])});
 }
 function call(s,saysReal){
  const ok=saysReal!=s.lie;ride.res.push(ok);$("acts").innerHTML="";mood="think";

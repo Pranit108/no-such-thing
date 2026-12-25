@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.3",
+"2026-12-26",
+"Learn by playing",
+[
+"A practice round with Nana Pell that shows you how to play in 35 seconds. It plays once, and How to play on the menu brings it back",
+"The answer buttons now say It's real or It's a lie",
+"New players get a short menu with one big Play now button",
+"A sign points at the window in your first two tunnels",
+"If your friend is new, you can see that they are still learning the game"
+]
+],
+[
 "4.2",
 "2026-12-26",
 "A darker night train",

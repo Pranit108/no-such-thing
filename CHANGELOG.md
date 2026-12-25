@@ -2,6 +2,16 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.3: Learn by playing
+
+2026-12-26
+
+- A practice round with Nana Pell that shows you how to play in 35 seconds. It plays once, and How to play on the menu brings it back
+- The answer buttons now say It's real or It's a lie
+- New players get a short menu with one big Play now button
+- A sign points at the window in your first two tunnels
+- If your friend is new, you can see that they are still learning the game
+
 ## 4.2: A darker night train
 
 2026-12-26
