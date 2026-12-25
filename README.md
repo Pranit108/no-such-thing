@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.8. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.10. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -33,6 +33,10 @@ A quick quiz for two. Both players see an easy question and six answers, and tap
 ### Rare Find
 
 A question with many correct answers, like "Name a river that flows in India". You type one, and rarer answers get more points. Five new questions every day, the same for everyone, or 1v1 by link, where the same answer from both players is worth nothing. We decided how rare each answer is; it is not a count of what players typed. The questions and answers are in `cars/rare/data.js`.
+
+### He Said "K"
+
+A text quiz for two. Both players see who sent a message, what happened before, and the message, like "ok fine do whatever" or "Haan theek hai, tum jao". They tap what it really means, and if both are right, the faster player gets more points. Seven texts, Hindi and English in turn, with English below the Hindi. By link, with a stranger, or against the computer. We decided the meanings; they are only our opinion. The texts are in `cars/texts/data.js`.
 
 ### Three Liars
 

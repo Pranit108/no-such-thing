@@ -1,6 +1,19 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.10",
+"2026-12-26",
+"He Said \"K\"",
+[
+"A new game for two: He Said \"K\". You both see a text message and choose what it really means",
+"70 texts, half in Hindi (in English letters) and half in English. Hindi texts have the English below",
+"A right answer gets 10 points. If you are both right, the faster player gets 5 more. The last text is double",
+"Play a friend by link, a stranger, or the computer",
+"We decided what each text means. It is only our opinion",
+"It is under More games"
+]
+],
+[
 "4.8",
 "2026-12-26",
 "Rare Find",
