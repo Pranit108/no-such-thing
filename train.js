@@ -345,7 +345,7 @@ function size(){
  const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";
  ph=cine?0:wide_(need);$("game").style.setProperty("--ph",ph+"px");
  const W2=round(w*dpr),H2=round(h*dpr),sh=side?h+4:max(150,h-ph+16);cv.width=W2;cv.height=H2;
- u=min(w/390,sh/408,1.700);cx=w/2;by=side?h+4:h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();skins.forEach(k=>k.c=null);
+ u=min(w/390,(sh-(pty&&pty.in&&!cine&&!scene?46:0))/408,1.700);cx=w/2;by=side?h+4:h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();skins.forEach(k=>k.c=null);
 }
 const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(!cine&&abs(wide_(need)-ph)>2)size()};
 /* how tall the ticket is. A mode can ask for a fixed share of the screen with panel:.42, so its picture never has to be repainted */
@@ -403,7 +403,7 @@ const rideTopic=seed=>seed.length==7?TOPICS[+seed[6]]?.id||"":"";
 function rideOf(seed){
  const old=seed.length<7,F0=old?FAKE.slice(0,120):inTopic(FAKE,rideTopic(seed)),R0=old?REAL.slice(0,130):inTopic(REAL,rideTopic(seed));
  const R=seeded("ride:"+seed),lies=R.pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]),k=lies.filter(x=>x).length;
- const F=R.shuf(F0).slice(0,k),T_=R.shuf(R0).slice(0,5-k),C=R.shuf(CH).slice(0,5);
+ const F=R.shuf(F0).slice(0,k),T_=R.shuf(R0).slice(0,5-k),C=R.shuf(CH.slice(0,CAST)).slice(0,5);
  return lies.map((l,i)=>({lie:!!l,item:l?F.pop():T_.pop(),ch:C[i],nerve:R.pick(["calm","sweaty","shifty"]),tell:TELL[i],len:[3.200,3,2.700,2.400,2.100][i]}));
 }
 /* a new solo ride: of forty possible ones, the one with the most stories you haven't heard */

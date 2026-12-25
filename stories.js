@@ -636,6 +636,8 @@ const TOPICS=[{id:"",n:"Mix"},
 {id:"money",n:"Money",k:["a kind of money","a tax","a money story"]},
 {id:"places",n:"Places",k:["a place"]},
 {id:"wild",n:"Wild things",k:["a fish","a sea creature","an animal","a bird","an insect","a plant"]}];
+/* a newer version of the game may send a category this one does not know yet. Show it as it is */
+const kindFrom=c=>KINDS.includes(c)||typeof c=="string"&&/^an? [a-z ]{3,24}$/i.test(c)?c:"an odd thing";
 const topicOf=id=>TOPICS.find(x=>x.id&&x.id===id)||null;
 const kindsOf=id=>topicOf(id)?.k||KINDS;
 const inTopic=(L,id)=>{const T=topicOf(id);return T?L.filter(x=>T.k.includes(x[1])):L};

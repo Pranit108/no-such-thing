@@ -3,6 +3,7 @@
 const PTS_="A lie they believe is worth 3 points. A truth they doubt is worth 2. So is every right guess.";
 const DICE_=["Five dice each, hidden under a cup. You only see your own.","Take turns to claim how many of one face are on the whole table. Every claim has to go higher. Ones count as any face.","Think it's a lie? Call it. Cups up, and whoever was wrong loses a die."];
 const HOW_={
+ party:{n:"Party",t:"3 to 8 friends, each on their own phone.",s:["One person gets a true story. They tell it, or make one up.","Someone asks them a question about it.","The rest vote in secret: real, or no such thing? A right guess is 2 points.","The teller gets 2 points for each wrong guess, and 3 more if everyone is wrong."]},
  solo:{n:"Solo ride",t:"Five strangers. Some of them are lying.",s:["Each one tells you about something odd.","Ask one question. When the tunnel comes, look at their reflection in the window.","Say if it's real, or no such thing. Careful: some very odd things are real."]},
  ai:{n:"Against the computer",t:"You against the computer, one story each at a time.",s:["On your turn you get a true story. Tell it, or make one up.","Your rival asks a question. Answer as if you mean it.","On their turn you ask, watch the window in the tunnel, and decide.",PTS_]},
  phone:{n:"One phone, two players",t:"Two players, one phone. Pass it back and forth.",s:["The storyteller reads a true story in secret, then tells it or makes one up.","The other player asks one question out loud.","Real, or no such thing? They tap the answer.",PTS_]},

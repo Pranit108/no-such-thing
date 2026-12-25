@@ -164,6 +164,7 @@ button.look{display:block;padding:8px 0;font-weight:600;text-decoration:underlin
 <button id="quit" aria-label="Leave the match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 <div id="hud"><div class="chip" id="h0"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div><div id="rnd"></div><div class="chip r" id="h1"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div></div>
 <div id="chud"></div>
+<div id="pchip"><b id="pround"></b><span id="ptopic"></span></div>
 <ol id="line" aria-label="Stops"></ol>
 <button id="mute" aria-label="Sound" data-l="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="n" d="M9 18V6l10-2v11.500"/><g class="n" fill="currentColor"><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></g><path class="s" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
 <div id="tools" hidden>
@@ -198,7 +199,7 @@ button.look{display:block;padding:8px 0;font-weight:600;text-decoration:underlin
 .sw input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .f{width:100%;height:52px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:600 18px Barlow,system-ui,sans-serif;padding:0 14px;margin-top:10px}
 .f:focus{outline:3px solid var(--teal);outline-offset:1px}
-.pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px}
+.pair{display:flex;gap:8px}.pair .f{min-width:0}.pair select{flex:none;width:46%}.pair input{flex:1}@supports(field-sizing:content){.pair select{field-sizing:content;width:auto;min-width:34%;max-width:62%}}
 select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2335123a' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 11px center/12px}
 .look{display:inline-block;margin-top:8px;font-size:16px;color:#7c1f5c;text-underline-offset:3px;padding:6px 0}
 .f::placeholder{color:#94708c}
@@ -245,6 +246,8 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 #game button,#top,#c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#c{touch-action:pan-y}
 #panel{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#panel::-webkit-scrollbar{display:none}
 @media(max-height:640px) and (max-width:539px){#body>h1{font-size:33px!important}#body>h1+p{margin-top:6px!important;font-size:16px;line-height:1.3}}
+@media(max-height:600px) and (max-width:539px){#body>h1+p span{display:none}}
+@media(max-height:600px){#panel:has(.steps) #acts{position:sticky;bottom:0;background:var(--paper);box-shadow:0 -6px 0 var(--paper),0 26px 0 var(--paper);z-index:1}}
 /* keyboard up on a phone: the notepad steps aside unless you are writing on it */
 @media(pointer:coarse) and (max-height:470px) and (max-width:539px){#notes:not(:focus-within){visibility:hidden}}
 /* a phone held sideways */
@@ -307,6 +310,30 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 .words h1 b{display:inline-block;font-weight:400}.words h1 i{display:inline-block;font-style:normal;font-size:.5em;color:#ffc94d;margin:0 .45em;vertical-align:.25em}
 .skip{position:absolute;left:0;right:0;bottom:calc(6.5vh + 16px);text-align:center;color:#ffd6decc;font-size:15px;z-index:1}
 #game.cine #panel{transform:translateY(110%)}#game.cine #top,#game.cine #notes{opacity:0;pointer-events:none}#panel{transition:transform .34s cubic-bezier(.2,.9,.3,1)}
+/* party: seats on top, chat below (or beside, on a wide screen) */
+#gc,#seats,#pchip,#feed{display:none}#acts .go.fun{background:#e8601c;font-size:18px}@media(hover:hover){#acts .go.fun:hover{background:#f07432}}#acts .go.full.star{min-height:50px;font-size:18px}
+body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.party #seats{display:grid}body.party #pchip{display:flex}body.party #feed{display:flex}
+#top[data-m=party] #line,#top[data-m=party] #meB,#top[data-m=party] #coinB,#top[data-m=party] #hud,#top[data-m=party] #chud{display:none}#top[data-m=party] #quit{display:grid}#top[data-m=party]{gap:8px;padding-inline:8px}
+#pchip{flex:1;align-items:center;justify-content:center;gap:8px;min-height:44px;color:#fff;font-size:16px}#pchip b{background:#2a0f2ee6;border-radius:14px;padding:6px 12px}#pchip span{background:#ffc94d;color:#35123a;border-radius:12px;padding:3px 10px 4px;font-size:14.5px}#pchip :empty{display:none}
+#seats{position:absolute;z-index:2;left:0;right:0;top:calc(60px + env(safe-area-inset-top,0px));margin:auto;max-width:560px;padding:0 8px;grid-template-columns:repeat(var(--n,5),minmax(0,64px));justify-content:center;gap:4px;pointer-events:none;transition:opacity .3s}
+.seat{position:relative;display:grid;justify-items:center;text-align:center;color:#fff;font-size:12.5px;line-height:1.1;transition:opacity .3s}.seat canvas{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #2a0f2ecc;display:block;position:relative;transition:box-shadow .2s}.seat span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px;background:#2a0f2ecc;border-radius:7px;padding:1px 6px 2px}
+.seat b{position:absolute;z-index:1;top:24px;left:calc(50% + 6px);min-width:22px;height:20px;border-radius:10px;padding:0 5px;background:#35123a;color:#fff;font:400 12.5px/20px "Bowlby One",Impact,sans-serif;box-shadow:0 0 0 2px #ffd6de}.seat b.up{animation:star .5s cubic-bezier(.3,1.9,.5,1) both}.seat i{position:absolute;z-index:2;top:-5px;left:calc(50% - 26px);width:20px;height:20px;border-radius:50%;background:#0d7672;color:#fff;font:700 13px/20px Barlow,sans-serif}.seat i:empty{display:none}
+.seat.tell canvas{box-shadow:0 0 0 3px #ffc94d,0 0 14px 4px #ffc94d99}.seat.ask canvas{box-shadow:0 0 0 3px #7fdcff}.seat.ask i{background:#2f7fc0}.seat.ok canvas{box-shadow:0 0 0 3px var(--mint)}.seat.away{opacity:.42}.seat.me span{background:var(--tomato)}.seat canvas.boing{animation:boing2 2.6s both;z-index:3}@keyframes boing2{0%{transform:scale(1)}10%{transform:scale(1.75)}16%{transform:scale(1.55)}88%{transform:scale(1.55)}100%{transform:scale(1)}}
+#ptime{position:absolute;z-index:3;left:18px;right:18px;max-width:584px;margin:auto;bottom:calc(var(--ph,280px) - 14px);height:7px;border-radius:4px;background:#35123a26;overflow:hidden}#ptime i{display:block;height:100%;border-radius:4px;background:#35123a8c;transform-origin:left}#ptime.my i{background:var(--teal)}#ptime.hot i{background:var(--tomato)}#game.pty #panel{padding-top:28px}
+#pnet{position:absolute;z-index:4;left:50%;translate:-50% 0;top:calc(124px + env(safe-area-inset-top,0px));margin:0;background:#fff;border-radius:14px;padding:6px 14px;font-size:15px;white-space:nowrap;max-width:96%}
+#feed{position:absolute;z-index:2;left:8px;bottom:calc(var(--ph,280px) + 10px);width:min(62%,300px);flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}#feed p{margin:0;background:#2a0f2ee6;color:#fff;border-radius:12px;padding:4px 10px 5px 5px;font-size:15px;line-height:1.22;max-width:100%;overflow-wrap:anywhere}#feed .in{animation:pop .22s both}#feed .bye{opacity:0;transition:opacity .4s}#feed .sys{padding:3px 10px 4px;font-size:13.5px;background:#2a0f2eb8}
+#feed canvas,#gclog canvas{width:22px;height:22px;border-radius:50%;vertical-align:-5px;margin-right:6px}#feed b,#gclog b{color:var(--c,#ffc94d);margin-right:6px}
+.sys{color:#d9c3dc}.sys.in{color:#8ff0cb}.sys.ok{color:#8ff0cb}.sys.out{color:#ffa3b2}
+#gc{position:relative;z-index:5;height:56px;background:#2a0f2e;color:#fff;border-top:2px solid #4b2455}#gcf{display:flex;align-items:center;gap:6px;height:54px;padding:0 8px;margin:0}#gcf button{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#ffd6de;background:#ffffff14}#gcf button:last-child{background:var(--tomato);color:#fff}#gcf svg{width:22px;height:22px}#gcb[aria-expanded=true]{background:#ffd6de!important;color:#35123a!important}
+#gci{flex:1;min-width:0;height:42px;border-radius:21px;border:0;background:#fff;color:#35123a;padding:0 16px;font:600 17px Barlow,system-ui,sans-serif}#gci::placeholder{color:#7a5a80}#gcn{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--tomato);color:#fff;font:700 13px/20px Barlow,sans-serif;font-style:normal;text-align:center}#gcn[hidden]{display:none}
+#gclog{display:none;position:absolute;left:0;right:0;bottom:54px;height:min(56dvh,430px,calc(var(--vh,100dvh) - 120px));overflow-y:auto;overscroll-behavior:contain;background:#2a0f2ef7;border-radius:18px 18px 0 0;padding:14px 14px 10px;box-shadow:0 -10px 30px #0008}body.gco #gclog{display:block;animation:pop .2s both}#gclog p{margin:0 0 7px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}#gclog .sys{font-size:14.5px}body.gco #feed{visibility:hidden}
+#ptray{position:absolute;right:8px;bottom:62px;display:grid;grid-template-columns:repeat(4,54px);gap:8px;padding:10px;border-radius:20px;background:#2a0f2ef7;box-shadow:inset 0 0 0 2px #ffffff26,0 8px 24px #0006;animation:pop .2s both}#ptray[hidden]{display:none}#ptray button{width:54px;height:54px;border-radius:50%;overflow:hidden;padding:0}#ptray canvas{width:100%;height:100%;display:block}
+@media(min-width:900px) and (min-height:500px){body.party{display:grid;grid-template-columns:minmax(0,1fr) 330px}body.party #game{height:100%}body.party #gc{height:100%;display:flex;flex-direction:column;border-top:0;border-left:2px solid #4b2455}#gclog{display:block!important;position:static;flex:1;height:auto;border-radius:0;box-shadow:none;background:none;min-height:0}#gcb{display:none!important}#gcf{height:64px;padding:0 12px}body.party #feed{display:none}#seats{max-width:640px;grid-template-columns:repeat(var(--n,5),minmax(0,76px))}.seat canvas{width:50px;height:50px}.seat b{top:32px;left:calc(50% + 10px)}.seat{font-size:13.5px}}
+.votes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.votes.three{grid-template-columns:repeat(3,minmax(0,1fr))}.vt{position:relative;display:grid;justify-items:center;gap:3px;background:var(--paper2);border-radius:14px;padding:7px 4px 8px;font-size:14px;line-height:1.1;box-shadow:inset 0 0 0 2px #35123a26}.vt canvas{width:38px;height:38px;border-radius:50%}.vt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt b{font:400 14px/1 "Bowlby One",Impact,sans-serif;color:#35123a66}.vt.on{animation:ask .38s cubic-bezier(.3,1.6,.5,1)}.vt.vr b{color:var(--teal)}.vt.vn b{color:var(--tomato)}.vt.ok{background:#d9f3ea;box-shadow:inset 0 0 0 3px var(--teal)}.vt.no{opacity:.62}.vt em{position:absolute;right:-4px;top:-7px;font:400 15px/1 "Bowlby One",Impact,sans-serif;background:var(--teal);color:#fff;border-radius:10px;padding:5px 7px;animation:star .5s cubic-bezier(.3,1.9,.5,1) both}.res_{font-size:17px;margin-top:10px!important}
+.rank{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px}.rank li{display:flex;align-items:center;gap:6px;background:var(--paper2);border-radius:13px;padding:5px 10px 5px 7px;font-size:16px}.rank li::before{content:attr(data-r);font:400 14px/1 "Bowlby One",Impact,sans-serif;width:14px;text-align:center}.rank .win{background:#ffc94d}.rank .me{box-shadow:inset 0 0 0 2px var(--tomato)}.rank canvas{width:30px;height:30px;border-radius:50%}.rank span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank b{font:400 18px/1 "Bowlby One",Impact,sans-serif}
+.awards{display:grid;gap:5px;margin-top:9px}.awards p{margin:0!important;font-size:15px;line-height:1.3}.awards b{display:inline-block;background:var(--ink);color:#fff;border-radius:9px;padding:2px 9px 3px;margin-right:7px;font-size:14px}i.small{font-style:normal;font-size:13.5px;line-height:1.2;opacity:.8;flex:1 1 80px;min-width:0}#seats.many span{padding:1px 3px 2px;font-size:11.5px}#game.pty.group #acts{position:sticky;bottom:0;background:var(--paper);box-shadow:0 -6px 0 var(--paper),0 26px 0 var(--paper);z-index:1}#game.side #seats{right:var(--pw);top:56px;grid-template-columns:repeat(var(--n,5),minmax(0,58px))}#game.side .seat canvas{width:34px;height:34px}#game.side .seat b{top:19px}#game.side #ptime{right:calc(var(--pw) + 16px);bottom:6px}#game.side #feed{bottom:20px;width:calc(100% - var(--pw) - 20px)}#game.side.pty #panel{padding-top:16px}#game.reveal #feed{bottom:calc(var(--ph,280px) + 122px)}#game.side.reveal #feed{bottom:96px}#game.side #pnet{left:calc((100% - var(--pw))/2)}
+#game.cine #seats,#game.group #seats{opacity:0}#game.cine #feed{visibility:hidden}#game.pty #stamp{bottom:calc(var(--ph,280px) + 18px)}
+@media(max-height:700px) and (max-width:899px){#body .faces{display:flex;overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding:8px 18px 8px 7px;gap:9px}#body .faces button{flex:none;width:50px;margin:0}}
 </style>
 <div id="stamp" aria-hidden="true"></div>
 <section id="notes" aria-label="Notes" hidden>
@@ -323,52 +350,60 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 </section>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="cine" hidden></div>
+<div id="seats" aria-label="Players"></div><div id="ptime" hidden><i></i></div><p id="pnet" role="status" hidden></p><div id="feed" aria-hidden="true"></div>
 <dialog id="book" aria-label="Player card"></dialog>
 <dialog id="sheet"></dialog>
 <dialog id="dlg"><h2>Leave the match?</h2><p>The score will be lost.</p><div><button id="stay">Stay</button><button id="leave">Leave</button></div></dialog>
 </main>
+<aside id="gc" aria-label="Group chat">
+<div id="gclog" aria-live="off"></div>
+<div id="ptray" hidden></div>
+<form id="gcf"><button type="button" id="gcb" aria-label="Show the whole group chat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg><i id="gcn" hidden></i></button><input id="gci" maxlength="140" placeholder="Message everyone" aria-label="Message everyone" autocomplete="off" enterkeyhint="send"><button type="button" id="gce" aria-label="Pull a face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.500 8 0M9 9.500v.01M15 9.500v.01"/></svg></button><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></form>
+</aside>
 
 <script>const SITE="https://pranit108.github.io/no-such-thing/";</script>
-<script src="stories.js?v=243644f8"></script>
-<script src="train.js?v=243644f8"></script>
-<script src="scenery.js?v=243644f8"></script>
-<script src="music.js?v=243644f8"></script>
-<script src="duel.js?v=243644f8"></script>
-<script src="net.js?v=243644f8"></script>
-<script src="card.js?v=243644f8"></script>
-<script src="chat.js?v=243644f8"></script>
-<script src="lobby.js?v=243644f8"></script>
-<script src="cars.js?v=243644f8"></script>
-<script src="how.js?v=243644f8"></script>
-<script src="coins.js?v=243644f8"></script>
-<script src="liars.js?v=243644f8"></script>
-<script src="cut.js?v=243644f8"></script>
-<script src="versions.js?v=243644f8"></script>
-<script src="cars/cabaret/data.js?v=243644f8"></script>
-<script src="cars/cabaret/rules.js?v=243644f8"></script>
-<script src="cars/cabaret/art.js?v=243644f8"></script>
-<script src="cars/cabaret/sound.js?v=243644f8"></script>
-<script src="cars/cabaret/play.js?v=243644f8"></script>
-<script src="cars/dates/data.js?v=243644f8"></script>
-<script src="cars/dates/rules.js?v=243644f8"></script>
-<script src="cars/dates/art.js?v=243644f8"></script>
-<script src="cars/dates/sound.js?v=243644f8"></script>
-<script src="cars/dates/play.js?v=243644f8"></script>
-<script src="cars/saloon/data.js?v=243644f8"></script>
-<script src="cars/saloon/rules.js?v=243644f8"></script>
-<script src="cars/saloon/art.js?v=243644f8"></script>
-<script src="cars/saloon/sound.js?v=243644f8"></script>
-<script src="cars/saloon/play.js?v=243644f8"></script>
-<script src="cars/sleeper/data.js?v=243644f8"></script>
-<script src="cars/sleeper/rules.js?v=243644f8"></script>
-<script src="cars/sleeper/art.js?v=243644f8"></script>
-<script src="cars/sleeper/sound.js?v=243644f8"></script>
-<script src="cars/sleeper/play.js?v=243644f8"></script>
-<script src="cars/supper/data.js?v=243644f8"></script>
-<script src="cars/supper/rules.js?v=243644f8"></script>
-<script src="cars/supper/art.js?v=243644f8"></script>
-<script src="cars/supper/sound.js?v=243644f8"></script>
-<script src="cars/supper/play.js?v=243644f8"></script>
-<script src="start.js?v=243644f8"></script>
+<script src="stories.js?v=a01b9261"></script>
+<script src="train.js?v=a01b9261"></script>
+<script src="guests.js?v=a01b9261"></script>
+<script src="scenery.js?v=a01b9261"></script>
+<script src="music.js?v=a01b9261"></script>
+<script src="duel.js?v=a01b9261"></script>
+<script src="net.js?v=a01b9261"></script>
+<script src="card.js?v=a01b9261"></script>
+<script src="chat.js?v=a01b9261"></script>
+<script src="lobby.js?v=a01b9261"></script>
+<script src="cars.js?v=a01b9261"></script>
+<script src="how.js?v=a01b9261"></script>
+<script src="coins.js?v=a01b9261"></script>
+<script src="liars.js?v=a01b9261"></script>
+<script src="cut.js?v=a01b9261"></script>
+<script src="party.js?v=a01b9261"></script>
+<script src="versions.js?v=a01b9261"></script>
+<script src="cars/cabaret/data.js?v=a01b9261"></script>
+<script src="cars/cabaret/rules.js?v=a01b9261"></script>
+<script src="cars/cabaret/art.js?v=a01b9261"></script>
+<script src="cars/cabaret/sound.js?v=a01b9261"></script>
+<script src="cars/cabaret/play.js?v=a01b9261"></script>
+<script src="cars/dates/data.js?v=a01b9261"></script>
+<script src="cars/dates/rules.js?v=a01b9261"></script>
+<script src="cars/dates/art.js?v=a01b9261"></script>
+<script src="cars/dates/sound.js?v=a01b9261"></script>
+<script src="cars/dates/play.js?v=a01b9261"></script>
+<script src="cars/saloon/data.js?v=a01b9261"></script>
+<script src="cars/saloon/rules.js?v=a01b9261"></script>
+<script src="cars/saloon/art.js?v=a01b9261"></script>
+<script src="cars/saloon/sound.js?v=a01b9261"></script>
+<script src="cars/saloon/play.js?v=a01b9261"></script>
+<script src="cars/sleeper/data.js?v=a01b9261"></script>
+<script src="cars/sleeper/rules.js?v=a01b9261"></script>
+<script src="cars/sleeper/art.js?v=a01b9261"></script>
+<script src="cars/sleeper/sound.js?v=a01b9261"></script>
+<script src="cars/sleeper/play.js?v=a01b9261"></script>
+<script src="cars/supper/data.js?v=a01b9261"></script>
+<script src="cars/supper/rules.js?v=a01b9261"></script>
+<script src="cars/supper/art.js?v=a01b9261"></script>
+<script src="cars/supper/sound.js?v=a01b9261"></script>
+<script src="cars/supper/play.js?v=a01b9261"></script>
+<script src="start.js?v=a01b9261"></script>
 </body>
 </html>

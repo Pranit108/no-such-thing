@@ -53,14 +53,14 @@ const beat=N=>post(N,"h"+N.role,facts(N));
 const share=N=>post(N,""+N.role,{...facts(N),log:N.log,sent:N.sent},true);
 const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join,sent:N.sent,talk:N.talk,got:N.got,mode:N.mode,topic:N.topic,rnd:N.rnd});
 /* never trust the shape of what arrives */
-const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,5);return k=="x"?{k,r:e.r?1:0,d:String(e.d||"").slice(0,2400)}:k=="start"?{k,mode:carOf(e.mode)?.versus?e.mode:"",tp:topicOf(e.tp)?.id||"",u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
- :k=="claim"?{k,n:tidy(e.n,30)||"Nameless Thing",c:KINDS.includes(e.c)?e.c:"an animal",h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
+const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,CH.length-1);return k=="x"?{k,r:e.r?1:0,d:String(e.d||"").slice(0,2400)}:k=="start"?{k,mode:carOf(e.mode)?.versus?e.mode:"",tp:topicOf(e.tp)?.id||"",u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
+ :k=="claim"?{k,n:tidy(e.n,30)||"Nameless Thing",c:kindFrom(e.c),h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
  :k=="answer"?{k,a:tidy(e.a,140),oath:!!e.oath,s:cl(e.s|0,0,999),e:cl(e.e|0,0,99)}:k=="call"?{k,real:!!e.real}:k=="ok"?{k,d:!!e.d}:{k:"reveal",lie:!!e.lie,mine:!!e.mine,salt:tidy(e.salt,16),fact:tidy(e.fact,140)}};
 async function hear(N,t,p){
  if(!p.length)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},N.aes,p.slice(12))))}catch{return}
  if(net!==N||!o||o.u===N.u||o.r===N.role)return;
  if(N.role){if(N.host&&N.host!==o.u)return;N.host=o.u}else if(N.log[0]&&N.log[0].u!==o.u){if(o.join&&t[0]=="h")share(N);return}
- const fresh=!N.peer,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.rnd?anon({f:cl(o.f|0,0,5),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,5),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;
+ const fresh=!N.peer,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;
  if(t[0]=="h"){P.at=now();P.bye=!!o.bye}else if(o.bye)P.bye=true;
  if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",mode:N.mode,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
  if(Array.isArray(o.log)&&(o.g>N.g||o.g===N.g&&o.log.length>N.log.length)){
@@ -89,7 +89,7 @@ const nick=()=>tidy($("name")?$("name").value:ME.n,12)||CH[set0.me.f].n.replace(
 function meRow(){const i=document.createElement("input");Object.assign(i,{id:"name",className:"f",maxLength:12,placeholder:"Your name",value:set0.me.n,autocomplete:"off"});i.setAttribute("aria-label","Your name");i.oninput=()=>{ME.n=tidy(i.value,12);saveMe()};
  const p=document.createElement("p");p.className="note";p.id="as";const row=faces(()=>set0.me.f,null,x=>{asMe(x);emo={k:pick(["laugh","smug","love"]),at:t}});row.id="mine";return[i,p,row]}
 /* the big character is always the one you picked, so you can see your choice */
-function asMe(x){ME.f=x;saveMe();swap(x);const p=$("as");if(p){p.textContent="Choose your character: ";const b=document.createElement("b");b.textContent=CH[x].n;p.append(b)}$("mine")?.mark();meOn=true}
+function asMe(x){ME.f=x;saveMe();swap(x);const p=$("as");if(p){p.textContent="Choose your character: ";const b=document.createElement("b");b.textContent=CH[x].n;p.append(b)}const m=$("mine");if(m){m.mark();const b=m.children[x];if(b&&m.scrollWidth>m.clientWidth)m.scrollLeft=b.offsetLeft-m.offsetLeft-m.clientWidth/2+b.offsetWidth/2}meOn=true}
 /* which game to send: the stories, or any carriage two people can play */
 function gameRow(mode){
  const L=[{id:"",name:"No Such Thing"},...CARS.filter(c=>c.versus)];if(L.length<2)return[];
@@ -115,7 +115,7 @@ function visitPage(){
  buttons([["Join the match","go",()=>{audio();store("nst-set",set0);const N=net;N.n=nick();N.f=set0.me.f;const go=()=>{if(net!==N)return;N.join=true;keep(N);share(N);beat(N);joining(N)};N.peer?brief(N.mode?N.mode+"_net":"net",go,visitPage):go()}]]);if(net&&net.peer)greet(net);
 }
 const joining=N=>{if(!N.log.length){view(["h2","","You're in"],["p","","",{id:"say",style:"margin-top:8px"}]);$("acts").innerHTML="";N.since=now();lull()}};
-function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f,{},"",.9,N.peer.lk);h.replaceChildren(c,el("span","",N.peer.n+" challenges you"));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}else if(!$("body").querySelector(".orig"))$("body").prepend(orig());if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;const T=!M&&topicOf(N.peer.tp);$("tpT")?.remove();if(T)$("vsT").after(el("p","tpT","Topic: ",el("b","",T.n)));if(T)$("vsT").nextSibling.id="tpT";if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%6);fit()}}
+function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f,{},"",.9,N.peer.lk);h.replaceChildren(c,el("span","",N.peer.n+" challenges you"));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}else if(!$("body").querySelector(".orig"))$("body").prepend(orig());if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;const T=!M&&topicOf(N.peer.tp);$("tpT")?.remove();if(T)$("vsT").after(el("p","tpT","Topic: ",el("b","",T.n)));if(T)$("vsT").nextSibling.id="tpT";if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%CH.length);fit()}}
 function tooLate(n){view(["h2","","This match is taken"],["p","",n+" is already playing someone. If that was you, open the link in the browser you used before.",{style:"margin-top:8px"}]);buttons([["Menu","",home],["Make my own","go",()=>{audio();invite()}]])}
 function arrived(N){[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.09));const S=N.log[0],m=S.p[N.role],y=S.p[1-N.role];cut({me:{n:m.n,f:m.f,lk:myLook()},you:{n:y.n,f:y.f,lk:peerLook()},mode:S.mode,topic:S.tp,short:N.g>1},()=>{if(net===N)startNet(N)})}
 

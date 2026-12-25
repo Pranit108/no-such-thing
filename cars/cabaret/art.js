@@ -304,7 +304,7 @@ const LOOKS=[
  {c:["#3a2aa8","#22166e","#8a7bf0"],lap:["#8fe6ff","#3f9cf0"],tie:["#fff",GOLD],stars:1,hat(g,e,t){for(let i=0;i<7;i++){const on=(floor(t*5)+i)%3==0;dot(g,on?"#fff":GOLD,-38+i*12.700,-66+(1-((i-3)/3)**2)*5,on?5:4)}fill(g,"#8fe6ff",g=>star5(g,0,-112,18,sin(t*2)*.2));fill(g,"#fff",g=>star5(g,2,-113,10,sin(t*2)*.2))},top:162,chin(g,d,e){fill(g,"#24102b",g=>{const y=d;g.moveTo(-11,62+y);g.quadraticCurveTo(0,56+y,11,62+y);g.quadraticCurveTo(7,88+y,0,98+y);g.quadraticCurveTo(-7,88+y,-11,62+y)})}}];
 const DRESSED=new Map();
 function costume(ch){
- if(!ch||ch.stage)return ch;if(DRESSED.has(ch))return DRESSED.get(ch);const P=LOOKS[max(0,CH.indexOf(ch))]||LOOKS[0],hat0=ch.hat,front0=ch.front;
+ if(!ch||ch.stage)return ch;if(DRESSED.has(ch))return DRESSED.get(ch);const P=LOOKS[max(0,CH.indexOf(ch))%6]||LOOKS[0],hat0=ch.hat,front0=ch.front;
  const o=singer({...ch,top:P.top,arm:P.c,cuff:P.lap[0]=="#24102b"?"#ff3d8f":P.lap[0],chin:P.chin,jaw:P.jaw,
   wear(g,e,t){jacket(g,ch.s+2,P,t);
    if(P.stars){g.save();g.beginPath();torso(g,ch.s);g.clip();for(const[x,y,r]of[[-70,-40,8],[-54,-4,6],[64,-52,8],[52,-14,6],[82,-8,7]])fill(g,x<0?"#5a48d0":"#c9f0ff",g=>star5(g,x,y,r,.2));g.restore()}

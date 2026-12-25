@@ -44,7 +44,7 @@ const LOOKS={
  mono:{n:"Monocle",p:250,s:"eyes",d(g,t){line(g,"#ffc94d",5,g=>g.arc(21,-14,20,0,TAU));g.save();g.globalAlpha*=.22;dot(g,"#fff",21,-14,18);g.restore();line(g,"#ffffffcc",3,g=>g.arc(21,-14,13,-2.4,-1.5));line(g,"#ffc94d",2.5,g=>{g.moveTo(39,-5);g.quadraticCurveTo(54+sin(t*2)*3,34,42,84)})}}
 };
 /* where a hat sits on each of the six, and how big it is. Three of them already wear something, so it goes on top */
-const BRIM=[[0,-47,1],[5,-126,.72],[0,-98,.78],[1,-56,.98],[4,-60,1],[0,-146,.76]];
+const BRIM=[[0,-47,1],[5,-126,.72],[0,-98,.78],[1,-56,.98],[4,-60,1],[0,-146,.76],[0,-56,1.02],[0,-56,1.04],[0,-58,1],[0,-88,1.06],[0,-58,1.02],[0,-66,1.02]];
 const cleanLook=L=>[0,1].map(i=>{const x=Array.isArray(L)&&typeof L[i]=="string"?L[i]:"";return LOOKS[x]?.s==["hat","eyes"][i]?x:""});
 const myLook=()=>cleanLook([bank.hat,bank.eyes]),wearing=L=>!!L&&!!(L[0]||L[1]);
 /* the same character with something on */
@@ -57,7 +57,7 @@ function worn(c,L){
 let meOn=false;
 const peerLook=()=>net?.peer?.lk||null;
 const lookOf=i=>!duel||duel.mode=="human"?null:i?duel.mode=="net"?peerLook():null:myLook();
-function dress(c){if(duel)return duel.mode=="net"&&c===CH[duel.rival]?worn(c,peerLook()):c;return ride||!meOn?c:worn(c,myLook())}
+function dress(c){if(pIn())return pTurn(pty.S)?worn(c,pty.lk):c;if(duel)return duel.mode=="net"&&c===CH[duel.rival]?worn(c,peerLook()):c;return ride||!meOn?c:worn(c,myLook())}
 
 /* --- extra faces --- */
 Object.assign(EMO,{

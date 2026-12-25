@@ -2,6 +2,17 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.0: Party mode
+
+2026-12-25
+
+- Party: 3 to 8 friends in one compartment, each on their own phone, with one link
+- One person tells a story, someone asks a question, and everyone else votes in secret
+- A group chat during the whole party, with faces to pull
+- Awards at the end: Best liar, Lie detector and Believes anything
+- Six new younger avatars: Tara Volt, Rocket Rao, Mimi Moth, Kabir Kicks, Zoya Bloom and Dash Dixon
+- Fixed: a borrowed name could be sent under the wrong category when you changed the category after Lend me one
+
 ## 3.1: Pick a topic
 
 2026-12-25

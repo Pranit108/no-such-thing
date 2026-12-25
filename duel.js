@@ -1,6 +1,6 @@
 /* ---------- portraits ---------- */
 function portrait(c,i,m={},k="",a=.9,L=null){
- const g=c.getContext("2d"),C=L?worn(CH[i],L):CH[i],up=C.up&&[[.46,156],[.385,163],[.42,169],[.46,156],[.46,156],[.35,159]][i];/* a hat needs room above, more so on top of a hat */g.setTransform(1,0,0,1,0,0);g.fillStyle=["#ffc27a","#ffd6de","#8ff0cb","#ffc94d","#ff8fa0","#7fd6d0"][i]||"#8ff0cb";g.fillRect(0,0,108,108);
+ const g=c.getContext("2d"),C=L?worn(CH[i],L):CH[i],up=C.up&&([[.46,156],[.385,163],[.42,169],[.46,156],[.46,156],[.35,159]][i]||[.44,159]);/* a hat needs room above, more so on top of a hat */g.setTransform(1,0,0,1,0,0);g.fillStyle=["#ffc27a","#ffd6de","#8ff0cb","#ffc94d","#ff8fa0","#7fd6d0","#ffe14a","#8fd8ff","#8a6bd8","#ffb35c","#ff9fc4","#ffd27a"][i]||"#8ff0cb";g.fillRect(0,0,108,108);
  if(k){up?g.setTransform(up[0]*.935,0,0,up[0]*.935,54,up[1]*.965):g.setTransform(.56,0,0,.56,54,170);const e={...BASE,hap:joy(k),br:0,...EMO[k](a)};person(g,C,e,1);g.translate(e.hx,e.hy);fx(g,C,k,a,0);return}
  up?g.setTransform(up[0],0,0,up[0],54,up[1]):g.setTransform(.62,0,0,.62,54,178);person(g,C,{...BASE,hap:0,br:0,c:.5,px:0,...m},1);
 }
@@ -13,20 +13,27 @@ const RIVAL=[
 {lv:"Easy",bio:"Blunt, and honest more often than not.",lies:.4,len:2.500,trust:2,detail:.6,oath:.1,yes:["Aye. I'll take that.","Sounds right to me."],no:["Bilge.","I'm not swallowing that."]},
 {lv:"Easy",bio:"Wants to believe you. Can't fib to save her life.",lies:.4,len:3,trust:12,detail:1,oath:.1,nerve:"sweaty",yes:["Well, isn't that nice. I believe you, love.","You've an honest face."],no:["Oh, you are a fibber.","I raised four of you, love. No."]},
 {lv:"Hard",bio:"Keeps the blind down and swears on everything.",lies:.6,len:1.500,trust:-9,detail:.9,oath:.6,blind:1,yes:["You know what? I'd buy that.","That's too good to be a lie."],no:["Friend. I sell this stuff.","Nice try. I'd have added a discount."]},
-{lv:"Hard",bio:"Nothing about him is straight, not even his reflection.",lies:.5,len:1.700,trust:-3,detail:1.200,oath:.3,flip:1,yes:["A real rabbit! I believe it.","No wires. It's true."],no:["I saw the wires.","Wrong hat, my friend."]}
+{lv:"Hard",bio:"Nothing about him is straight, not even his reflection.",lies:.5,len:1.700,trust:-3,detail:1.200,oath:.3,flip:1,yes:["A real rabbit! I believe it.","No wires. It's true."],no:["I saw the wires.","Wrong hat, my friend."]},
+/* only ever played by people, so all they need is something to say */
+{yes:["Okay that slaps. Real.","My gut says yes."],no:["Skip. Fake.","That's off-key."]},
+{yes:["No way. That's real!","Bro, I believe you."],no:["Bro. No.","That one didn't take off."]},
+{yes:["Fine. It's real. Whatever.","Dark enough to be true."],no:["No.","Even my cat wouldn't buy that."]},
+{yes:["Clean. I'll take it.","Yeah, that goes in."],no:["Nah. Foul.","You travelled."]},
+{yes:["Aww, I believe you!","That's so cute it's real."],no:["Hmm, no. Sorry!","That one's wilting."]},
+{yes:["Okay, not sus. Real.","Even I couldn't make that up."],no:["Sus. Very sus.","I invented that move."]}
 ];
 const HABIT=["brow","away","blink","smile"],HABITTXT={brow:"One eyebrow went right up.",away:"He wouldn't look at you.",blink:"He was blinking like mad.",smile:"That smile was far too wide."};
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
-const set0=Object.assign({topic:"",rounds:3,rival:3,smart:true,names:["",""],faces:[0,1],me:{n:"",f:floor(random()*6)}},store("nst-set"));
+const set0=Object.assign({topic:"",rounds:3,rival:3,smart:true,names:["",""],faces:[0,1],me:{n:"",f:floor(random()*CH.length)}},store("nst-set"));
 let sample=null,tok=0,timer=null,undo=null;
 const noun=k=>k.replace(/^an? /,"");
 
 function home(){
- if(net)leaveNet();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
+ if(net)leaveNet();leaveParty();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;meOn=!!set0.me.n||wearing(myLook());who=CH[meOn?set0.me.f:1];mood="idle";
- view(["h1","","No Such Thing"],["p","","Strangers on the night train love to talk. Some of what they tell you is real. Catch the liars, or become one.",{style:"margin-top:10px"}]);
- const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go half star",()=>{audio();carriages()}],...classicWays("third")],12);
- $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a1").querySelector("small").id="crowd";crowd()}
+ view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," Strangers on the night train love to talk, and some of what they tell you is real."));
+ const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,home)}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("third")],12);
+ $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd()}
 }
 
 /* the first game, the one everything grew from. Its name and badge go wherever it does */
@@ -43,9 +50,10 @@ function classic(){
  buttons([...classicWays("half"),[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
 }
 /* ---------- setting up ---------- */
-function faces(sel,off,on){
+/* players can be anyone. The computer only plays the first six */
+function faces(sel,off,on,n=CH.length){
  const d=document.createElement("div");d.className="faces";d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Character");
- CH.forEach((c,i)=>{const b=document.createElement("button"),k=document.createElement("canvas");k.width=k.height=108;portrait(k,i);b.append(k);b.setAttribute("role","radio");b.setAttribute("aria-label",c.n);b.disabled=i===off;
+ CH.slice(0,n).forEach((c,i)=>{const b=document.createElement("button"),k=document.createElement("canvas");k.width=k.height=108;portrait(k,i);b.append(k);b.setAttribute("role","radio");b.setAttribute("aria-label",c.n);b.disabled=i===off;
   b.onclick=()=>{tone(c.pitch*2,.08,.1);on(i);mark()};d.append(b)});
  const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",i===sel()));mark();d.mark=mark;return d;
 }
@@ -71,7 +79,7 @@ const swap=i=>{meOn=false;who=CH[i];cur.y=40;mood="wait"};
 function pickRival(){
  view(["h2","","Pick your rival"]);const B=$("body");B.prepend(orig());
  const bio=document.createElement("p");bio.id="bio";const say=()=>{const R=RIVAL[set0.rival];bio.textContent="";const b=document.createElement("b");b.textContent=CH[set0.rival].n+", "+R.lv.toLowerCase()+". ";bio.append(b,R.bio);blindTo=R.blind?1:0;swap(set0.rival)};
- B.append(faces(()=>set0.rival,null,i=>{set0.rival=i;say()}),bio);say();
+ B.append(faces(()=>set0.rival,null,i=>{set0.rival=i;say()},CAST),bio);say();
  const row=roundsRow();B.append(topicRow(),row);
  if(sample){const l=document.createElement("label");l.className="sw";const c=document.createElement("input");c.type="checkbox";c.id="smart";c.checked=set0.smart;c.onchange=()=>set0.smart=c.checked;l.append(c,"Played by Claude (uses your limits)");row.append(l)}
  buttons([["Back","",home],["Start","go",()=>{store("nst-set",set0);startDuel("ai")}]]);
@@ -79,7 +87,7 @@ function pickRival(){
 function pickPlayer(p){
  blindTo=0;view(["h2","",p?"Player two":"Player one"],["input","f",null,{id:"name",maxLength:12,placeholder:"Name",value:set0.names[p],autocomplete:"off"}]);
  $("body").prepend(orig());$("name").setAttribute("aria-label",p?"Player two's name":"Player one's name");
- if(p&&set0.faces[1]===set0.faces[0])set0.faces[1]=(set0.faces[0]+1)%6;
+ if(p&&set0.faces[1]===set0.faces[0])set0.faces[1]=(set0.faces[0]+1)%CH.length;
  swap(set0.faces[p]);$("body").append(faces(()=>set0.faces[p],p?set0.faces[0]:null,i=>{set0.faces[p]=i;swap(i)}));if(p)$("body").append(topicRow(),roundsRow());
  const keep=()=>set0.names[p]=$("name").value.trim();
  buttons([["Back","",()=>{keep();p?pickPlayer(0):home()}],[p?"Start":"Next","go",()=>{keep();if(!p)return pickPlayer(1);store("nst-set",set0);startDuel("human")}]]);
@@ -123,7 +131,7 @@ function turn(){
  D.tell=D.mode=="ai"?1-D.turn%2:D.turn%2;hud(D.tell);
  if(D.mode=="human")handover();else if(D.tell)rivalTells();else{who=CH[D.rival];mood="listen";card(s=>rivalAsks(s))}
 }
-const deal=()=>fresh(inTopic(REAL,duel?.topic),"nst-r",1)[0];
+const topicNow=()=>pty?pty.S?.tp:duel?.topic,deal=()=>fresh(inTopic(REAL,topicNow()),"nst-r",1)[0];
 
 /* --- telling: read your true story, then tell it or make one up --- */
 function handover(){
@@ -133,13 +141,13 @@ function handover(){
 }
 function card(go,it=deal()){
  view(["p","","A true story, for your eyes only",{id:"who"}],["h2","",The(it)+it[0]],["p","",it[1][0].toUpperCase()+it[1].slice(1)+". "+it[2]+" "+it[3],{style:"margin-top:6px"}]);
- buttons([[["Tell this one","2 points if they doubt it"],"real",()=>go({lie:false,item:it,note:it[2]+" "+it[3]})],[["Use my own true one","2 points if they doubt it"],"real",()=>author(go,it,true)],[["Make one up","3 points if they believe it"],"fake wide",()=>author(go,it,false)]],2);
+ buttons([[["Tell this one",pty?"2 points per doubter":"2 points if they doubt it"],"real",()=>go({lie:false,item:it,note:it[2]+" "+it[3]})],[["Use my own true one",pty?"2 points per doubter":"2 points if they doubt it"],"real",()=>author(go,it,true)],[["Make one up",pty?"2 points for each person you fool":"3 points if they believe it"],"fake wide",()=>author(go,it,false)]],2);
 }
 /* write your own story, true or invented. Both use the same box and the same list of kinds, so neither gives itself away */
 function author(go,it,real){
  let hint="";const el=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
  view(["h2","",real?"Your own true story":"Make one up"]);
- const kind=el("select",{id:"kind",className:"f"},...kindsOf(duel?.topic).map(k=>el("option",{value:k,textContent:k[0].toUpperCase()+k.slice(1)}))),inp=el("input",{id:"lie",className:"f",maxLength:30,placeholder:real?"Its real name":"Invent a name",autocomplete:"off"});
+ const kind=el("select",{id:"kind",className:"f"},...kindsOf(topicNow()).map(k=>el("option",{value:k,textContent:k[0].toUpperCase()+k.slice(1)}))),inp=el("input",{id:"lie",className:"f",maxLength:30,placeholder:real?"Its real name":"Invent a name",autocomplete:"off"});
  const more=real?el("input",{id:"proof",className:"f",maxLength:90,placeholder:"One true thing about it",autocomplete:"off"}):"",say=real?"It has to be real. They can look it up afterwards.":"Silly is fine. The real ones are silly too.",note=el("p",{className:"note",textContent:say});
  kind.value=it[1];kind.setAttribute("aria-label","What it is");inp.setAttribute("aria-label",real?"Its real name":"Your invented name");if(more)more.setAttribute("aria-label","One true thing about it");
  $("body").append(el("div",{className:"pair"},kind,inp),more,note);
@@ -150,7 +158,10 @@ function author(go,it,real){
   go({lie:!real,mine:real,item:[v.replace(/^the /i,""),kind.value,"","",d],note:real?d:hint&&v==hint[0]?hint[2]+" "+hint[3]:""})};
  inp.onkeydown=e=>{if(e.key=="Enter")more?more.focus():ok()};if(more)more.onkeydown=e=>{if(e.key=="Enter")ok()};
  const L=[["Back","",()=>card(go,it)],["Say it","go",ok]];
- if(!real)L.splice(1,0,["Lend me one","",()=>{const F=FAKE.filter(x=>x[1]==kind.value&&x!==hint);hint=pick(F);inp.value=hint[0];note.textContent=hint[2]+" "+hint[3]}]);
+ const lend=()=>{const F=FAKE.filter(x=>x[1]==kind.value&&x!==hint);hint=pick(F);inp.value=hint[0];note.textContent=hint[2]+" "+hint[3]};
+ /* a borrowed name belongs to its category, so a new category brings a new name. A name you typed or changed stays */
+ kind.onchange=()=>{if(hint&&inp.value==hint[0])lend()};
+ if(!real)L.splice(1,0,["Lend me one","",lend]);
  buttons(L);inp.focus();
 }
 const claim=(c,it)=>c.open.replace("{n}",`${the(it)}*${it[0]}*`).replace("{k}",it[1]);

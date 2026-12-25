@@ -1,10 +1,10 @@
 # No Such Thing
 
-A 1v1 bluffing game on a night train. Tell a true story or make one up, and catch your friend's lies.
+A bluffing game on a night train, for two people or a party of eight. Tell a true story or make one up, and catch your friends' lies.
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 3.1. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.0. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -17,6 +17,10 @@ Someone tells you about something odd. Is it real, or did they make it up? Then 
 - **1v1 vs computer** and **1v1 on one phone**
 
 Pick what a match is about: India, History, Movies, Money, Places or Wild things, or a mix of everything.
+
+### Party
+
+3 to 8 friends, each on their own phone, with one link. One person tells a story, someone asks a question, and everyone else votes in secret. A right guess is 2 points. The teller gets 2 for each wrong guess, and 3 more if everyone is wrong. There is a group chat the whole time, and a podium with awards at the end. If someone leaves, the game goes on, and the same link brings them back to their seat.
 
 ### Three Liars
 
@@ -56,6 +60,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `index.html` | The page and its styles |
 | `stories.js` | Every true and invented story, and the topics. Add new stories at the end of a list, then add a line to `SETS` in `liars.js` so the daily puzzle picks them up from a later day |
 | `train.js` | The train, the characters, animation and sound |
+| `guests.js` | The six younger characters. Only people play them, never the computer |
 | `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |
 | `duel.js` | Menus, turns, points and the computer rivals |
@@ -67,6 +72,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `coins.js` | Coins, the shop, hats and glasses, and the monthly postcard |
 | `liars.js` | Three Liars, the daily puzzle, and its streak |
 | `cut.js` | The scene before a match |
+| `party.js` | Party mode: the room, the turns, the votes, the group scene and the group chat |
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |

@@ -145,7 +145,7 @@ const kitted=new Map();
 /* disguise(ch): the same face in western gear. disguise(ch,{stranger:true}) is the dark one who wears your face */
 function disguise(ch,o={}){
  if(ch.gear||!CH.includes(ch))return ch;const id=CH.indexOf(ch)+(o.stranger?"s":"");if(kitted.has(id))return kitted.get(id);
- const k=GEAR[CH.indexOf(ch)],dark=o.stranger,H1=dark?["#33202b","#1c0f18","#7a4a44"]:k.hat,B1=dark?["#9a2f22","#651a18"]:k.band,cl1=dark?["#5a3a30","#2c1820","#e8c48a","#9a2f22"]:k.cloth;
+ const k=GEAR[CH.indexOf(ch)%6],dark=o.stranger,H1=dark?["#33202b","#1c0f18","#7a4a44"]:k.hat,B1=dark?["#9a2f22","#651a18"]:k.band,cl1=dark?["#5a3a30","#2c1820","#e8c48a","#9a2f22"]:k.cloth;
  const c={...ch,n:dark?"The Stranger":ch.n,key:dark?"reflection":ch.key||"p"+CH.indexOf(ch),gear:true,base:ch,eye:{...k.eye,...(dark?{dusk:1}:{})},arm:[cl1[0],cl1[1]],hand:[ch.skin,ch.sh],cup:dark?["#3a2430","#1f121b","#7a4a44","#9a2f22"]:[k.hat[1],cl1[1],k.hat[0],k.band[0]],
   wear(g,e,t){poncho(g,ch.s*.92,cl1);scarf(g,dark?"#9a2f22":B1[0],dark?"#651a18":B1[1])},
   back(g,e,t){if(k.clip){g.save();g.beginPath();g.rect(-220,k.clip,440,400);g.clip();ch.back(g,e,t);g.restore()}else ch.back(g,e,t)},
@@ -294,7 +294,7 @@ function closeup(g,ch,a,o={}){
  if(id=="p0"){F(g,"#e6d2e6","M0 150C-50 120-120 150-160 220L0 220Z");F(g,"#fff","M0 150C50 120 120 150 160 220L0 220Z")}
  if(id=="ma")L(g,"#f2f7cf",4.500,"M-150 58L-168 48M-134 84L-150 78M150 62L168 52M136 86L152 80M-6-104L-10-120M22-102L28-118");
  /* the brim, low and huge, and the shade it throws */
- const ht=c.base&&c.key!="reflection"?GEAR[CH.indexOf(c.base)].hat:HATS[c.key]||HATS.tess,by=-84+dn_(e)*24+up_(e)*-30;
+ const ht=c.base&&c.key!="reflection"?GEAR[CH.indexOf(c.base)%6].hat:HATS[c.key]||HATS.tess,by=-84+dn_(e)*24+up_(e)*-30;
  if(!(c.beaten&&c.key!="tess"&&c.key!="ma"&&c.key!="undertaker")){g.globalAlpha=E.dusk?.62:.4;fill(g,E.dusk?"#2a1020":c.sh,g=>{g.moveTo(X0,by-60);g.lineTo(X0,by+14);g.quadraticCurveTo(0,by+58,X1,by+14);g.lineTo(X1,by-60)});g.globalAlpha=1;
   if(id=="ma"){fill(g,ht[2],g=>{g.moveTo(X0,Y0-60);g.lineTo(X0,by-10);g.quadraticCurveTo(0,by-46,X1,by-10);g.lineTo(X1,Y0-60)});for(const[p,r,k]of[[-190,-14,0],[-150,-34,0],[-104,-44,0],[-54,-50,0],[0,-50,1],[52,-50,1],[102,-42,1],[148,-30,1],[188,-12,1]]){dot(g,k?"#fff":"#e6d8cf",p,by+r+6,32);line(g,"#cbb9b4",5,g=>g.arc(p,by+r+6,15,.3,4.300))}}
   else{fill(g,ht[1],g=>{g.moveTo(X0,Y0-80);g.lineTo(X0,by-34);g.quadraticCurveTo(0,by+30,X1,by-34);g.lineTo(X1,Y0-80)});fill(g,ht[0],g=>{g.moveTo(X0,Y0-80);g.lineTo(X0,by-54);g.quadraticCurveTo(0,by+10,X1,by-54);g.lineTo(X1,Y0-80)});g.setLineDash([10,9]);line(g,ht[2],2.500,g=>{g.moveTo(X0,by-66);g.quadraticCurveTo(0,by-2,X1,by-66)});g.setLineDash([]);line(g,ht[2],4,g=>{g.moveTo(70,by-19);g.quadraticCurveTo(X1*.6,by-29,X1,by-52)})}}
