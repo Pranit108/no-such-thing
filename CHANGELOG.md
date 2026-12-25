@@ -13,6 +13,15 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 - We decided what each text means. It is only our opinion
 - It is under More games
 
+## 4.9: How to play in 10 seconds
+
+2026-12-26
+
+- When you join with a friend's link, a 10-second scene shows you how to play. Tap to skip it
+- It works for Crowd Brain, Rare Find, No Such Thing, Pro mode, parties, Dead Man's Dice and Face the Music
+- If you watch it, the long train scene before the match becomes short, so nobody waits long
+- Your friend can see that you are watching how to play
+
 ## 4.8: Rare Find
 
 2026-12-26

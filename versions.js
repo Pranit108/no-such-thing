@@ -14,6 +14,17 @@ const VERSIONS=[
 ]
 ],
 [
+"4.9",
+"2026-12-26",
+"How to play in 10 seconds",
+[
+"When you join with a friend's link, a 10-second scene shows you how to play. Tap to skip it",
+"It works for Crowd Brain, Rare Find, No Such Thing, Pro mode, parties, Dead Man's Dice and Face the Music",
+"If you watch it, the long train scene before the match becomes short, so nobody waits long",
+"Your friend can see that you are watching how to play"
+]
+],
+[
 "4.8",
 "2026-12-26",
 "Rare Find",
