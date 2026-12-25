@@ -35,7 +35,8 @@ function proWrite(go,real){
  view(["h2","",real?"Type your true story":"Type your lie"]);
  const i=el("textarea","f own_"),note=el("p","note"),left=el("span","left_"),say=real?"It must be true. Keep it short, and leave something for them to ask.":"Make it sound like it could happen.";
  Object.assign(i,{id:"own",maxLength:OWNMAX,rows:3,placeholder:real?pick(HINTS_):"I once...",autocomplete:"off"});i.setAttribute("aria-label",real?"Your true story":"Your lie");note.textContent=say;
- const count_=()=>{left.textContent=OWNMAX-i.value.length+" letters left"};count_();$("body").append(i,left,note);
+ /* the box grows, so the whole story can be read */
+ const count_=()=>{left.textContent=OWNMAX-i.value.length+" letters left";i.style.height="";if(i.scrollHeight>i.clientHeight+2){i.style.height=i.scrollHeight+4+"px";fit()}};count_();$("body").append(i,left,note);
  let lent=null;const text=()=>i.value.replace(/[*\s]+/g," ").trim(),fine=()=>text().split(" ").length>2;
  const send=()=>{const same=lent&&text()==lent[0];go({lie:!real,mine:real&&!same,item:[text(),OWN,"","",real&&same?lent[2]:""],note:same?lent[1]:""})};
  /* the party clock sends what is there when the time is up */
