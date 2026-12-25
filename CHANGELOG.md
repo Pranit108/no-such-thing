@@ -2,6 +2,15 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.6: Pro mode
+
+2026-12-26
+
+- Pro mode: the game gives you no true stories. You type your own, true or a lie
+- Play it with a friend by link, with 3 to 8 friends in a party, or with two people on one phone
+- Stuck? Tap Give me a lie. There are 40 new ones, and you can change them
+- In a party you get 2 minutes to type your story
+
 ## 4.4: Indian memes
 
 2026-12-26

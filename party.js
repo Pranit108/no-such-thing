@@ -8,14 +8,14 @@ let pty=null;
 const pIn=()=>!!(pty&&pty.in&&pty.S),pHost=P=>!!P.S&&P.S.host===P.u;
 const andList=L=>L.length<2?L[0]||"":L.slice(0,-1).join(", ")+" and "+L.at(-1);
 const pName=(S,u)=>S.pl[u]?.n||"Someone";
-const freshState=(P,tp,R)=>({ep:1,v:0,by:P.u,host:P.u,g:0,T:0,r:0,R,i:0,ph:"lobby",tp,order:[],list:[],teller:"",asker:"",pl:{},c:null,q:null,a:null,voted:[],votes:null,o:null,gain:null,rdy:[],why:"",left:0});
+const freshState=(P,tp,R,own)=>({pro:!!own,ep:1,v:0,by:P.u,host:P.u,g:0,T:0,r:0,R,i:0,ph:"lobby",tp,order:[],list:[],teller:"",asker:"",pl:{},c:null,q:null,a:null,voted:[],votes:null,o:null,gain:null,rdy:[],why:"",left:0});
 /* never trust the shape of what arrives */
 function cleanState(o){
  if(!o||!PH.includes(o.ph)||!o.pl)return null;const id=x=>tidy(x,16),ids=L=>(Array.isArray(L)?L:[]).slice(0,PMAX).map(id),n=x=>cl(x|0,-999,99999),pl={};
- for(const u of ids(o.list)){const p=o.pl[u];if(p)pl[u]={n:tidy(p.n,14)||"Player",f:cl(p.f|0,0,CH.length-1),lk:cleanLook(p.lk),pts:n(p.pts),fool:n(p.fool),hit:n(p.hit),gull:n(p.gull),told:n(p.told),away:!!p.away,best:p.best?{n:tidy(p.best.n,30),k:n(p.best.k)}:null}}
+ for(const u of ids(o.list)){const p=o.pl[u];if(p)pl[u]={n:tidy(p.n,14)||"Player",f:cl(p.f|0,0,CH.length-1),lk:cleanLook(p.lk),pts:n(p.pts),fool:n(p.fool),hit:n(p.hit),gull:n(p.gull),told:n(p.told),away:!!p.away,best:p.best?{n:tidy(p.best.n,60),k:n(p.best.k)}:null}}
  const map=(m,f)=>{if(!m||typeof m!="object")return null;const r={};for(const u in pl)if(u in m)r[u]=f(m[u]);return r};
- return{ep:n(o.ep),v:o.v|0,by:id(o.by),host:id(o.host),g:n(o.g),T:n(o.T),r:n(o.r),R:cl(o.R|0,1,3),i:n(o.i),ph:o.ph,tp:topicOf(o.tp)?.id||"",order:ids(o.order).filter(u=>pl[u]),list:ids(o.list).filter(u=>pl[u]),teller:id(o.teller),asker:id(o.asker),pl,
-  c:o.c?{n:tidy(o.c.n,30)||"Nameless Thing",c:kindFrom(o.c.c),h:tidy(o.c.h,32)}:null,q:o.q?{u:id(o.q.u),q:tidy(o.q.q,90)||"Really?"}:null,a:o.a?{a:tidy(o.a.a,140),s:cl(o.a.s|0,0,999),e:cl(o.a.e|0,0,99)}:null,
+ return{pro:!!o.pro,ep:n(o.ep),v:o.v|0,by:id(o.by),host:id(o.host),g:n(o.g),T:n(o.T),r:n(o.r),R:cl(o.R|0,1,3),i:n(o.i),ph:o.ph,tp:topicOf(o.tp)?.id||"",order:ids(o.order).filter(u=>pl[u]),list:ids(o.list).filter(u=>pl[u]),teller:id(o.teller),asker:id(o.asker),pl,
+  c:o.c?{n:tidy(o.c.n,o.c.c===OWN?OWNMAX:30)||"Nameless Thing",c:kindFrom(o.c.c),h:tidy(o.c.h,32)}:null,q:o.q?{u:id(o.q.u),q:tidy(o.q.q,90)||"Really?"}:null,a:o.a?{a:tidy(o.a.a,140),s:cl(o.a.s|0,0,999),e:cl(o.a.e|0,0,99)}:null,
   voted:ids(o.voted),votes:map(o.votes,x=>x?1:0),o:o.o?{lie:!!o.o.lie,mine:!!o.o.mine,fact:tidy(o.o.fact,140)}:null,gain:map(o.gain,n),rdy:ids(o.rdy),why:tidy(o.why,120),left:cl(+o.left||0,0,99e3)};
 }
 
@@ -68,14 +68,16 @@ function pTick(P){
 /* the host is gone: carry on from here. A new arrival in an empty old party starts it again */
 function pTake(P,clear){
  const S=P.S,was=S.host;S.ep++;S.host=P.u;P.votes={};
- if(clear||!S.pl[P.u]){const n=freshState(P,S.tp,S.R);n.ep=S.ep;n.g=S.g;n.T=S.T+1;P.S=n}
+ if(clear||!S.pl[P.u]){const n=freshState(P,S.tp,S.R,S.pro);n.ep=S.ep;n.g=S.g;n.T=S.T+1;P.S=n}
  else{if(S.pl[was])S.pl[was].away=true;if(S.ph=="open"){S.ph="vote"}if(S.ph=="vote")S.voted=[]}
- P.dl=now()+(PSECS[P.S.ph]||0)*1000;pDrive(P);pPub(P);
+ P.dl=now()+pSecs(P.S)*1000;pDrive(P);pPub(P);
 }
 
 /* --- the host runs the game --- */
 const pPub=P=>{P.S.v++;pSend(P);pChanged(P)};
-const pGo=(P,ph)=>{P.S.ph=ph;P.dl=now()+(PSECS[ph]||0)*1000};
+/* typing a whole story takes longer than picking one */
+const pSecs=S=>S.ph=="tell"&&S.pro?120:PSECS[S.ph]||0;
+const pGo=(P,ph)=>{P.S.ph=ph;P.dl=now()+pSecs(P.S)*1000};
 const pDone=(P,u)=>{const a=u===P.u?P.act:P.hear[u]?.act,S=P.S;return a&&a.k===S.g+"."+S.T?a:null};
 const pVoters=S=>S.order.filter(u=>u!==S.teller);
 function pSeat(P,u,h){
@@ -92,8 +94,8 @@ function pDrive(P){
  for(const u of[...S.list]){if(u===P.u)continue;const gone=!pAlive(P,u,S.ph=="lobby"?45000:15000);if(S.ph=="lobby"&&gone){S.list=S.list.filter(x=>x!==u);delete S.pl[u]}else if(S.pl[u])S.pl[u].away=gone}
  const away=u=>!S.pl[u]||S.pl[u].away,late=q>P.dl+3500,A=u=>pDone(P,u);let a;
  if(S.ph=="intro"&&q>P.dl)pGo(P,"tell");
- else if(S.ph=="tell"){if((a=A(S.teller))?.tell){S.c={n:tidy(a.tell.n,30)||"Nameless Thing",c:kindFrom(a.tell.c),h:tidy(a.tell.h,32)};pGo(P,"ask")}else if(late||away(S.teller))pVoid(P,pName(S,S.teller)+(away(S.teller)?" is away, so we skip this turn.":" ran out of time."))}
- else if(S.ph=="ask"){if((a=A(S.asker))?.ask){S.q={u:S.asker,q:tidy(a.ask,90)||"Really?"};pGo(P,"ans")}else if(late||away(S.asker)){S.q={u:"",q:"Where's it from?"};pGo(P,"ans")}}
+ else if(S.ph=="tell"){if((a=A(S.teller))?.tell){S.c={n:tidy(a.tell.n,a.tell.c===OWN?OWNMAX:30)||"Nameless Thing",c:kindFrom(a.tell.c),h:tidy(a.tell.h,32)};pGo(P,"ask")}else if(late||away(S.teller))pVoid(P,pName(S,S.teller)+(away(S.teller)?" is away, so we skip this turn.":" ran out of time."))}
+ else if(S.ph=="ask"){if((a=A(S.asker))?.ask){S.q={u:S.asker,q:tidy(a.ask,90)||"Really?"};pGo(P,"ans")}else if(late||away(S.asker)){S.q={u:"",q:S.pro?"When was this?":"Where's it from?"};pGo(P,"ans")}}
  else if(S.ph=="ans"){if((a=A(S.teller))?.ans){S.a={a:tidy(a.ans.a,140),s:cl(a.ans.s|0,0,999),e:cl(a.ans.e|0,0,99)};S.voted=[];P.votes={};pGo(P,"vote")}else if(away(S.teller))pVoid(P,pName(S,S.teller)+" left before answering.");else if(late){S.a={a:"",s:60,e:0};S.voted=[];P.votes={};pGo(P,"vote")}}
  else if(S.ph=="vote"){
   for(const u of pVoters(S)){const v=A(u)?.vote;if((v===0||v===1)&&!(u in P.votes)){P.votes[u]=v;S.voted.push(u)}}
@@ -109,7 +111,7 @@ function pVoid(P,why){P.S.why=why;pGo(P,"void")}
 function pScore(P,x,swapped){
  const S=P.S,lie=!!x.lie,g=S.gain={};let f=0;S.votes={...P.votes};S.o={lie,mine:!!x.mine,fact:tidy(x.fact,140)};
  for(const u of S.voted){const p=S.pl[u];if(!p)continue;const ok=swapped||(S.votes[u]===1)!==lie;if(ok){g[u]=2;p.hit++}else{g[u]=0;f++;if(lie)p.gull++}p.pts+=g[u]}
- const w=S.pl[S.teller],all=f>1&&f===S.voted.length;g[S.teller]=2*f+(all?3:0);if(w){w.told++;w.pts+=g[S.teller];if(lie){w.fool+=f;if(f>(w.best?.k||0))w.best={n:S.c.n,k:f}}}
+ const w=S.pl[S.teller],all=f>1&&f===S.voted.length;g[S.teller]=2*f+(all?3:0);if(w){w.told++;w.pts+=g[S.teller];if(lie){w.fool+=f;if(f>(w.best?.k||0))w.best={n:clip(S.c.n),k:f}}}
  S.rdy=[];pGo(P,"show");P.dl+=S.voted.length*450;
 }
 function pNext(P){
@@ -136,25 +138,27 @@ function pAuto(P){
  const S=P.S,me=P.u,out=now()>P.dl,sec=P.secret?.k===S.g+"."+S.T?P.secret:null;
  if(S.ph=="open"&&S.teller===me&&sec&&!pMine("open"))pAct({open:{lie:sec.lie,mine:sec.mine,salt:sec.salt,fact:sec.lie?"":sec.item[4]||""}});
  if(!out)return;
- if(S.ph=="tell"&&S.teller===me&&!pMine("tell")&&P.deal&&!P.telling){P.telling=true;pTell({lie:false,item:P.deal,note:P.deal[2]+" "+P.deal[3]}).then(()=>P.telling=false);toast("Out of time, so you told the true one.",3)}
- if(S.ph=="ask"&&S.asker===me&&!pMine("ask"))pAct({ask:"Where's it from?"});
+ if(S.ph=="tell"&&S.teller===me&&!pMine("tell")&&P.deal&&!S.pro&&!P.telling){P.telling=true;pTell({lie:false,item:P.deal,note:P.deal[2]+" "+P.deal[3]}).then(()=>P.telling=false);toast("Out of time, so you told the true one.",3)}
+ if(S.ph=="tell"&&S.teller===me&&S.pro&&!pMine("tell"))$("own")?.send?.();
+ if(S.ph=="ask"&&S.asker===me&&!pMine("ask"))pAct({ask:S.pro?"When was this?":"Where's it from?"});
  if(S.ph=="ans"&&S.teller===me&&!pMine("ans")){const i=$("ans");pAct({ans:{a:i?.value.trim()||"...",s:PSECS.ans,e:P.edits|0}})}
 }
 
 /* --- getting in --- */
 function partyPage(){
  view(["h2","","Throw a party"],["p","","3 to 8 friends, each on their own phone. One tells a story, everyone else votes.",{style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
- buttons([["Back","",home],["Make the party","go",()=>{audio();store("nst-set",set0);const key=code(),n=nick();history.replaceState(null,"","#party-"+key);const u=code();pFree(u);const S=freshState({u},topicOf(set0.topic)?set0.topic:"",cl(set0.pr||2,1,3));pConnect({key,u,n,f:ME.f,in:true,S});pEnter();pDrive(pty)}]]);
+ if(pro)$("body").prepend(orig());
+ buttons([["Back","",pro?proPage:home],["Make the party","go",()=>{audio();store("nst-set",set0);const key=code(),n=nick();history.replaceState(null,"","#party-"+key);const u=code();pFree(u);const S=freshState({u},!pro&&topicOf(set0.topic)?set0.topic:"",cl(set0.pr||2,1,3),pro);pConnect({key,u,n,f:ME.f,in:true,S});pEnter();pDrive(pty)}]]);
 }
 /* the page behind an invite link */
 function pDoor(){
  const P=pty,S=P.S;blindTo=0;
  view(["h2","","You're invited",{id:"pd"}],["p","","Opening the party...",{id:"pd2",style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
- buttons([["Join the party","go",()=>brief("party",()=>{audio();store("nst-set",set0);P.n=nick();P.f=ME.f;P.in=true;P.born=now();pKeep(P);pBeat(P);pEnter();pRender()},pDoor)]]);pDoorNews();
+ buttons([["Join the party","go",()=>brief(isPro()?"proParty":"party",()=>{audio();store("nst-set",set0);P.n=nick();P.f=ME.f;P.in=true;P.born=now();pKeep(P);pBeat(P);pEnter();pRender()},pDoor)]]);pDoorNews();
 }
 function pDoorNews(){
  const S=pty.S;if(!S||!$("pd"))return;const L=S.list.filter(u=>!S.pl[u].away),full=S.list.length>=PMAX&&!S.pl[pty.u];
- $("pd").textContent=pName(S,S.host)+"'s party";$("pd2").textContent=full?"This party is full. Eight is the most.":(L.length?andList(L.map(u=>S.pl[u].n))+(L.length>1?" are":" is")+" on the train. ":"")+(topicOf(S.tp)?"Topic: "+topicOf(S.tp).n+". ":"")+(S.ph=="lobby"||S.ph=="end"?"":"They've started, so you'll join in the next round.");
+ $("pd").textContent=pName(S,S.host)+"'s party";$("pd2").textContent=full?"This party is full. Eight is the most.":(L.length?andList(L.map(u=>S.pl[u].n))+(L.length>1?" are":" is")+" on the train. ":"")+(S.pro?"Pro mode: you type your own stories. ":topicOf(S.tp)?"Topic: "+topicOf(S.tp).n+". ":"")+(S.ph=="lobby"||S.ph=="end"?"":"They've started, so you'll join in the next round.");
  const used=S.list.map(u=>S.pl[u].f),m=$("mine");if(m){[...m.children].forEach((b,i)=>b.disabled=used.includes(i));if(used.includes(ME.f))asMe([...CH.keys()].find(i=>!used.includes(i))??ME.f)}
  const b=$("a0");if(b)b.disabled=full;fit();
 }
@@ -202,7 +206,7 @@ const pScreens={
  lobby(P,S){
   pGroup("lobby");mood="wait";const h=pHost(P);
   view(["h2","",h?"Your party":pName(S,S.host)+"'s party"],["p","note tight","",{id:"say",style:"min-height:0"}]);
-  if(h)$("body").append(topicRow(),pRounds());
+  if(h)$("body").append(...(S.pro?[]:[topicRow()]),pRounds());
   $("body").querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{S.tp=set0.topic;store("nst-set",set0);pPub(P)}));
   buttons([[["Invite friends","Send the link"],h?"":"go",pInvite],...(h?[[["Start",""],"go",()=>{audio();pStart()}]]:[])]);
  },
@@ -210,7 +214,7 @@ const pScreens={
  tell(P,S){
   if(S.teller===P.u){
    if(P.act?.k===S.g+"."+S.T&&P.act.tell)return pHold("Getting everyone's attention...");
-   if(P.dealt!==S.g+"."+S.T||!P.deal){P.deal=deal();P.dealt=S.g+"."+S.T;pKeep(P)}
+   if(!S.pro&&(P.dealt!==S.g+"."+S.T||!P.deal)){P.deal=deal();P.dealt=S.g+"."+S.T;pKeep(P)}
    mood="listen";[660,880].forEach((f,i)=>tone(f,.14,.12,"triangle",i*.1));if(document.hidden)document.title="Your turn! No Such Thing";
    card(s=>{$("acts").innerHTML="";pTell(s)},P.deal);
   }else{mood="think";const n=pName(S,S.teller);view(["p","",n,{id:"who"}],["p","tight","",{id:"say"}],["p","note",pick(["It could be true. It could be nonsense.","Watch how long they take to answer.","Real things have silly names too.","The confident ones are the worst."])]);$("acts").innerHTML="";fit()}
@@ -219,14 +223,14 @@ const pScreens={
   const n=pName(S,S.teller),it=[S.c.n,S.c.c,"","",""];
   if(S.teller===P.u){mood="wait";return pStory(P,S)}
   speak(n,claim(who,it),()=>{if(S.asker!==P.u||pMine("ask"))return pNote("");pNote("It is your turn to ask a question. Ask a good one.");tone(988,.14,.1);
-   const ask=q=>{$("acts").innerHTML="";pAct({ask:q});pNote("")};buttons([["Where's it from?","",()=>ask("Where's it from?")],["What's odd about it?","",()=>ask("What's odd about it?")],["Who told you?","",()=>ask("Who told you about it?")],["Ask your own question","wide",()=>own({item:it},ask)]],3)});
+   const ask=q=>{$("acts").innerHTML="";pAct({ask:q});pNote("")};buttons([...asks(it,ask),["Ask your own question","wide",()=>own({item:it},ask)]],3)});
  },
  ans(P,S){
   const a=S.q.u&&S.pl[S.q.u];mood="listen";
   const top=()=>{view(["p","",a?(S.q.u===P.u?"You asked":a.n+" asks"):"Everyone wants to know",{id:"who"}],["p","tight",S.q.q,{id:"say"}])};
   if(S.teller!==P.u){top();pNote("");$("acts").innerHTML="";return fit()}
   top();const s=P.secret||{},i=el("input","f"),at=t;let len=0,back=false;P.edits=0;Object.assign(i,{id:"ans",maxLength:140,placeholder:"Your answer",autocomplete:"off"});i.setAttribute("aria-label","Your answer");
-  $("body").append(el("p","note",s.note?(s.lie?"Your lie: ":"What you know: ")+s.note:"Make it up, and sound sure."),i);
+  $("body").append(el("p","note",s.note?(s.lie?"Your lie: ":"What you know: ")+s.note:s.lie?"Make it up, and sound sure.":"You know this story. Just tell the truth."),i);
   i.oninput=()=>{const l=i.value.length;if(l<len&&!back){back=true;P.edits++}else if(l>len)back=false;len=l;const v=l?1:0;if(P.ty!==v){P.ty=v;pBeat(P)}};
   const go=()=>{if(!i.value.trim())return i.focus();$("acts").innerHTML="";i.disabled=true;pAct({ans:{a:i.value.trim(),s:max(1,round(t-at)),e:P.edits}})};i.onkeydown=e=>{if(e.key=="Enter")go()};
   buttons([["Answer","go",go]]);tone(988,.14,.1);i.focus();
@@ -245,11 +249,11 @@ const pScreens={
   V.forEach((u,i)=>later(.5+i*.42,()=>{const v=S.votes[u];chips[i].classList.add("on",v?"vr":"vn");chips[i].querySelector("b").textContent=v?"Real":"Lie";tone(v?620:440,.08,.11,"triangle")}));
   later(.95+V.length*.42,()=>{
    habit="";mood=lie?(f>V.length/2?"won":"caught"):f?"hurt":"glad";const good=me===S.teller?f>0:S.gain[me]===undefined?!lie:S.gain[me]>0,st=$("stamp");st.textContent=lie?"No such thing":"It's real";st.className="on "+(good?"y":"n");(good?[523,659,784]:[330,262,196]).forEach((f,i)=>tone(f,.18,.13,"triangle",i*.08));
-   const all=f===V.length&&f>1,nm=The(it)+it[0],you=S.gain[me]|0;
+   const all=f===V.length&&f>1,nm=subj(it),you=S.gain[me]|0;
    $("body").querySelector("h2").textContent=lie?(all?(me===S.teller?"You fooled everyone!":n+" fooled everyone!"):f?`${n} fooled ${f===1?andList(V.filter(u=>!S.gain[u]).map(u=>u===me?"you":S.pl[u].n)):f+" people"}`:"Nobody fell for it"):f?"That was true":"Everyone believed it";
    V.forEach((u,i)=>{chips[i].classList.add(S.gain[u]?"ok":"no");if(S.gain[u])chips[i].append(el("em","","+"+S.gain[u]))});
    $("body").append(el("p","res_",(lie?nm+" was made up. ":S.o.mine?n+" says it's real"+(it[4]?': "'+it[4].replace(/[.]$/,"")+'". ':". "):it[4]+" ")+(S.gain[S.teller]?(me===S.teller?"You get ":n+" gets ")+S.gain[S.teller]+" points.":"")));
-   if(!lie)lookUp(it);const lie_=lie?"made it up":"told the truth";pLine(P,{m:`${n} ${lie_}. ${f?f+" "+(f==1?"person":"people")+" got it wrong":"Everyone got it right"}`,sys:lie?"out":"ok",quiet:1},true);
+   if(!lie&&!own1(it))lookUp(it);const lie_=lie?"made it up":"told the truth";pLine(P,{m:`${n} ${lie_}. ${f?f+" "+(f==1?"person":"people")+" got it wrong":"Everyone got it right"}`,sys:lie?"out":"ok",quiet:1},true);
    $("live").textContent=$("body").innerText;P.shown=S.g+"."+S.T;pSeats();
    buttons([["Next","go",()=>{pAct({next:1});pLull()}]]);pLull();
   });
@@ -264,14 +268,14 @@ const pScreens={
   const bl=R.map(u=>S.pl[u]).filter(p=>p.best).sort((a,b)=>b.best.k-a.best.k)[0];
   add("Best liar",best("fool"),bl?`"${bl.best.n}" fooled ${bl.best.k}.`:"");add("Lie detector",best("hit",2),"Most right guesses.");add("Believes anything",best("gull"),"Fell for the most lies.");if(A.children.length)B.append(A);
   if(P.paid!==S.g&&S.order.includes(P.u)){P.paid=S.g;P.got_=pay(10+(won?15:0)+3*min(10,S.pl[P.u].fool));pKeep(P)}if(P.got_)B.append(paid(P.got_,won?"for the win":"for playing"));
-  const txt="🚂 No Such Thing, party mode\n"+R.slice(0,8).map((u,i)=>(["🥇","🥈","🥉"][i]||"▫️")+" "+S.pl[u].n+" "+S.pl[u].pts).join("\n")+(bl?`\nBest lie: "${bl.best.n}"`:"");
+  const txt="🚂 No Such Thing, party mode"+(S.pro?" (pro)":"")+"\n"+R.slice(0,8).map((u,i)=>(["🥇","🥈","🥉"][i]||"▫️")+" "+S.pl[u].n+" "+S.pl[u].pts).join("\n")+(bl?`\nBest lie: "${bl.best.n}"`:"");
   buttons([["Share","",b=>shareIt(b,txt,SITE)],pHost(P)?["Play again","go",()=>{Object.assign(S,{ph:"lobby",T:S.T+1});pPub(P)}]:["Leave","",home]]);
  }
 };
 const pBuild=(P,S,ph)=>{$("game").classList.toggle("group",!pTurn(S));$("game").classList.toggle("reveal",ph=="show");if(pTurn(S)){scene=null;who=CH[S.pl[S.teller]?.f||0];P.lk=S.pl[S.teller]?.lk;nerve="calm";blindTo=0;darkTo=0;speaker=null}pScreens[ph](P,S)};
 const pHold=x=>{view(["p","","",{id:"who"}],["p","tight",x,{id:"say"}]);$("acts").innerHTML="";fit()};
 /* the teller's own view while the others wonder */
-function pStory(P,S){const s=P.secret||{item:[S.c.n,S.c.c],lie:0};view(["p","",s.lie?"Your lie":"Your true story",{id:"who"}],["h2","",The(s.item)+s.item[0]],["p","",s.note||"",{style:"margin-top:6px"}]);pNote("");$("acts").innerHTML="";fit()}
+function pStory(P,S){const s=P.secret||{item:[S.c.n,S.c.c],lie:0};view(["p","",s.lie?"Your lie":"Your true story",{id:"who"}],own1(s.item)?["p","",s.item[0],{id:"say",className:"tight"}]:["h2","",The(s.item)+s.item[0]],["p","",s.note||"",{style:"margin-top:6px"}]);pNote("");$("acts").innerHTML="";fit()}
 function pNote(x){let p=$("pst");if(!p){p=el("p","note");p.id="pst";$("body").append(p)}if(x)p.textContent=x;p.dataset.x=x;pLull()}
 function pVote(v){$("acts").innerHTML="";tone(v?620:440,.1,.12);pAct({vote:v});pNote("");pLull();fit()}
 function pRounds(){
@@ -288,10 +292,10 @@ function pLull(){
  const P=pty;if(!P)return;const S=P.S,up=P.relays.some(r=>r.ok);if(up)P.lost=0;else P.lost=P.lost||now();const off=!up&&now()-P.lost>4000,dead=!up&&now()-P.lost>15000;
  const net_=$("pnet"),m=dead?"Can't connect. Try mobile data or a different Wi-Fi.":off?"Reconnecting...":"";net_.textContent=m;net_.hidden=!m||!P.in;
  if(!P.in){if($("pd2")&&!S)$("pd2").textContent=dead?m:now()-P.born>9000?"Waiting for someone to open the party. The person who made it may be away.":"Opening the party...";return}
- const s=$("say"),st=$("pst"),me=P.u;$("pround").textContent=!S?"":pTurn(S)||S.ph=="void"?`Round ${min(S.r,S.R)} of ${S.R}`:S.ph=="end"?"The end":"Party";$("ptopic").textContent=S&&topicOf(S.tp)?topicOf(S.tp).n:S?"Mix":"";
+ const s=$("say"),st=$("pst"),me=P.u;$("pround").textContent=!S?"":pTurn(S)||S.ph=="void"?`Round ${min(S.r,S.R)} of ${S.R}`:S.ph=="end"?"The end":"Party";$("ptopic").textContent=S?.pro?"Pro mode":S&&topicOf(S.tp)?topicOf(S.tp).n:S?"Mix":"";
  if(!S||!S.pl[me]){if(s)s.textContent=dead?m:now()-P.born>12000?"Nobody has answered yet. The host may be away.":"One moment.";return}
  const typing_=S.teller===me?0:P.hear[S.teller]?.ty,n=pName(S,S.teller),V=pVoters(S).filter(u=>!S.pl[u]?.away),left=V.filter(u=>!S.voted.includes(u));
- if(S.ph=="lobby"&&s){const L=S.list.length,h=pHost(P),b=$("acts").querySelector("button:nth-child(2)");s.textContent=L<PMIN?`${L} of 8 here. You need at least 3.`:`${L} of 8 here. ${h?"Start when everyone's in.":pName(S,S.host)+" starts the game."}`+(h?"":` Topic: ${topicOf(S.tp)?.n||"a mix"}. Rounds: ${S.R}.`);
+ if(S.ph=="lobby"&&s){const L=S.list.length,h=pHost(P),b=$("acts").querySelector("button:nth-child(2)");s.textContent=L<PMIN?`${L} of 8 here. You need at least 3.`:`${L} of 8 here. ${h?"Start when everyone's in.":pName(S,S.host)+" starts the game."}`+(h?"":` ${S.pro?"Pro mode":"Topic: "+(topicOf(S.tp)?.n||"a mix")}. Rounds: ${S.R}.`);
   if(h&&b){b.disabled=L<PMIN;const sm=b.querySelector("small");if(sm)sm.textContent=L<PMIN?`Waiting for ${PMIN-L} more`:`${L} players`;else if(!sm)b.append(el("small","",L<PMIN?`Waiting for ${PMIN-L} more`:`${L} players`))}}
  if(S.ph=="tell"&&S.teller!==me&&s)s.textContent=n+" is picking a story...";
  if(S.ph=="ask"&&st&&!st.dataset.x)st.textContent=S.asker===me?"":(S.asker===me?"You are":pName(S,S.asker)+" is")+" thinking of a question...";
@@ -319,7 +323,7 @@ function pSeats(){
 function pEmo(P,u,k){if(!EMO[k]||!TUNE[k])return;P.emo[u]={k,at:t};tune(k);const a=grp.map?.[u];if(a)a.emote(k);if(P.S&&pTurn(P.S)&&P.S.teller===u&&!scene)emo={k,at:t};const e=seatEls[u];if(e){e.firstChild.className="";void e.offsetWidth;e.firstChild.className="boing"}}
 /* called on every frame: the clock, and the small portraits that are pulling a face */
 function pFrame(){
- const P=pty;if(!P||!P.in||!P.S)return;const S=P.S,T_=PSECS[S.ph],b=$("ptime").firstChild,on=["tell","ask","ans","vote"].includes(S.ph);$("ptime").hidden=!on;
+ const P=pty;if(!P||!P.in||!P.S)return;const S=P.S,T_=pSecs(S),b=$("ptime").firstChild,on=["tell","ask","ans","vote"].includes(S.ph);$("ptime").hidden=!on;
  if(on){const l=max(0,P.dl-now())/1000,mine=S.ph=="tell"||S.ph=="ans"?S.teller===P.u:S.ph=="ask"?S.asker===P.u:S.teller!==P.u&&S.order.includes(P.u)&&pMine("vote")===undefined;b.style.transform=`scaleX(${cl(l/T_)})`;$("ptime").className=mine?l<10?"hot":"my":"";if(mine&&l<6&&l>0&&floor(l)!==P.beep){P.beep=floor(l);tone(740,.05,.07)}}
  for(const u in P.emo){const x=P.emo[u],e=seatEls[u],p=S.pl[u],a=t-x.at;if(!e||!p){delete P.emo[u];continue}if(a>EMO_T){delete P.emo[u];e.firstChild.className="";portrait(e.firstChild,p.f,{},"",.9,p.lk)}else portrait(e.firstChild,p.f,{},x.k,a,p.lk)}
 }
@@ -354,7 +358,7 @@ function pCut(done){
  const key=e=>{if(e.target.matches?.("input"))return;if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();C.end()}};addEventListener("keydown",key,true);
  cine=C;D.replaceChildren(el("div","words","",big,sub),el("span","skip","Tap to skip"));D.hidden=false;D.onclick=()=>C.end();G.classList.add("cine");grp.mode="cut";grp.rank=null;grp.at=t;
  scene={frame(g,dt){const a=t-C.at+t0,k=a<1.5?0:1;
-  if(k!==C.shot){C.shot=k;D.dataset.shot=k?2:0;if(!k){say2(C,"The night train.","The last "+S.list.length+" seats.");hiss(1.5,.12,300,.6,"bandpass",0,900)}else{jarK=calm?0:8;say2(C,"Trust nobody.",(topicOf(S.tp)?"Topic: "+topicOf(S.tp).n+". ":"")+`${S.list.length} passengers, and someone is about to lie.`);[196,294,392].forEach((f,i)=>tone(f,.4,.15,"triangle",i*.04));sweep(700,90,.35,.12,"sawtooth")}}
+  if(k!==C.shot){C.shot=k;D.dataset.shot=k?2:0;if(!k){say2(C,"The night train.","The last "+S.list.length+" seats.");hiss(1.5,.12,300,.6,"bandpass",0,900)}else{jarK=calm?0:8;say2(C,"Trust nobody.",(S.pro?"Pro mode. ":topicOf(S.tp)?"Topic: "+topicOf(S.tp).n+". ":"")+`${S.list.length} passengers, and someone is about to lie.`);[196,294,392].forEach((f,i)=>tone(f,.4,.15,"triangle",i*.04));sweep(700,90,.35,.12,"sawtooth")}}
   if(a>4.6)return C.end();fill(g,"#160820",g=>g.rect(-HW-20,-H-20,HW*2+40,H+80));g.save();if(jarK>.2){g.translate((random()-.5)*jarK*2,(random()-.5)*jarK*2);jarK*=exp(-dt*9)}
   if(!k)passing(C,g,dt,a/1.5);else{const lift=h_()?60:cl((H-400)*.5+70,0,330),z=1+.05*(a-1.5);g.save();g.translate(0,-lift-150);g.scale(z,z);g.translate(0,150);groupFrame(g,dt);g.restore();floor_(g,lift)}g.restore()}};size();
 }

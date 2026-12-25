@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.4. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.6. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -21,6 +21,10 @@ Pick what a match is about: India, History, Movies, Money, Places, Wild things, 
 ### Party
 
 3 to 8 friends, each on their own phone, with one link. One person tells a story, someone asks a question, and everyone else votes in secret. A right guess is 2 points. The teller gets 2 for each wrong guess, and 3 more if everyone is wrong. There is a group chat the whole time, and a podium with awards at the end. If someone leaves, the game goes on, and the same link brings them back to their seat.
+
+### Pro mode
+
+No true stories are given. Everyone types their own, true or a lie, up to 140 letters. For a friend by link, a party, or two people on one phone. Anyone stuck for a lie can borrow one and change it.
 
 ### Three Liars
 
@@ -64,6 +68,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |
 | `duel.js` | Menus, turns, points and the computer rivals |
+| `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
 | `net.js` | Invite links and the live online match |
 | `card.js` | The player card, past games and moving them to another phone |
 | `chat.js` | Emotes, the notepad, and how the computer rivals answer back |
