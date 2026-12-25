@@ -16,7 +16,7 @@ function proPage(){
  home();pro=true;$("line").classList.remove("on");swap(9);
  view(["p","","The game gives you no true stories here. You type your own: something that really happened, or a lie. Can your friends tell?",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
  const go=(id,f)=>()=>{audio();brief(id,f,proPage)};
- buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?go("proNet",()=>invite()):SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?go("proParty",partyPage):SITE],[["1v1","one phone"],"go full",go("proPhone",()=>pickPlayer(0))],["Back","full",home]],12);
+ buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?go("proNet",()=>invite()):SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?go("proParty",partyPage):SITE],[["1v1","one phone"],"go full",go("proPhone",()=>pickPlayer(0))],["Back","full",()=>home(true)]],12);
 }
 
 /* your turn: true or a lie */

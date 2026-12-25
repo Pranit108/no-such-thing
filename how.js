@@ -27,7 +27,7 @@ const steps=id=>el("ol","steps","",...HOW_[id].s.map(x=>el("li","",x)));
 function hush(id){const l=el("label","sw"),c=el("input");c.type="checkbox";c.onchange=()=>{const o=quiet_();c.checked?o[id]=1:delete o[id];store("nst-how",o)};l.append(c,"Don't show this next time");return l}
 /* shows the card for a game, then go() starts it. back() is where the Back button leads */
 function brief(id,go,back){
- const H_=HOW_[id];if(H_?.base&&tutDue())return tut(H_.base,()=>brief(id,go,back));if(TUT_END[id]&&tutDue())return tut(id,go);if(!H_||quiet_()[id])return go();
+ const H_=HOW_[id];if(!H_||quiet_()[id])return go();
  const c=carOf(id.replace("_net","")),any=id=="any";
  view(["p","",c?(c.versus&&id.endsWith("_net")?"Online. ":"")+c.genre:any?"Play a stranger":"",{id:"who"}],["h2","",c?c.name:any?"Any game":H_.n],["p","lead",H_.t]);
  if(!c&&!any)$("who").replaceWith(orig("",!!H_.base));

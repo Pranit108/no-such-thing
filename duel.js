@@ -28,14 +28,14 @@ const set0=Object.assign({topic:"",rounds:3,rival:3,smart:true,names:["",""],fac
 let sample=null,tok=0,timer=null,undo=null;
 const noun=k=>k.replace(/^an? /,"");
 
-/* all: the whole menu, even for somebody new */
+/* the short menu. all: every game */
 function home(all){
  tutOff();pro=false;hintAt=null;if(net)leaveNet();leaveParty();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;meOn=!!set0.me.n||wearing(myLook());who=CH[meOn?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," Strangers on the night train love to talk, and some of what they tell you is real."));
- if(all!==true&&newHere()){buttons([[["Play now","Learn in 35 seconds"],"go wide big_",()=>tut("solo",()=>board())],[["Play a friend","Send one link"],"go hot",ONLINE?()=>{audio();tut("net",()=>invite())}:SITE],[["More games","See all of them"],"go fun",()=>home(true)]],2);return fit()}
- {const b=el("button","howto","How to play");b.onclick=()=>tut("",home);$("body").append(b)}
- const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();tutDue()?tut("net",()=>invite()):invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,home)}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go half star",()=>{audio();carriages()}],[["Pro mode","Your own stories"],"go half pro",proPage],...classicWays("third")],12);
+ {const b=el("button","howto",all===true?"Back":"How to play");b.onclick=()=>all===true?home():tut(home);$("body").append(b)}
+ if(all!==true){buttons([[["Play now","Five strangers. Who is lying?"],"go wide big_",()=>{audio();brief("solo",()=>board(),home)}],[["Play a friend","Send one link"],"go hot",ONLINE?()=>{audio();invite()}:SITE],[["More games","See all of them"],"go fun",()=>home(true)]],2);return fit()}
+ const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,()=>home(true))}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go half star",()=>{audio();carriages()}],[["Pro mode","Your own stories"],"go half pro",proPage],...classicWays("third")],12);
  $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd()}
 }
 
@@ -43,14 +43,14 @@ function home(all){
 function orig(cls="",p_=isPro()){const p=el("p","orig "+cls);p.append(el("span","","No Such Thing"),el("b",p_?"pro_":"",p_?"Pro mode":"Original mode"));return p}
 /* every way to play it */
 function classicWays(size){
- const q=size=="third",up=q?home:classic;
+ const q=size=="third",up=q?()=>home(true):classic;
  return[[[q?"Solo":"Solo ride",q?"5 strangers":"Five strangers"],`go ${size}`,()=>{audio();brief("solo",soloPage,up)}],[["1v1",q?"computer":"vs computer"],`go ${size}`,()=>{audio();brief("ai",pickRival,up)}],[["1v1","one phone"],`go ${size}`,()=>{audio();brief("phone",()=>pickPlayer(0),up)}]];
 }
 /* its own menu, reached from the first carriage */
 function classic(){
  home();$("line").classList.remove("on");swap(0);
  view(["p","","Someone tells you about something strange. Is it real, or did they make it up? Then it is your turn to fool them.",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
- buttons([...classicWays("half"),[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();tutDue()?tut("net",()=>invite()):invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
+ buttons([...classicWays("half"),[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
 }
 /* ---------- setting up ---------- */
 /* players can be anyone. The computer only plays the first six */

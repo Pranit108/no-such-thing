@@ -2,7 +2,7 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
-## 4.6: Pro mode
+## 4.5: Pro mode
 
 2026-12-26
 
@@ -10,6 +10,14 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 - Play it with a friend by link, with 3 to 8 friends in a party, or with two people on one phone
 - Stuck? Tap Give me a lie. There are 40 new ones, and you can change them
 - In a party you get 2 minutes to type your story
+
+## 4.4.1: Practice only if you want
+
+2026-12-26
+
+- The practice round never starts by itself now. Tap How to play on the menu to open it
+- It is simpler and shows only the game: hear a story, ask one question, decide if it is real, then tell your own
+- Everyone gets the short menu: Play now, Play a friend and More games
 
 ## 4.4: Indian memes
 

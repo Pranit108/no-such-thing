@@ -1,7 +1,7 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
-"4.6",
+"4.5",
 "2026-12-26",
 "Pro mode",
 [
@@ -9,6 +9,16 @@ const VERSIONS=[
 "Play it with a friend by link, with 3 to 8 friends in a party, or with two people on one phone",
 "Stuck? Tap Give me a lie. There are 40 new ones, and you can change them",
 "In a party you get 2 minutes to type your story"
+]
+],
+[
+"4.4.1",
+"2026-12-26",
+"Practice only if you want",
+[
+"The practice round never starts by itself now. Tap How to play on the menu to open it",
+"It is simpler and shows only the game: hear a story, ask one question, decide if it is real, then tell your own",
+"Everyone gets the short menu: Play now, Play a friend and More games"
 ]
 ],
 [
