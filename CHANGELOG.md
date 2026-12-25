@@ -2,6 +2,14 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.11: Emotes with sound
+
+2026-12-26
+
+- Each of the 12 emotes has its own short sound: a laugh, a sob, a growl, a snore, cha-ching and more
+- The sound uses the voice of the character who is emoting, and both players hear it
+- The sounds are quiet, and the sound button turns them off too
+
 ## 4.8: Rare Find
 
 2026-12-26

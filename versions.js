@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.11",
+"2026-12-26",
+"Emotes with sound",
+[
+"Each of the 12 emotes has its own short sound: a laugh, a sob, a growl, a snore, cha-ching and more",
+"The sound uses the voice of the character who is emoting, and both players hear it",
+"The sounds are quiet, and the sound button turns them off too"
+]
+],
+[
 "4.8",
 "2026-12-26",
 "Rare Find",

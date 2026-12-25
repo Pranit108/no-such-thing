@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.8. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.11. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -81,6 +81,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
 | `net.js` | Invite links and the live online match |
 | `card.js` | The player card, past games and moving them to another phone |
+| `emo-sound.js` | The sound of each emote, made by the browser. No audio files |
 | `chat.js` | Emotes, the notepad, and how the computer rivals answer back |
 | `lobby.js` | The live count and the queue for playing a stranger |
 | `how.js` | The instruction card for every game |

@@ -320,7 +320,7 @@ function pSeats(){
  });
  box.style.setProperty("--n",max(L.length,5));box.className=L.length>6?"many":"";
 }
-function pEmo(P,u,k){if(!EMO[k]||!TUNE[k])return;P.emo[u]={k,at:t};tune(k);const a=grp.map?.[u];if(a)a.emote(k);if(P.S&&pTurn(P.S)&&P.S.teller===u&&!scene)emo={k,at:t};const e=seatEls[u];if(e){e.firstChild.className="";void e.offsetWidth;e.firstChild.className="boing"}}
+function pEmo(P,u,k){if(!EMO[k]||!Object.hasOwn(TUNE,k))return;P.emo[u]={k,at:t};tune(k,P.S?.pl[u]?.f);const a=grp.map?.[u];if(a)a.emote(k);if(P.S&&pTurn(P.S)&&P.S.teller===u&&!scene)emo={k,at:t};const e=seatEls[u];if(e){e.firstChild.className="";void e.offsetWidth;e.firstChild.className="boing"}}
 /* called on every frame: the clock, and the small portraits that are pulling a face */
 function pFrame(){
  const P=pty;if(!P||!P.in||!P.S)return;const S=P.S,T_=pSecs(S),b=$("ptime").firstChild,on=["tell","ask","ans","vote"].includes(S.ph);$("ptime").hidden=!on;
