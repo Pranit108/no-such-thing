@@ -1,8 +1,8 @@
 /* ---------- the opening scene of a match ---------- */
-/* A storm, a dark corridor, somebody in the last seat, a face in the window. About thirteen seconds, a tap skips it. A rematch only gets the last shot */
+/* A storm, a dark corridor, somebody in the last seat. About sixteen seconds, a tap skips it. A rematch only gets the last shot */
 let cine=null;
-/* when each shot ends: 0 the train, 1 the corridor, 2 the dark cabin, 3 the light comes on, 4 the window in the tunnel, 5 face to face */
-const CUTS=[2.7,5.9,8.1,10,11.7,13.4];
+/* when each shot ends: 0 the train, 1 the corridor, 2 the dark cabin, 3 the light comes on, 4 face to face. PACE is how fast that clock runs: below 1 is slower, and everything in a shot slows down together */
+const CUTS=[2.7,5.9,8.1,10,11.7],PACE=.72;
 const MEETS={"":n=>`${n} has stories to tell. Some are even true.`,saloon:n=>`${n} has five dice and an honest face.`,cabaret:n=>`${n} wants to sing. So do you.`};
 /* o: me and you {n,f,lk}, mode, short (a rematch), two (two people on one phone). done() starts the game */
 /* a stranger goes by the character's name here, without the bit of pass number */
@@ -16,7 +16,7 @@ function cut(o,done){
  const key=e=>{if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();C.end()}};addEventListener("keydown",key,true);
  cine=C;tok++;todo.length=0;typing=null;talk=0;emo=null;setTun(false);darkTo=0;$("stamp").className="";$("toast").hidden=true;delete G.dataset.car;
  D.replaceChildren(el("div","words","",big,sub),el("span","skip","Tap to skip"));D.hidden=false;D.onclick=()=>C.end();G.classList.add("cine");$("body").innerHTML="";$("acts").innerHTML="";
- C.t0=o.short||o.two||calm?CUTS[4]:0;scene={frame:(g,dt)=>cutFrame(C,g,dt)};size();
+ C.t0=o.short||o.two||calm?CUTS[3]:0;scene={frame:(g,dt)=>cutFrame(C,g,dt)};size();
 }
 const say2=(C,b,s)=>{C.big.textContent=b;C.sub.textContent=s;for(const x of[C.big,C.sub]){x.style.animation="none";void x.offsetWidth;x.style.animation=""}$("live").textContent=b+" "+s};
 /* sounds that belong to a moment inside a shot: plays f once, when s seconds of the shot have gone */
@@ -36,25 +36,19 @@ function eyes_(g,x,y,z,open,look=0){
  if(open<.04)return;for(const q of[-1,1]){g.save();g.translate(x+q*22*z,y);g.scale(z,z);dot(g,"#ffc94d22",0,0,27,25*open);dot(g,"#fff4d6",0,0,14,15*open);if(open>.3)dot(g,"#160820",look*5,1,5.5,min(6.5,13*open));g.restore()}
 }
 function cutFrame(C,g,dt){
- const a=t-C.at+C.t0,n=CUTS.findIndex(x=>a<x),k=n<0?5:n,o=C.o,s=k?a-CUTS[k-1]:a;
+ const a=(t-C.at)*PACE+C.t0,n=CUTS.findIndex(x=>a<x),k=n<0?4:n,o=C.o,s=k?a-CUTS[k-1]:a;
  if(k!==C.shot){C.shot=k;$("cine").dataset.shot=k;
-  if(k==0){say2(C,"The night train.","Only one seat is left.");sweep(70,52,2.6,.2,"triangle");for(const[f,v]of[[392,.08],[466,.07],[587,.05]])sing(f,1.3,{vowel:"u",v,vib:.004,at:.5});hiss(2.6,.13,300,.6,"bandpass",0,900)}
-  if(k==1){say2(C,"Walk quietly.","Someone is already on the train.");muffle(true);sweep(55,82,3.1,.2,"triangle")}
+  if(k==0){say2(C,"The night train.","Only one seat is left.");sweep(70,52,3.6,.2,"triangle");for(const[f,v]of[[392,.08],[466,.07],[587,.05]])sing(f,1.3,{vowel:"u",v,vib:.004,at:.5});hiss(3.6,.13,300,.6,"bandpass",0,900)}
+  if(k==1){say2(C,"Walk quietly.","Someone is already on the train.");muffle(true);sweep(55,82,4.3,.2,"triangle")}
   if(k==2){doorK=1;doorTo=0;hiss(.6,.14,1300,.8,"bandpass",0,300);sweep(110,60,.2,.24,"triangle");say2(C,"This is your seat.","But you are not alone.")}
   if(k==3){doorK=doorTo=0;muffle(false);tone(1900,.05,.16,"square");hiss(.3,.1,3000,.7);say2(C,"You meet "+o.you.n+".",(MEETS[o.mode||""]||MEETS[""])(o.you.n))}
-  if(k==4){setTun(true);hiss(.7,.2,500,.6,"bandpass",0,150);say2(C,"Look at the window.","Is that a smile?")}
-  if(k==5){setTun(false);jarK=calm?0:9;const T=topicOf(o.topic);say2(C,"",(o.pro?"Pro mode. ":T?"Topic: "+T.n+". ":o.short?"Again? ":"")+"Catch every lie.");C.big.append(el("b","",o.me.n),el("i","","vs"),el("b","",o.you.n));[196,294].forEach((f,i)=>tone(f,.4,.17,"triangle",i*.03));sweep(700,90,.35,.12,"sawtooth")}
+  if(k==4){jarK=calm?0:9;const T=topicOf(o.topic);say2(C,"",(o.pro?"Pro mode. ":T?"Topic: "+T.n+". ":o.short?"Again? ":"")+"Catch every lie.");C.big.append(el("b","",o.me.n),el("i","","vs"),el("b","",o.you.n));[196,294].forEach((f,i)=>tone(f,.4,.17,"triangle",i*.03));sweep(700,90,.35,.12,"sawtooth")}
  }
- if(a>CUTS[5]){C.end();return}
+ if(a>CUTS[4]){C.end();return}
  all_(g,"#160820");g.save();
  if(jarK>.2){g.translate((random()-.5)*jarK*2,(random()-.5)*jarK*2);jarK*=exp(-dt*9)}
- if(k==0)passing(C,g,dt,s/CUTS[0],s);else if(k==1)corridor(C,g,dt,s);else{const low=h<500,lift=low?52:cl((H-400)*.40,0,250);C.you.step(dt);if(k==5)C.me.step(dt);
+ if(k==0)passing(C,g,dt,s/CUTS[0],s);else if(k==1)corridor(C,g,dt,s);else{const low=h<500,lift=low?52:cl((H-400)*.40,0,250);C.you.step(dt);if(k==4)C.me.step(dt);
   if(k==2)lurking(C,g,dt,s,low,lift);
-  else if(k==4){const A=C.you,z=(low?1:1.2)+.16*s,sx=low?HW*.4:0,x=low?0:-26;A.look=[-.9,.05];A.pose={lid:.3,c:.05,bl:-.1,bR:-.1};
-   once(C,"sting",s,.75,()=>{for(const[f,at]of[[932,0],[988,.05],[1397,.1]])tone(f,.7,.07,"sawtooth",at);beat_()});
-   const G_=cl((s-.6)/.35),q={...A.e,px:.9,py:0,c:mix(-.1,1,G_),grin:G_,o:.55*G_,mw:20+13*G_,lid:.1,ol:1+.2*G_,or:1+.2*G_,ba:.7*G_,tilt:.1*G_};
-   HW+=sx;g.save();g.translate(sx+x,-lift);g.translate(60,-190);g.scale(z,z);g.translate(-60,190);cabin(g,{ch:A.ch,e:A.e,q});g.restore();HW-=sx;
-   low?fill(g,lg(g,-HW,0,HW*.1,0,"#160820","#16082000"),g=>g.rect(-HW-20,-H-20,HW*1.1+20,H+80)):floor_(g,lift);all_(g,"#160820",cl((s-1.55)/.15))}
   else if(k==3){const A=C.you;if(s<.62)A.look=[-1,.1];else{A.look=[.12,0];if(!C.saw){C.saw=1;tone(A.ch.pitch*2,.1,.09);tone(A.ch.pitch*2.5,.12,.09,"triangle",.1)}}A.pose=s<.62?{lid:.2}:{bl:.9*cl((s-.62)/.15)*cl((1.5-s)/.4)+.2,bR:.9*cl((s-.62)/.15)*cl((1.5-s)/.4)+.3,c:.3+.4*cl((s-.8)/.4),lid:.05};
    const z=(low?.98:1.12)+.10*s,sx=low?HW*.46:0;HW+=sx;g.save();g.translate(sx,-lift);g.translate(-30,-170);g.scale(z,z);g.translate(30,170);cabin(g,{ch:A.ch,e:A.e});g.restore();HW-=sx;low?fill(g,lg(g,-HW,0,HW*.25,0,"#160820","#16082000"),g=>g.rect(-HW-20,-H-20,HW*1.25+20,H+80)):floor_(g,lift);
    /* the lamp takes three goes to come on */all_(g,"#0a0312",s<.08?.95:s<.16?.2:s<.26?.85:s<.32?.1:s<.4?.5:.5-(s-.4)*2)}
@@ -63,7 +57,7 @@ function cutFrame(C,g,dt){
     g.save();g.translate(side*(1-q)*HW*1.2,0);g.beginPath();g.rect(side<0?-HW-20:0,-H-20,HW+20,H+80);g.clip();if(side>0)g.scale(-1,1);g.translate(-HW/2,-lift-150);g.scale(z,z);g.translate(64,150);cabin(g,{ch:A.ch,e:A.e});g.restore()}
    fill(g,"#ffc94d",g=>{const w=3;g.moveTo(-w+14,-H-20);g.lineTo(w+14,-H-20);g.lineTo(w-14,30);g.lineTo(-w-14,30)});floor_(g,lift);
    if(s<.16){g.globalAlpha=1-s/.16;fill(g,"#fff",g=>g.rect(-HW-20,-H-20,HW*2+40,H+80));g.globalAlpha=1}
-   const f=cl((s-(CUTS[5]-CUTS[4]-.22))/.22);if(f>0){g.globalAlpha=f;fill(g,"#160820",g=>g.rect(-HW-20,-H-20,HW*2+40,H+80));g.globalAlpha=1}}}
+   const f=cl((s-(CUTS[4]-CUTS[3]-.22))/.22);if(f>0){g.globalAlpha=f;fill(g,"#160820",g=>g.rect(-HW-20,-H-20,HW*2+40,H+80));g.globalAlpha=1}}}
  g.restore();
 }
 /* the lower part of the picture goes dark, so the words can be read */

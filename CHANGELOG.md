@@ -2,6 +2,13 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.6.3: A slower opening scene
+
+2026-12-26
+
+- The scene before a match is slower and calmer to follow, about 16 seconds. You can still tap to skip it
+- The shot with the smile in the window is gone
+
 ## 4.6: Anime
 
 2026-12-26

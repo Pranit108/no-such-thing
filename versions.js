@@ -1,6 +1,15 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.6.3",
+"2026-12-26",
+"A slower opening scene",
+[
+"The scene before a match is slower and calmer to follow, about 16 seconds. You can still tap to skip it",
+"The shot with the smile in the window is gone"
+]
+],
+[
 "4.6",
 "2026-12-26",
 "Anime",
