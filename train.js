@@ -1,5 +1,5 @@
 /* some names take "the", places and cheeses do not */
-const the=it=>/place|food|word|sport/.test(it[1])||/^(Aha|Boops|Abra|Itti|Heerz|Pieza|Gelae|Agra|La cuc|Ytu|Ba hum|Vini|Kiss-me|Love-in)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
+const the=it=>/place|food|word|sport|film$|of money|dish|festival/.test(it[1])||/^(Tulip|Aha|Boops|Abra|Itti|Heerz|Pieza|Gelae|Agra|La cuc|Ytu|Ba hum|Vini|Kiss-me|Love-in)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
 
 /* ---------- small helpers ---------- */
 const $=i=>document.getElementById(i),T=Math.PI*2,{sin,cos,abs,min,max,PI,floor,round,exp,random}=Math;
@@ -396,17 +396,21 @@ function view(...parts){const B=$("body");B.innerHTML="";$("acts").innerHTML="";
 /* ---------- the ride ---------- */
 let ride=null,duel=null;
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
-const fresh=(list,k,n)=>{let old=recall(k),a=shuf(list.filter(x=>!old.includes(x[0])));if(a.length<n){old=[];a=[...a,...shuf(list.filter(x=>!a.includes(x)))]}a=a.slice(0,n);try{localStorage.setItem(k,JSON.stringify([...old,...a.map(x=>x[0])]))}catch{}return a};
+const fresh=(list,k,n)=>{let old=recall(k),a=shuf(list.filter(x=>!old.includes(x[0])));if(a.length<n){const S=new Set(list.map(x=>x[0]));old=old.filter(x=>!S.has(x));a=[...a,...shuf(list.filter(x=>!a.includes(x)))]}a=a.slice(0,n);try{localStorage.setItem(k,JSON.stringify([...old,...a.map(x=>x[0])]))}catch{}return a};
 /* everything about a ride comes from its seed, so a link or a date gives everyone the same five strangers */
+/* the last figure of a seven-letter seed is the topic. Six letters are rides shared before version 3.1, with the stories there were then */
+const rideTopic=seed=>seed.length==7?TOPICS[+seed[6]]?.id||"":"";
 function rideOf(seed){
+ const old=seed.length<7,F0=old?FAKE.slice(0,120):inTopic(FAKE,rideTopic(seed)),R0=old?REAL.slice(0,130):inTopic(REAL,rideTopic(seed));
  const R=seeded("ride:"+seed),lies=R.pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]),k=lies.filter(x=>x).length;
- const F=R.shuf(FAKE).slice(0,k),T_=R.shuf(REAL).slice(0,5-k),C=R.shuf(CH).slice(0,5);
+ const F=R.shuf(F0).slice(0,k),T_=R.shuf(R0).slice(0,5-k),C=R.shuf(CH).slice(0,5);
  return lies.map((l,i)=>({lie:!!l,item:l?F.pop():T_.pop(),ch:C[i],nerve:R.pick(["calm","sweaty","shifty"]),tell:TELL[i],len:[3.200,3,2.700,2.400,2.100][i]}));
 }
 /* a new solo ride: of forty possible ones, the one with the most stories you haven't heard */
-function newRide(){
- const old=new Set([...recall("nst-f"),...recall("nst-r")]);let best=null,b=99;for(let i=0;i<40&&b;i++){const s=code().slice(0,6),n=rideOf(s).filter(x=>old.has(x.item[0])).length;if(n<b){b=n;best=s}}
- if(b>2)try{localStorage.removeItem("nst-f");localStorage.removeItem("nst-r")}catch{}return best;
+function newRide(tp){
+ const at=max(0,TOPICS.findIndex(x=>x.id==tp));
+ const old=new Set([...recall("nst-f"),...recall("nst-r")]);let best=null,b=99;for(let i=0;i<40&&b;i++){const s=code().slice(0,6)+at,n=rideOf(s).filter(x=>old.has(x.item[0])).length;if(n<b){b=n;best=s}}
+ if(b>2)for(const[k,L]of[["nst-f",FAKE],["nst-r",REAL]]){const S=new Set(inTopic(L,tp).map(x=>x[0]));store(k,recall(k).filter(x=>!S.has(x)))}return best;
 }
 /* --- days are counted from the first one, in the player's own time zone --- */
 const DAY1=new Date(2026,11,25),today=()=>max(1,round((new Date(new Date().setHours(0,0,0,0))-DAY1)/864e5)+1);
@@ -416,7 +420,7 @@ function shareIt(b,txt,url,host){
  if(navigator.share&&matchMedia("(pointer:coarse)").matches)navigator.share({text:txt,url}).catch(e=>{if(e&&e.name!="AbortError")copy()});else copy();
 }
 function board(o={}){
- audio();duel=null;habit="";blindTo=0;$("top").dataset.m="ride";const seed=o.seed||newRide();
+ audio();duel=null;habit="";blindTo=0;$("top").dataset.m="ride";const seed=o.seed||newRide(set0.topic);
  ride={i:-1,res:[],seen:false,seed,beat:o.beat||null,stops:rideOf(seed)};
  for(const[k,l]of[["nst-f",1],["nst-r",0]])store(k,[...new Set([...recall(k),...ride.stops.filter(s=>s.lie==l).map(s=>s.item[0])])]);
  $("line").innerHTML=ride.stops.map(()=>"<li><i></i></li>").join("");$("line").classList.add("on");next();
@@ -462,6 +466,6 @@ function finish(){
  {const c=pay(n*2+(n==5?10:0));if(c)$("body").append(paid(c,n==5?"with a bonus for all five":"for your right calls"))}
  const go=[["Menu","",home],["Ride again","go",()=>board()]];
  $("body").prepend(orig());
- const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 in No Such Thing (original mode) ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],2);
+ const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 in No Such Thing (original mode${topicOf(rideTopic(S.seed))?", "+topicOf(rideTopic(S.seed)).n:""}) ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],2);
 }
 

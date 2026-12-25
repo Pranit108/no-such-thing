@@ -2,9 +2,16 @@
 /* Six passengers, one line each, exactly three made up. Pick three, hear how many you got, four tries. */
 const TRIES=4,REWARD=[0,50,40,30,20],STARS_=[0,3,3,2,1];
 /* everything comes from the date. Stories go round in threes. The next lap keeps the same order but mixes each ten days, so a story stays away for a month or more */
+/* When stories are added, the new ones join from a later day, so nobody's puzzle changes while they play. [first day, true stories, made-up stories] */
+const SETS=[[1,130,120],[4,313,305]];
+function threeOf(n,w,all){
+ const e=SETS.filter(s=>n>=s[0]).length-1,[from,r,f]=SETS[e],L=all.slice(0,w=="true"?r:f),q=e?w+"@"+from:w;let P=seeded(q).shuf(L);
+ if(e){const seen=new Set();for(let i=max(1,from-30);i<from;i++)threeOf(i,w,all).forEach(x=>seen.add(x[0]));P=[...P.filter(x=>!seen.has(x[0])),...P.filter(x=>seen.has(x[0]))]}
+ const per=floor(L.length/3),k=n-from,d=k%per,b=floor(d/10),o=seeded(q+":"+floor(k/per)+":"+b).shuf(P.slice(0,per*3).slice(b*30,b*30+30));return[0,1,2].map(i=>o[(d%10)*3+i]);
+}
 function lineup(n){
- const R=seeded("liars:"+n),take=(L,w)=>{const per=floor(L.length/3),k=n-1,d=k%per,b=floor(d/10),o=seeded(w+":"+floor(k/per)+":"+b).shuf(seeded(w).shuf(L).slice(0,per*3).slice(b*30,b*30+30));return[0,1,2].map(i=>o[(d%10)*3+i])};
- const who_=R.shuf([0,1,2,3,4,5]);return R.shuf([...take(REAL,"true").map(it=>({it,lie:0})),...take(FAKE,"false").map(it=>({it,lie:1}))]).map((x,i)=>({...x,f:who_[i]}));
+ const R=seeded("liars:"+n);
+ const who_=R.shuf([0,1,2,3,4,5]);return R.shuf([...threeOf(n,"true",REAL).map(it=>({it,lie:0})),...threeOf(n,"false",FAKE).map(it=>({it,lie:1}))]).map((x,i)=>({...x,f:who_[i]}));
 }
 /* {n: day on the table, tries, done, win, last: last finished day, streak, best, plays, wins, stars by month} */
 function liarsDay(){

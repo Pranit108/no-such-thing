@@ -17,7 +17,7 @@ const RIVAL=[
 ];
 const HABIT=["brow","away","blink","smile"],HABITTXT={brow:"One eyebrow went right up.",away:"He wouldn't look at you.",blink:"He was blinking like mad.",smile:"That smile was far too wide."};
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
-const set0=Object.assign({rounds:3,rival:3,smart:true,names:["",""],faces:[0,1],me:{n:"",f:floor(random()*6)}},store("nst-set"));
+const set0=Object.assign({topic:"",rounds:3,rival:3,smart:true,names:["",""],faces:[0,1],me:{n:"",f:floor(random()*6)}},store("nst-set"));
 let sample=null,tok=0,timer=null,undo=null;
 const noun=k=>k.replace(/^an? /,"");
 
@@ -34,7 +34,7 @@ function orig(cls=""){const p=el("p","orig "+cls);p.append(el("span","","No Such
 /* every way to play it */
 function classicWays(size){
  const q=size=="third",up=q?home:classic;
- return[[[q?"Solo":"Solo ride",q?"5 strangers":"Five strangers"],`go ${size}`,()=>brief("solo",()=>board(),up)],[["1v1",q?"computer":"vs computer"],`go ${size}`,()=>{audio();brief("ai",pickRival,up)}],[["1v1","one phone"],`go ${size}`,()=>{audio();brief("phone",()=>pickPlayer(0),up)}]];
+ return[[[q?"Solo":"Solo ride",q?"5 strangers":"Five strangers"],`go ${size}`,()=>{audio();brief("solo",soloPage,up)}],[["1v1",q?"computer":"vs computer"],`go ${size}`,()=>{audio();brief("ai",pickRival,up)}],[["1v1","one phone"],`go ${size}`,()=>{audio();brief("phone",()=>pickPlayer(0),up)}]];
 }
 /* its own menu, reached from the first carriage */
 function classic(){
@@ -55,12 +55,24 @@ function roundsRow(){
  for(const n of[3,5,7]){const b=document.createElement("button");b.textContent=n;b.setAttribute("role","radio");b.onclick=()=>{set0.rounds=n;draw()};s.append(b)}
  draw();d.append(l,s);return d;
 }
+/* what the stories are about */
+function topicRow(){
+ const d=el("div","row topic_","",el("span","","Topic")),s=el("div","chips");s.setAttribute("role","radiogroup");s.setAttribute("aria-label","Topic");
+ const draw=()=>[...s.children].forEach((b,i)=>b.setAttribute("aria-checked",TOPICS[i].id===set0.topic));if(!topicOf(set0.topic))set0.topic="";
+ for(const x of TOPICS){const b=el("button","",x.n);b.setAttribute("role","radio");b.onclick=()=>{set0.topic=x.id;tone(620,.05,.08);draw()};s.append(b)}
+ draw();d.append(s);return d;
+}
+/* the solo ride: pick a topic, then go */
+function soloPage(){
+ view(["h2","","Solo ride"],["p","","Five strangers, and some of them are lying. What should they talk about?",{style:"margin-top:6px"}]);$("body").prepend(orig());$("body").append(topicRow());
+ buttons([["Back","",home],["All aboard","go",()=>{audio();store("nst-set",set0);board()}]]);
+}
 const swap=i=>{meOn=false;who=CH[i];cur.y=40;mood="wait"};
 function pickRival(){
  view(["h2","","Pick your rival"]);const B=$("body");B.prepend(orig());
  const bio=document.createElement("p");bio.id="bio";const say=()=>{const R=RIVAL[set0.rival];bio.textContent="";const b=document.createElement("b");b.textContent=CH[set0.rival].n+", "+R.lv.toLowerCase()+". ";bio.append(b,R.bio);blindTo=R.blind?1:0;swap(set0.rival)};
  B.append(faces(()=>set0.rival,null,i=>{set0.rival=i;say()}),bio);say();
- const row=roundsRow();B.append(row);
+ const row=roundsRow();B.append(topicRow(),row);
  if(sample){const l=document.createElement("label");l.className="sw";const c=document.createElement("input");c.type="checkbox";c.id="smart";c.checked=set0.smart;c.onchange=()=>set0.smart=c.checked;l.append(c,"Played by Claude (uses your limits)");row.append(l)}
  buttons([["Back","",home],["Start","go",()=>{store("nst-set",set0);startDuel("ai")}]]);
 }
@@ -68,7 +80,7 @@ function pickPlayer(p){
  blindTo=0;view(["h2","",p?"Player two":"Player one"],["input","f",null,{id:"name",maxLength:12,placeholder:"Name",value:set0.names[p],autocomplete:"off"}]);
  $("body").prepend(orig());$("name").setAttribute("aria-label",p?"Player two's name":"Player one's name");
  if(p&&set0.faces[1]===set0.faces[0])set0.faces[1]=(set0.faces[0]+1)%6;
- swap(set0.faces[p]);$("body").append(faces(()=>set0.faces[p],p?set0.faces[0]:null,i=>{set0.faces[p]=i;swap(i)}));if(p)$("body").append(roundsRow());
+ swap(set0.faces[p]);$("body").append(faces(()=>set0.faces[p],p?set0.faces[0]:null,i=>{set0.faces[p]=i;swap(i)}));if(p)$("body").append(topicRow(),roundsRow());
  const keep=()=>set0.names[p]=$("name").value.trim();
  buttons([["Back","",()=>{keep();p?pickPlayer(0):home()}],[p?"Start":"Next","go",()=>{keep();if(!p)return pickPlayer(1);store("nst-set",set0);startDuel("human")}]]);
 }
@@ -89,12 +101,12 @@ function dispute(win,n,by,it,next){
 function wipe(){tok++;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
 function startDuel(mode,again){
  ride=null;meOn=false;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
- duel={mode,id:code().slice(0,12),log:[],rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
+ duel={mode,topic:set0.topic,id:code().slice(0,12),log:[],rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
   P:mode=="ai"?[{n:"You",f:set0.me.f===set0.rival?(set0.rival+1)%6:set0.me.f},{n:CH[set0.rival].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],f:set0.rival}]:[0,1].map(i=>({n:set0.names[i]||"Player "+(i+1),f:set0.faces[i]}))};
  if(mode=="human"&&duel.P[0].n==duel.P[1].n)duel.P[1].n+=" 2";
  for(const p of duel.P)blank(p);
  lines=[];unread=0;const D=duel,ai=mode=="ai";
- cut({me:{n:ai?nick():D.P[0].n,f:D.P[0].f,lk:ai?myLook():null},you:{n:D.P[1].n,f:D.P[1].f},short:again,two:!ai},()=>{if(duel===D)enter()});
+ cut({me:{n:ai?nick():D.P[0].n,f:D.P[0].f,lk:ai?myLook():null},you:{n:D.P[1].n,f:D.P[1].f},topic:set0.topic,short:again,two:!ai},()=>{if(duel===D)enter()});
 }
 function enter(){
  $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f,{},"",.9,lookOf(i));$("h"+i).querySelector("small").textContent=duel.P[i].n});
@@ -111,7 +123,7 @@ function turn(){
  D.tell=D.mode=="ai"?1-D.turn%2:D.turn%2;hud(D.tell);
  if(D.mode=="human")handover();else if(D.tell)rivalTells();else{who=CH[D.rival];mood="listen";card(s=>rivalAsks(s))}
 }
-const deal=()=>fresh(REAL,"nst-r",1)[0];
+const deal=()=>fresh(inTopic(REAL,duel?.topic),"nst-r",1)[0];
 
 /* --- telling: read your true story, then tell it or make one up --- */
 function handover(){
@@ -127,7 +139,7 @@ function card(go,it=deal()){
 function author(go,it,real){
  let hint="";const el=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
  view(["h2","",real?"Your own true story":"Make one up"]);
- const kind=el("select",{id:"kind",className:"f"},...KINDS.map(k=>el("option",{value:k,textContent:k[0].toUpperCase()+k.slice(1)}))),inp=el("input",{id:"lie",className:"f",maxLength:30,placeholder:real?"Its real name":"Invent a name",autocomplete:"off"});
+ const kind=el("select",{id:"kind",className:"f"},...kindsOf(duel?.topic).map(k=>el("option",{value:k,textContent:k[0].toUpperCase()+k.slice(1)}))),inp=el("input",{id:"lie",className:"f",maxLength:30,placeholder:real?"Its real name":"Invent a name",autocomplete:"off"});
  const more=real?el("input",{id:"proof",className:"f",maxLength:90,placeholder:"One true thing about it",autocomplete:"off"}):"",say=real?"It has to be real. They can look it up afterwards.":"Silly is fine. The real ones are silly too.",note=el("p",{className:"note",textContent:say});
  kind.value=it[1];kind.setAttribute("aria-label","What it is");inp.setAttribute("aria-label",real?"Its real name":"Your invented name");if(more)more.setAttribute("aria-label","One true thing about it");
  $("body").append(el("div",{className:"pair"},kind,inp),more,note);
@@ -159,7 +171,7 @@ function faceoff(s){
 /* --- the rival tells you a story --- */
 function rivalTells(){
  const D=duel,R=RIVAL[D.rival],l=D.seq.length>floor(D.turn/2)?D.seq[floor(D.turn/2)]:random()<.5;
- const s={lie:l,item:l?fresh(FAKE,"nst-f",1)[0]:deal(),ch:CH[D.rival],tell:pick(TELL.slice(0,R.lv=="Easy"?3:5)),len:R.len};
+ const s={lie:l,item:l?fresh(inTopic(FAKE,D.topic),"nst-f",1)[0]:deal(),ch:CH[D.rival],tell:pick(TELL.slice(0,R.lv=="Easy"?3:5)),len:R.len};
  who=s.ch;nerve=R.nerve&&random()<.7?R.nerve:pick(["calm","calm","sweaty","shifty"]);tell=s.tell;
  lie=R.blind?false:R.flip?!l:l;habit=R.blind&&l?D.habit:"";
  speak(who.n,claim(who,s.item),()=>{

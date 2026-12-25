@@ -23,7 +23,7 @@ function cutFrame(C,g,dt){
  if(k!==C.shot){C.shot=k;$("cine").dataset.shot=k;
   if(k==0){say2(C,"The night train.","One seat left.");sing(392,.75,{vowel:"u",v:.09,vib:.004});sing(494,.75,{vowel:"u",v:.08,vib:.004});sing(587,.75,{vowel:"u",v:.06,vib:.004});hiss(1.5,.12,300,.6,"bandpass",0,900)}
   if(k==1){doorK=1;doorTo=0;hiss(.5,.13,1500,.8,"bandpass",0,400);sweep(110,60,.16,.22,"triangle");say2(C,"You meet "+o.you.n+".",(MEETS[o.mode||""]||MEETS[""])(o.you.n));C.met=t}
-  if(k==2){jarK=calm?0:9;say2(C,"",o.short?"Again? Catch every lie.":"Catch every lie.");C.big.append(el("b","",o.me.n),el("i","","vs"),el("b","",o.you.n));[196,294].forEach((f,i)=>tone(f,.4,.17,"triangle",i*.03));sweep(700,90,.35,.12,"sawtooth")}
+  if(k==2){jarK=calm?0:9;const T=topicOf(o.topic);say2(C,"",(T?"Topic: "+T.n+". ":o.short?"Again? ":"")+"Catch every lie.");C.big.append(el("b","",o.me.n),el("i","","vs"),el("b","",o.you.n));[196,294].forEach((f,i)=>tone(f,.4,.17,"triangle",i*.03));sweep(700,90,.35,.12,"sawtooth")}
  }
  if(a>CUTS[2]){C.end();return}
  fill(g,"#160820",g=>g.rect(-HW-20,-H-20,HW*2+40,H+80));g.save();

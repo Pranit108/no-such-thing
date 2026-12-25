@@ -4,7 +4,7 @@ A 1v1 bluffing game on a night train. Tell a true story or make one up, and catc
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 3.0. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 3.1. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -15,6 +15,8 @@ Someone tells you about something odd. Is it real, or did they make it up? Then 
 - **Play a friend online:** one invite link, no sign-up
 - **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
 - **1v1 vs computer** and **1v1 on one phone**
+
+Pick what a match is about: India, History, Movies, Money, Places or Wild things, or a mix of everything.
 
 ### Three Liars
 
@@ -52,7 +54,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | File | What it holds |
 |---|---|
 | `index.html` | The page and its styles |
-| `stories.js` | Every true and invented story. Add new ones here |
+| `stories.js` | Every true and invented story, and the topics. Add new stories at the end of a list, then add a line to `SETS` in `liars.js` so the daily puzzle picks them up from a later day |
 | `train.js` | The train, the characters, animation and sound |
 | `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |

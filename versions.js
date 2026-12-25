@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"3.1",
+"2026-12-25",
+"Pick a topic",
+[
+"Pick what a No Such Thing match is about: India, History, Movies, Money, Places or Wild things, or a mix of everything",
+"368 new stories, so 618 in all. India, History, Movies, Money and Places each have 40 true and 40 made up",
+"Your friend sees the topic before joining, and the list for making one up follows it",
+"Solo rides have topics too, and a challenge link keeps the topic"
+]
+],
+[
 "3.0",
 "2026-12-25",
 "Three Liars, coins and a proper hello",
