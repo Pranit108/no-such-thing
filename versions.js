@@ -5,6 +5,7 @@ const VERSIONS=[
 "2026-12-26",
 "Anime",
 [
+"Pro mode is now on the main menu, next to Play a friend. The solo ride is under More games",
 "A new topic, Anime: shows, characters, films and fan crazes, from Doraemon and Shin-chan to Naruto and One Piece",
 "80 new stories, so 878 in all. 40 are true and 40 are made up",
 "The new stories join the daily puzzle from 8 January",
