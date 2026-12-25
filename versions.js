@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.4.1",
+"2026-12-26",
+"Practice only if you want",
+[
+"The practice round never starts by itself now. Tap How to play on the menu to open it",
+"It is simpler and shows only the game: hear a story, ask one question, decide if it is real, then tell your own",
+"Everyone gets the short menu: Play now, Play a friend and More games"
+]
+],
+[
 "4.4",
 "2026-12-26",
 "Indian memes",
