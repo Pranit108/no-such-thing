@@ -308,7 +308,7 @@ function frame(dt){
  const ph=(t*1.150)%1;jolt=calm?0:(ph<.08?sin(ph/.08*PI)*-2.200:ph>.14&&ph<.22?sin((ph-.14)/.08*PI)*-1.500:0);
  const g=g0;g.setTransform(dpr*u,0,0,dpr*u,cx*dpr,by*dpr);
  if(scene){scene.frame(g,dt);return}
- const e=act(dt);cabin(g,{ch:dress(who),e,q:ghost(e),fly:g=>{if(emo)fx(g,who,emo.k,t-emo.at)}});
+ const e=act(dt);cabin(g,{ch:dress(who),e,q:ghost(e),fly:g=>{if(emo)fx(g,who,emo.k,t-emo.at)}});hintFrame(g);
 }
 /* the whole compartment around one character. o: ch, e (face), q and qch (what the window shows in a tunnel), paint (outside), draw (instead of the character), fly (bits around the head), front (drawn over the table) */
 function cabin(g,o){
@@ -398,7 +398,7 @@ let ride=null,duel=null;
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
 const fresh=(list,k,n)=>{let old=recall(k),a=shuf(list.filter(x=>!old.includes(x[0])));if(a.length<n){const S=new Set(list.map(x=>x[0]));old=old.filter(x=>!S.has(x));a=[...a,...shuf(list.filter(x=>!a.includes(x)))]}a=a.slice(0,n);try{localStorage.setItem(k,JSON.stringify([...old,...a.map(x=>x[0])]))}catch{}return a};
 /* everything about a ride comes from its seed, so a link or a date gives everyone the same five strangers */
-/* a seed is six letters, then a figure for the topic, then a letter for how many stories there were. Older links are shorter: six letters are from before 3.1, seven with a 0 are a Mix from before 4.1, any other seven are from before 4.3 */
+/* a seed is six letters, then a figure for the topic, then a letter for how many stories there were. Older links are shorter: six letters are from before 3.1, seven with a 0 are a Mix from before 4.1, any other seven are from before 4.4 */
 /* when stories are added, add a line with a new letter to POOL. The last one is used for new rides. [true stories, made-up stories] */
 const POOL={a:[403,395]},poolOf=s=>POOL[s[7]]||(s.length<7?[130,120]:s[6]=="0"?[313,305]:[353,345]);
 const rideTopic=seed=>seed.length>6?TOPICS[+seed[6]]?.id||"":"";
@@ -437,12 +437,12 @@ function next(){
 function ask(s){buttons([["Where's it from?","",()=>answer(s,s.item[2])],["What's odd about it?","",()=>answer(s,s.item[3])],["Swear it's real?","",()=>answer(s,s.ch.swear)]])}
 function answer(s,txt){
  $("acts").innerHTML="";$("body").innerHTML='<p id="who"></p><p id="say"></p>';$("who").textContent=s.ch.n;mood="think";
- after(.35,()=>setTun(true));
+ windowHint(.35+s.len);after(.35,()=>setTun(true));
  after(.55,()=>speak(s.ch.n,txt,null));
  after(1.300,()=>{if(s.lie)$("live").textContent+=" "+TELLTXT[s.tell]});
  after(.35+s.len,()=>setTun(false));
  after(.75+s.len,()=>{if(typing)typing.at=-999});
- after(.95+s.len,()=>buttons([["It's real","real",()=>call(s,true)],["No such thing","fake",()=>call(s,false)]]));
+ after(.95+s.len,()=>{guessQ();buttons([["It's real","real",()=>call(s,true)],["It's a lie","fake",()=>call(s,false)]])});
 }
 function call(s,saysReal){
  const ok=saysReal!=s.lie;ride.res.push(ok);$("acts").innerHTML="";mood="think";

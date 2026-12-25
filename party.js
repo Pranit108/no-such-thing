@@ -236,13 +236,13 @@ const pScreens={
   const info=n+" took "+x.s+(x.s==1?" second":" seconds")+(x.e?" and rewrote it "+(x.e==1?"once":x.e==2?"twice":x.e+" times"):"")+".";
   if(mine){view(["p","","Your answer",{id:"who"}],["p","tight",x.a||"...",{id:"say"}]);pNote("");$("acts").innerHTML="";return fit()}
   speak(n,x.a||"...",()=>{$("say").className="tight";$("body").append(el("p","note",info));pNote("");
-   if(pMine("vote")===undefined&&S.order.includes(P.u))buttons([["It's real","real",()=>pVote(1)],["No such thing","fake",()=>pVote(0)]]);pLull()});
+   if(pMine("vote")===undefined&&S.order.includes(P.u)){guessQ();buttons([["It's real","real",()=>pVote(1)],["It's a lie","fake",()=>pVote(0)]])}pLull()});
  },
  show(P,S){
   const n=pName(S,S.teller),it=[S.c.n,S.c.c,"","",S.o.fact],lie=S.o.lie,V=S.voted.filter(u=>S.pl[u]),f=V.filter(u=>!S.gain[u]).length,me=P.u;
   mood="think";view(["h2","","The votes are in"]);const G=el("div","votes"+(V.length==5||V.length==6?" three":""));$("body").append(G);$("acts").innerHTML="";
   const chips=V.map(u=>{const c=el("div","vt","",face_(S.pl[u].f,"",S.pl[u].lk),el("span","",S.pl[u].n),el("b","","?"));G.append(c);return c});fit();
-  V.forEach((u,i)=>later(.5+i*.42,()=>{const v=S.votes[u];chips[i].classList.add("on",v?"vr":"vn");chips[i].querySelector("b").textContent=v?"Real":"Nope";tone(v?620:440,.08,.11,"triangle")}));
+  V.forEach((u,i)=>later(.5+i*.42,()=>{const v=S.votes[u];chips[i].classList.add("on",v?"vr":"vn");chips[i].querySelector("b").textContent=v?"Real":"Lie";tone(v?620:440,.08,.11,"triangle")}));
   later(.95+V.length*.42,()=>{
    habit="";mood=lie?(f>V.length/2?"won":"caught"):f?"hurt":"glad";const good=me===S.teller?f>0:S.gain[me]===undefined?!lie:S.gain[me]>0,st=$("stamp");st.textContent=lie?"No such thing":"It's real";st.className="on "+(good?"y":"n");(good?[523,659,784]:[330,262,196]).forEach((f,i)=>tone(f,.18,.13,"triangle",i*.08));
    const all=f===V.length&&f>1,nm=The(it)+it[0],you=S.gain[me]|0;

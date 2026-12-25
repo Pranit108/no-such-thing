@@ -7,7 +7,7 @@ const chatty=()=>!!duel&&duel.mode!="human",myFace=()=>duel.P[0].f;
 const tune=k=>TUNE[k].forEach((f,i)=>tone(f,.13,.1,"triangle",i*.09));
 
 function tools(){
- const on=chatty();$("tools").hidden=!on;shut();notes(on);if(!on)return;
+ const on=chatty();$("tools").hidden=!on;shut();notes(on&&!hintDue());if(!on)return;
  const T0=$("tray");T0.innerHTML="";
  [...EMOS,...MORE_EMOS.filter(x=>has("emo-"+x[0]))].forEach(([k,n])=>{const b=document.createElement("button"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,myFace(),{},k,.9,myLook());b.append(c);b.setAttribute("aria-label",n);b.title=n;b.onclick=()=>emote(k);T0.append(b)});
  /* with a stranger there is no notepad, only ready-made lines */
@@ -15,7 +15,7 @@ function tools(){
  $("chatN").textContent=duel.mode=="ai"?CH[duel.rival].n:duel.P[1].n;draw();
 }
 const shut=()=>{$("tray").hidden=true;$("emoB").setAttribute("aria-expanded",false)};
-/* the notepad on the table. Open from the start of every match; folding it away starts counting unread notes */
+/* the notepad on the table. Open from the start of a match, except in the first ones, when it would be in the way; folding it away starts counting unread notes */
 function notes(open){$("notes").hidden=!open;$("game").classList.toggle("noted",open);$("chatB").setAttribute("aria-expanded",open);if(open){unread=0;if(duel)draw()}}
 function tray(){const was=!$("tray").hidden;shut();if(!was){$("tray").hidden=false;$("emoB").setAttribute("aria-expanded",true)}}
 

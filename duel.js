@@ -28,11 +28,14 @@ const set0=Object.assign({topic:"",rounds:3,rival:3,smart:true,names:["",""],fac
 let sample=null,tok=0,timer=null,undo=null;
 const noun=k=>k.replace(/^an? /,"");
 
-function home(){
- if(net)leaveNet();leaveParty();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
+/* all: the whole menu, even for somebody new */
+function home(all){
+ tutOff();hintAt=null;if(net)leaveNet();leaveParty();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;meOn=!!set0.me.n||wearing(myLook());who=CH[meOn?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," Strangers on the night train love to talk, and some of what they tell you is real."));
- const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,home)}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("third")],12);
+ if(all!==true&&newHere()){buttons([[["Play now","Learn in 35 seconds"],"go wide big_",()=>tut("solo",()=>board())],[["Play a friend","Send one link"],"go hot",ONLINE?()=>{audio();tut("net",()=>invite())}:SITE],[["More games","See all of them"],"go fun",()=>home(true)]],2);return fit()}
+ {const b=el("button","howto","How to play");b.onclick=()=>tut("",home);$("body").append(b)}
+ const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();tutDue()?tut("net",()=>invite()):invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,home)}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("third")],12);
  $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd()}
 }
 
@@ -47,7 +50,7 @@ function classicWays(size){
 function classic(){
  home();$("line").classList.remove("on");swap(0);
  view(["p","","Someone tells you about something strange. Is it real, or did they make it up? Then it is your turn to fool them.",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
- buttons([...classicWays("half"),[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
+ buttons([...classicWays("half"),[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();tutDue()?tut("net",()=>invite()):invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
 }
 /* ---------- setting up ---------- */
 /* players can be anyone. The computer only plays the first six */
@@ -108,7 +111,7 @@ function dispute(win,n,by,it,next){
  view(["h2","",by.n=="You"?"You disputed it":by.n+" disputed it"],["p","",x,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=x;tone(262,.25,.13);undo=JSON.stringify(D);
  buttons([[more(JSON.parse(undo))?"Next turn":"See who won","go",next]]);
 }
-function wipe(){tok++;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
+function wipe(){tok++;hintAt=null;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
 function startDuel(mode,again){
  ride=null;meOn=false;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
  duel={mode,topic:set0.topic,id:code().slice(0,12),log:[],rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
@@ -142,13 +145,13 @@ function handover(){
  buttons([["I'm "+a.n,"go",()=>card(s=>faceoff(s))]]);
 }
 function card(go,it=deal()){
- view(["p","","A true story. Only you should read this",{id:"who"}],["h2","",The(it)+it[0]],["p","",it[1][0].toUpperCase()+it[1].slice(1)+". "+it[2]+" "+it[3],{style:"margin-top:6px"}]);
- buttons([[["Tell this one",pty?"2 points per doubter":"2 points if they doubt it"],"real",()=>go({lie:false,item:it,note:it[2]+" "+it[3]})],[["Use my own true one",pty?"2 points per doubter":"2 points if they doubt it"],"real",()=>author(go,it,true)],[["Make one up",pty?"2 points for each person you fool":"3 points if they believe it"],"fake wide",()=>author(go,it,false)]],2);
+ view(["p","","A true story. Only you should read this",{id:"who"}],["h2","",The(it)+it[0]],["p","",it[1][0].toUpperCase()+it[1].slice(1)+". "+it[2]+" "+it[3],{style:"margin-top:6px"}],["p","note",`Tell the truth or a lie. Try to fool ${pty?"everyone":duel.P[1-duel.tell].n}.`]);
+ buttons([[["Tell this true story",pty?"2 points for each wrong vote":"2 points if they don't believe you"],"real",()=>go({lie:false,item:it,note:it[2]+" "+it[3]})],[["Tell my own true story",pty?"2 points for each wrong vote":"2 points if they don't believe you"],"real",()=>author(go,it,true)],[["Tell a lie",pty?"2 points for each person you fool":"3 points if they believe you"],"fake wide",()=>author(go,it,false)]],2);
 }
 /* write your own story, true or invented. Both use the same box and the same list of kinds, so neither gives itself away */
 function author(go,it,real){
  let hint="";const el=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
- view(["h2","",real?"Your own true story":"Make one up"]);
+ view(["h2","",real?"Your own true story":"Make up a lie"]);
  const kind=el("select",{id:"kind",className:"f"},...kindsOf(topicNow()).map(k=>el("option",{value:k,textContent:k[0].toUpperCase()+k.slice(1)}))),inp=el("input",{id:"lie",className:"f",maxLength:30,placeholder:real?"Its real name":"Invent a name",autocomplete:"off"});
  const more=real?el("input",{id:"proof",className:"f",maxLength:90,placeholder:"One true thing about it",autocomplete:"off"}):"",say=real?"It must be real. The other player can check it later.":"It can be silly. Many real stories are silly too.",note=el("p",{className:"note",textContent:say});
  kind.value=it[1];kind.setAttribute("aria-label","What it is");inp.setAttribute("aria-label",real?"Its real name":"Your invented name");if(more)more.setAttribute("aria-label","One true thing about it");
@@ -163,7 +166,7 @@ function author(go,it,real){
  const lend=()=>{const F=FAKE.filter(x=>x[1]==kind.value&&x!==hint);hint=pick(F);inp.value=hint[0];note.textContent=hint[2]+" "+hint[3]};
  /* a borrowed name belongs to its category, so a new category brings a new name. A name you typed or changed stays */
  kind.onchange=()=>{if(hint&&inp.value==hint[0])lend()};
- if(!real)L.splice(1,0,["Lend me one","",lend]);
+ if(!real)L.splice(1,0,["Give me a lie","",lend]);
  buttons(L);inp.focus();
 }
 const claim=(c,it)=>c.open.replace("{n}",`${the(it)}*${it[0]}*`).replace("{k}",it[1]);
@@ -175,7 +178,7 @@ function faceoff(s){
  speak(a.n,claim(who,s.item),()=>{
   $("say").className="tight";const p=document.createElement("p");p.className="note";p.textContent=b.n+", ask one question out loud. "+a.n+", answer it. Then "+b.n+" makes the call.";$("body").append(p);
   clock(30,()=>{p.textContent="Time's up. "+b.n+", make the call."});
-  const L=[["It's real","real",()=>settle(s,true)],["No such thing","fake",()=>settle(s,false)]];
+  guessQ();const L=[["It's real","real",()=>settle(s,true)],["It's a lie","fake",()=>settle(s,false)]];
   if(!a.swore)L.unshift([[a.n+": swear on it","This turn counts double. Only once in a match."],"wide oath",x=>{s.oath=!s.oath;x.setAttribute("aria-pressed",s.oath)}]);
   buttons(L,2);
  });
@@ -210,12 +213,12 @@ Reply with only JSON: {"say": "your answer"}`,{cache:false,signal:ctl.signal})).
 }
 function reply(s,txt){
  const D=duel,R=RIVAL[D.rival],p=D.P[1];$("acts").innerHTML="";$("body").innerHTML="";mood="think";
- later(.35,()=>setTun(true));later(.55,()=>speak(s.ch.n,txt,null));
+ if(!R.blind)windowHint(.35+s.len);later(.35,()=>setTun(true));later(.55,()=>speak(s.ch.n,txt,null));
  later(1.300,()=>{if(lie&&!R.blind)$("live").textContent+=" "+TELLTXT[s.tell]});
  later(.35+s.len,()=>setTun(false));later(.75+s.len,()=>{if(typing)typing.at=-999});
  later(1+s.len,()=>{
   if(!p.swore&&random()<R.oath*(s.lie?1.300:.8)){s.oath=p.swore=true;const q=document.createElement("p");q.className="note";q.textContent=who.n+" swears on it. This turn counts double.";$("body").append(q);$("live").textContent=q.textContent}
-  buttons([["It's real","real",()=>settle(s,true)],["No such thing","fake",()=>settle(s,false)]]);
+  guessQ();buttons([["It's real","real",()=>settle(s,true)],["It's a lie","fake",()=>settle(s,false)]]);
  });
 }
 
