@@ -154,7 +154,7 @@ function partyPage(){
 function pDoor(){
  const P=pty,S=P.S;blindTo=0;
  view(["h2","","You're invited",{id:"pd"}],["p","","Opening the party...",{id:"pd2",style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
- buttons([["Join the party","go",()=>brief(isPro()?"proParty":"party",()=>{audio();store("nst-set",set0);P.n=nick();P.f=ME.f;P.in=true;P.born=now();pKeep(P);pBeat(P);pEnter();pRender()},pDoor)]]);pDoorNews();
+ buttons([["Join the party","go",()=>{audio();const S=P.S,h=S?.pl[S.host];const in_=()=>{if(pty!==P)return;store("nst-set",set0);P.n=nick();P.f=ME.f;P.in=true;P.born=now();pKeep(P);pBeat(P);pEnter();pRender()};h?JOIN_.play(S.pro?"proParty":"party",{me:{n:nick(),f:ME.f,lk:myLook()},you:{n:h.n,f:h.f,lk:h.lk}},in_):in_()}]]);pDoorNews();
 }
 function pDoorNews(){
  const S=pty.S;if(!S||!$("pd"))return;const L=S.list.filter(u=>!S.pl[u].away),full=S.list.length>=PMAX&&!S.pl[pty.u];
