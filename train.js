@@ -1,5 +1,5 @@
 /* some names take "the", places and cheeses do not */
-const the=it=>/place|food|word|sport|film$|of money|dish|festival/.test(it[1])||/^(Tulip|Aha|Boops|Abra|Itti|Heerz|Pieza|Gelae|Agra|La cuc|Ytu|Ba hum|Vini|Kiss-me|Love-in)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
+const the=it=>/place|food|word|sport|film$|of money|dish|festival|anime|meme|viral|craze|Indian (TV|song|ad)|hit show/.test(it[1])||/^(The |Tulip|Aha|Boops|Abra|Itti|Heerz|Pieza|Gelae|Agra|La cuc|Ytu|Ba hum|Vini|Kiss-me|Love-in)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
 
 /* ---------- small helpers ---------- */
 const $=i=>document.getElementById(i),T=Math.PI*2,{sin,cos,abs,min,max,PI,floor,round,exp,random}=Math;
@@ -400,8 +400,9 @@ const fresh=(list,k,n)=>{let old=recall(k),a=shuf(list.filter(x=>!old.includes(x
 /* everything about a ride comes from its seed, so a link or a date gives everyone the same five strangers */
 /* a seed is six letters, then a figure for the topic, then a letter for how many stories there were. Older links are shorter: six letters are from before 3.1, seven with a 0 are a Mix from before 4.1, any other seven are from before 4.4 */
 /* when stories are added, add a line with a new letter to POOL. The last one is used for new rides. [true stories, made-up stories] */
-const POOL={a:[403,395]},poolOf=s=>POOL[s[7]]||(s.length<7?[130,120]:s[6]=="0"?[313,305]:[353,345]);
-const rideTopic=seed=>seed.length>6?TOPICS[+seed[6]]?.id||"":"";
+const POOL={a:[403,395],b:[443,435]},poolOf=s=>POOL[s[7]]||(s.length<7?[130,120]:s[6]=="0"?[313,305]:[353,345]);
+/* seven letters and a 9 was a Mix ride before anime, the topic now in place 9 */
+const rideTopic=seed=>seed.length>6&&(seed.length>7||seed[6]!="9")?TOPICS[+seed[6]]?.id||"":"";
 function rideOf(seed){
  const[nr,nf]=poolOf(seed),tp=rideTopic(seed),F0=inTopic(FAKE.slice(0,nf),tp),R0=inTopic(REAL.slice(0,nr),tp);
  const R=seeded("ride:"+seed),lies=R.pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]),k=lies.filter(x=>x).length;
