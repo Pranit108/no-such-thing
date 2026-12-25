@@ -12,6 +12,17 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 - Play a friend by link, a stranger, or the computer. It is under More games
 - 70 questions. We wrote the order of the answers ourselves, so it is our guess and not a real survey
 
+## 4.6: Anime
+
+2026-12-26
+
+- Pro mode is now on the main menu, next to Play a friend. The solo ride is under More games
+- A new topic, Anime: shows, characters, films and fan crazes, from Doraemon and Shin-chan to Naruto and One Piece
+- 80 new stories, so 878 in all. 40 are true and 40 are made up
+- The new stories join the daily puzzle from 8 January
+- Fixed: strangers no longer say things like the The Printer Attack
+- Challenge links you already sent still give the same five strangers
+
 ## 4.5: Pro mode
 
 2026-12-26

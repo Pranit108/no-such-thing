@@ -16,7 +16,7 @@ Someone tells you about something odd. Is it real, or did they make it up? Then 
 - **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
 - **1v1 vs computer** and **1v1 on one phone**
 
-Pick what a match is about: India, History, Movies, Money, Places, Wild things, India pop culture or Indian memes, or a mix of everything.
+Pick what a match is about: India, History, Movies, Money, Places, Wild things, India pop culture, Indian memes or Anime, or a mix of everything.
 
 ### Party
 

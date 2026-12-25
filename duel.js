@@ -34,9 +34,9 @@ function home(all){
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;meOn=!!set0.me.n||wearing(myLook());who=CH[meOn?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," Strangers on the night train love to talk, and some of what they tell you is real."));
  {const b=el("button","howto",all===true?"Back":"How to play");b.onclick=()=>all===true?home():tut(home);$("body").append(b)}
- if(all!==true){buttons([[["Play now","Five strangers. Who is lying?"],"go wide big_",()=>{audio();brief("solo",()=>board(),home)}],[["Play a friend","Send one link"],"go hot",ONLINE?()=>{audio();invite()}:SITE],[["More games","See all of them"],"go fun",()=>home(true)]],2);return fit()}
- const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,()=>home(true))}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Crowd Brain","Easy quiz, 1v1"],"go half brain",crowdPage],[["Three Liars",dailyLine()],"go third gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go third star",()=>{audio();carriages()}],[["Pro mode","Your own stories"],"go third pro",proPage],...classicWays("third")],12);
- [...$("acts").querySelectorAll(".third")].at(-3).before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd()}
+ if(all!==true){buttons([[["Play a friend","Send one link"],"go wide big_",ONLINE?()=>{audio();invite()}:SITE],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Solo, party and more"],"go fun",()=>home(true)]],2);return fit()}
+ const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,()=>home(true))}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Crowd Brain","Easy quiz, 1v1"],"go half brain",crowdPage],[["Walk the train",CARS.length+" games"],"go half star",()=>{audio();carriages()}],...classicWays("third")],12);
+ $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd()}
 }
 
 /* the first game, the one everything grew from. Its name and badge go wherever it does */
@@ -69,8 +69,8 @@ function roundsRow(){
 /* what the stories are about */
 function topicRow(){
  const d=el("div","row topic_","",el("span","","Topic")),s=el("div","chips");s.setAttribute("role","radiogroup");s.setAttribute("aria-label","Topic");
- /* the two Indian ones sit next to India, wherever they are in TOPICS */
- const show=TOPICS.filter(x=>x.id!="pop"&&x.id!="memes");show.splice(2,0,topicOf("pop"),topicOf("memes"));
+ /* the two Indian ones and Anime sit next to India, wherever they are in TOPICS */
+ const show=TOPICS.filter(x=>x.id!="pop"&&x.id!="memes"&&x.id!="anime");show.splice(2,0,topicOf("pop"),topicOf("memes"),topicOf("anime"));
  const draw=()=>[...s.children].forEach((b,i)=>b.setAttribute("aria-checked",show[i].id===set0.topic));if(!topicOf(set0.topic))set0.topic="";
  for(const x of show){const b=el("button","",x.n);b.setAttribute("role","radio");b.onclick=()=>{set0.topic=x.id;tone(620,.05,.08);draw()};s.append(b)}
  draw();d.append(s);return d;
