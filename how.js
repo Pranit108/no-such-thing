@@ -8,6 +8,9 @@ const HOW_={
  ai:{n:"Against the computer",t:"You play against the computer. Both of you take turns to tell a story.",s:["On your turn, you get a true story. Tell that story, or make up a false one.","The computer player asks you a question. Give an answer that sounds true.","On their turn, you ask a question. Watch the window in the tunnel, then decide if the story is real.",PTS_]},
  phone:{n:"One phone, two players",t:"Two players share one phone and pass it to each other.",s:["The storyteller reads a true story in secret. Then they tell it, or make up a false one.","The other player asks one question out loud.","Then the other player decides: real, or a lie? They tap the answer.",PTS_]},
  net:{n:"Play a friend",t:"You and your friend play on your own phones.",s:["On your turn, you get a true story. Tell that story, or make up a false one.","Your friend asks one question, and you type the answer.","Your friend can see how long you took and how many times you changed your answer. Then they decide if it is real.",PTS_]},
+ proNet:{n:"Pro mode",base:"net",t:"You and your friend type your own stories. The game does not give you any true stories.",s:["On your turn, type a true story or a lie. If you can't think of a lie, tap Give me a lie.","Your friend asks one question, and you type the answer.","Then they decide: is it real, or a lie?",PTS_]},
+ proPhone:{n:"Pro mode",base:"phone",t:"Two players share one phone and type their own stories.",s:["Take the phone and type a true story or a lie. Don't let the other player see.","The other player reads it and asks one question out loud.","Then they decide: is it real, or a lie?",PTS_]},
+ proParty:{n:"Pro mode party",base:"party",t:"For 3 to 8 friends. Everyone types their own stories.",s:["One person types a true story or a lie. They have 2 minutes.","One friend asks them a question about it.","Everyone else votes in secret: is it real, or a lie? A correct vote gets 2 points.","The storyteller gets 2 points for each wrong vote, and 3 extra points if everyone is wrong."]},
  liars:{t:"There are six passengers. Exactly three of them are lying.",s:["Tap the three people you think are lying.","The game tells you how many of your three are liars, but not who they are.","You get four tries. There is one new puzzle every day, and it is the same for everyone."]},
  supper:{t:"Someone at the dinner table is guilty. Find out who.",s:["Someone put poison in the Baron's bowl. Ask the guests where they were and whom they saw.","Everyone tells the truth, except the guilty person. That person lies about where they were during one part of the dinner.","Find two answers that cannot both be true, and tap both. Then choose the guilty person."]},
  sleeper:{t:"A scary game. Check if the person in front of you has changed.",s:["Look carefully at the person sitting in front of you, and remember everything.","The train goes through a tunnel. After that, look again.","Is it the same person, or not? Usually it is the same. You have three candles, and each wrong answer puts out one.","Keep at least one candle burning until six in the morning."]},
@@ -27,7 +30,7 @@ function brief(id,go,back){
  const H_=HOW_[id];if(!H_||quiet_()[id])return go();
  const c=carOf(id.replace("_net","")),any=id=="any";
  view(["p","",c?(c.versus&&id.endsWith("_net")?"Online. ":"")+c.genre:any?"Play a stranger":"",{id:"who"}],["h2","",c?c.name:any?"Any game":H_.n],["p","lead",H_.t]);
- if(!c&&!any)$("who").replaceWith(orig());
+ if(!c&&!any)$("who").replaceWith(orig("",!!H_.base));
  $("body").append(steps(id),hush(id));$("live").textContent=`How to play. ${H_.t} ${H_.s.join(" ")}`;
  buttons([["Back","",back||home],["Let's play","go",go]]);$("acts").style.gridTemplateColumns="minmax(0,1fr) minmax(0,2fr)";
 }
