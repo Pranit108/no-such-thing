@@ -24,7 +24,7 @@ Pick what a match is about: India, History, Movies, Money, Places, Wild things, 
 
 ### Pro mode
 
-Everyone types their own story, true or a lie, up to 140 letters. For a friend by link, a party, or two people on one phone. Anyone who is stuck can borrow a true story or a lie.
+No true stories are given. Everyone types their own, true or a lie, up to 140 letters. For a friend by link, a party, or two people on one phone. Anyone stuck for a lie can borrow one and change it.
 
 ### Crowd Brain
 

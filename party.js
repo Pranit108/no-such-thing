@@ -253,7 +253,7 @@ const pScreens={
    $("body").querySelector("h2").textContent=lie?(all?(me===S.teller?"You fooled everyone!":n+" fooled everyone!"):f?`${n} fooled ${f===1?andList(V.filter(u=>!S.gain[u]).map(u=>u===me?"you":S.pl[u].n)):f+" people"}`:"Nobody fell for it"):f?"That was true":"Everyone believed it";
    V.forEach((u,i)=>{chips[i].classList.add(S.gain[u]?"ok":"no");if(S.gain[u])chips[i].append(el("em","","+"+S.gain[u]))});
    $("body").append(el("p","res_",(lie?nm+" was made up. ":S.o.mine?n+" says it's real"+(it[4]?': "'+it[4].replace(/[.]$/,"")+'". ':". "):it[4]+" ")+(S.gain[S.teller]?(me===S.teller?"You get ":n+" gets ")+S.gain[S.teller]+" points.":"")));
-   if(!lie){const r=own1(it)?realOf(it[0]):it;if(r)lookUp(r)}const lie_=lie?"made it up":"told the truth";pLine(P,{m:`${n} ${lie_}. ${f?f+" "+(f==1?"person":"people")+" got it wrong":"Everyone got it right"}`,sys:lie?"out":"ok",quiet:1},true);
+   if(!lie&&!own1(it))lookUp(it);const lie_=lie?"made it up":"told the truth";pLine(P,{m:`${n} ${lie_}. ${f?f+" "+(f==1?"person":"people")+" got it wrong":"Everyone got it right"}`,sys:lie?"out":"ok",quiet:1},true);
    $("live").textContent=$("body").innerText;P.shown=S.g+"."+S.T;pSeats();
    buttons([["Next","go",()=>{pAct({next:1});pLull()}]]);pLull();
   });

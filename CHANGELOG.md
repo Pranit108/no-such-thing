@@ -2,12 +2,12 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
-## 4.11: Borrow a true story
+## 4.11: Neater stories in Pro mode
 
 2026-12-26
 
-- In Pro mode, tap Give me a true story if you can't think of one. Before, you could only borrow a lie
-- Borrowed lies and borrowed true stories can now sound the same, so it is harder to guess
+- In Pro mode, every story gets a capital letter at the start and a full stop at the end, typed or borrowed. The style gives no clue now
+- The box for typing your story grows, so you can read all of it
 
 ## 4.8: Rare Find
 

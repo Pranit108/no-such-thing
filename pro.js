@@ -1,4 +1,4 @@
-/* ---------- Pro mode: everyone types their own stories, and can borrow one when they are stuck ---------- */
+/* ---------- Pro mode: nobody is given a true story, everyone types their own ---------- */
 /* It works for a friend by link, two people on one phone, and a party. There is no computer version, because the computer has no stories of its own.
    A typed story travels like any other story, with OWN as its kind and the whole text as its name */
 const OWN="a story",OWNMAX=140;
@@ -6,20 +6,18 @@ let pro=false;
 const isPro=()=>pty?.S?!!pty.S.pro:duel?!!duel.pro:pro;
 const own1=it=>it[1]===OWN;
 const clip=x=>x.length>60?x.slice(0,58).trim()+"…":x;
-/* a story from the normal game, told as a sentence. Both true ones and lies can be borrowed this way, so the style gives nothing away */
-const told_=x=>`Have you heard of ${/^The /.test(x[0])?"":the(x)}${x[0]}? It is ${x[1]}. ${x[3]}`;
-const lends=L=>L.filter(x=>told_(x).length<=OWNMAX);
-/* the true story behind a borrowed text, if nobody changed it */
-const realOf=x=>REAL.find(r=>told_(r)===x);
 /* how a result line names a story */
 const subj=it=>own1(it)?"The story":The(it)+it[0];
 /* the three ready-made questions */
 const asks=(it,ask)=>(own1(it)?["When was this?","Where was this?","How do you know?"]:["Where's it from?","What's odd about it?","Who told you?"]).map(q=>[q,"",()=>ask(q=="Who told you?"?"Who told you about it?":q)]);
 
+/* every story gets the same light tidy, typed or borrowed: single spaces, capital letters and a full stop. The words stay as they are */
+const neat=x=>{x=x.replace(/[*\s]+/g," ").trim().replace(/(^|[\s("])i(?=$|[\s,.!?'’])/g,"$1I").replace(/(^|[.!?] )(\p{Ll})(?!\p{Lu})/gu,(m,a,b)=>a+b.toUpperCase());return x&&x.length<OWNMAX&&/[\p{L}\p{M}\p{N})%]$/u.test(x)?x+".":x};
+
 /* its own menu */
 function proPage(){
  home();pro=true;$("line").classList.remove("on");swap(9);
- view(["p","","Type your own story: something that really happened, or a lie. Can your friends tell? If you are stuck, the game can give you one.",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
+ view(["p","","The game gives you no true stories here. You type your own: something that really happened, or a lie. Can your friends tell?",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
  const go=(id,f)=>()=>{audio();brief(id,f,proPage)};
  buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?go("proNet",()=>invite()):SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?go("proParty",partyPage):SITE],[["1v1","one phone"],"go full",go("proPhone",()=>pickPlayer(0))],["Back","full",()=>home()]],12);
 }
@@ -37,17 +35,14 @@ function proWrite(go,real){
  Object.assign(i,{id:"own",maxLength:OWNMAX,rows:3,placeholder:real?pick(HINTS_):"I once...",autocomplete:"off"});i.setAttribute("aria-label",real?"Your true story":"Your lie");note.textContent=say;
  /* the box grows, so the whole story can be read */
  const count_=()=>{left.textContent=OWNMAX-i.value.length+" letters left";i.style.height="";if(i.scrollHeight>i.clientHeight+2){i.style.height=i.scrollHeight+4+"px";fit()}};count_();$("body").append(i,left,note);
- let lent=null;const text=()=>i.value.replace(/[*\s]+/g," ").trim(),fine=()=>text().split(" ").length>2;
- const send=()=>{const same=lent&&text()==lent[0];go({lie:!real,mine:real&&!same,item:[text(),OWN,"","",real&&same?lent[2]:""],note:same?lent[1]:""})};
+ let lent=null;const text=()=>neat(i.value),fine=()=>text().split(" ").length>2;
+ const send=()=>go({lie:!real,mine:real,item:[text(),OWN,"","",""],note:lent&&text()==lent[0]?lent[1]:""});
  /* the party clock sends what is there when the time is up */
  i.send=()=>{if(fine())send()};
  const ok=()=>{if(fine())return send();note.textContent="Write a little more, at least three words.";i.focus()};
  i.oninput=()=>{count_();if(note.textContent!=say&&!lent)note.textContent=say};i.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();ok()}};
  const L=[["Back","",()=>proCard(go)],["Say it","go",ok]];
- /* half of the borrowed lies sound personal, and half sound like the borrowed true stories */
- const lend=()=>{const x=real?fresh(lends(REAL),"nst-r",1)[0]:random()<.5?fresh(lends(FAKE),"nst-f",1)[0]:null;lent=x?[told_(x),x[2],x[4]||""]:fresh(LENT,"nst-pl",1)[0];
-  i.value=lent[0];count_();note.textContent=(real?"This is true. ":"")+"If they ask: "+lent[1]+(real?"":" You can change it.")};
- L.splice(1,0,[real?"Give me a true story":"Give me a lie","",lend]);
+ if(!real)L.splice(1,0,["Give me a lie","",()=>{lent=fresh(LENT,"nst-pl",1)[0];i.value=lent[0];count_();note.textContent="If they ask: "+lent[1]+" You can change it."}]);
  buttons(L);i.focus();
 }
 
@@ -58,7 +53,7 @@ const LENT=[
 ["I was in a TV advertisement for biscuits when I was four years old.","It was shown for one month only, in the afternoons."],
 ["My uncle went to the wrong wedding and stayed there for three hours.","He noticed only when he saw the name on the stage."],
 ["I slept on a train and woke up 400 km after my station.","A tea seller woke me up."],
-["Our school closed for two days because a cow would not leave the office.","The cow ate the attendance register."],
+["Our school closed for two days because a cow wouldn't leave the office.","The cow ate the attendance register."],
 ["I won a cooler in a lucky draw, but it had no motor inside.","The draw was at a shop opening."],
 ["My grandmother has the same phone number as a pizza shop, except for one digit.","She takes the orders and tells people to eat at home."],
 ["I once got a haircut in the dark because the power went off in the middle.","One side was shorter for a month."],
@@ -83,7 +78,7 @@ const LENT=[
 ["My dog ran away, and came back two days later with another dog.","We kept both of them."],
 ["I was named after a ceiling fan company for my first two weeks.","My grandfather said no, and they changed it."],
 ["I sent a love letter to the wrong house, and an old man replied.","He corrected my spelling."],
-["I have never eaten a mango in my life.","I don't like the smell."],
+["I've never eaten a mango in my life.","I don't like the smell."],
 ["My photo was in the newspaper because I was sleeping at a cricket match.","I found out from my boss."],
 ["A bird made a nest in my helmet, so I took the bus for a month.","There were three eggs in it."],
 ["I once walked into the wrong classroom and gave the whole exam there.","I got 62 marks in a subject I never studied."],

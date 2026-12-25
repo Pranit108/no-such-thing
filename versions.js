@@ -3,10 +3,10 @@ const VERSIONS=[
 [
 "4.11",
 "2026-12-26",
-"Borrow a true story",
+"Neater stories in Pro mode",
 [
-"In Pro mode, tap Give me a true story if you can't think of one. Before, you could only borrow a lie",
-"Borrowed lies and borrowed true stories can now sound the same, so it is harder to guess"
+"In Pro mode, every story gets a capital letter at the start and a full stop at the end, typed or borrowed. The style gives no clue now",
+"The box for typing your story grows, so you can read all of it"
 ]
 ],
 [
