@@ -7,7 +7,7 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 2026-12-26
 
 - The No Such Thing game has new music: a ticking clock, a low pulse and strings that build up
-- You hear it in the solo ride, against the computer, on one phone, with a friend by link, in Pro mode and in a party
+- You hear it in the solo ride, against the computer, on one phone, with a friend by link, in Pro mode, in a party and in the practice round
 - The music button still works the same way
 
 ## 4.6: Anime
