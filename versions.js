@@ -1,13 +1,46 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
-"4.11",
+"4.12",
 "2026-12-26",
 "Emotes with sound",
 [
 "Each of the 12 emotes has its own short sound: a laugh, a sob, a growl, a snore, cha-ching and more",
 "The sound uses the voice of the character who is emoting, and both players hear it",
 "The sounds are quiet, and the sound button turns them off too"
+]
+],
+[
+"4.11",
+"2026-12-26",
+"Neater stories in Pro mode",
+[
+"In Pro mode, every story gets a capital letter at the start and a full stop at the end, typed or borrowed. The style gives no clue now",
+"The box for typing your story grows, so you can read all of it"
+]
+],
+[
+"4.10",
+"2026-12-26",
+"He Said \"K\"",
+[
+"A new game for two: He Said \"K\". You both see a text message and choose what it really means",
+"70 texts, half in Hindi (in English letters) and half in English. Hindi texts have the English below",
+"A right answer gets 10 points. If you are both right, the faster player gets 5 more. The last text is double",
+"Play a friend by link, a stranger, or the computer",
+"We decided what each text means. It is only our opinion",
+"It is under More games"
+]
+],
+[
+"4.9",
+"2026-12-26",
+"How to play in 10 seconds",
+[
+"When you join with a friend's link, a 10-second scene shows you how to play. Tap to skip it",
+"It works for Crowd Brain, Rare Find, No Such Thing, Pro mode, parties, Dead Man's Dice and Face the Music",
+"If you watch it, the long train scene before the match becomes short, so nobody waits long",
+"Your friend can see that you are watching how to play"
 ]
 ],
 [
