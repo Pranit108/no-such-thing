@@ -2,6 +2,14 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.6.1: Ticking clock
+
+2026-12-26
+
+- The No Such Thing game has new music: a ticking clock, a low pulse and strings that build up
+- You hear it in the solo ride, against the computer, on one phone, with a friend by link, in Pro mode and in a party
+- The music button still works the same way
+
 ## 4.6: Anime
 
 2026-12-26

@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.6. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.6.1. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -67,6 +67,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `guests.js` | The six younger characters. Only people play them, never the computer |
 | `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |
+| `tune-ride.js` | The ticking-clock music for No Such Thing matches |
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
 | `net.js` | Invite links and the live online match |
