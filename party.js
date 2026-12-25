@@ -272,7 +272,7 @@ const pScreens={
   buttons([["Share","",b=>shareIt(b,txt,SITE)],pHost(P)?["Play again","go",()=>{Object.assign(S,{ph:"lobby",T:S.T+1});pPub(P)}]:["Leave","",home]]);
  }
 };
-const pBuild=(P,S,ph)=>{$("game").classList.toggle("group",!pTurn(S));$("game").classList.toggle("reveal",ph=="show");if(pTurn(S)){scene=null;who=CH[S.pl[S.teller]?.f||0];P.lk=S.pl[S.teller]?.lk;nerve="calm";blindTo=0;darkTo=0;speaker=null}pScreens[ph](P,S)};
+const pBuild=(P,S,ph)=>{musicSwap(ph=="lobby"?null:RIDE_TUNE);$("game").classList.toggle("group",!pTurn(S));$("game").classList.toggle("reveal",ph=="show");if(pTurn(S)){scene=null;who=CH[S.pl[S.teller]?.f||0];P.lk=S.pl[S.teller]?.lk;nerve="calm";blindTo=0;darkTo=0;speaker=null}pScreens[ph](P,S)};
 const pHold=x=>{view(["p","","",{id:"who"}],["p","tight",x,{id:"say"}]);$("acts").innerHTML="";fit()};
 /* the teller's own view while the others wonder */
 function pStory(P,S){const s=P.secret||{item:[S.c.n,S.c.c],lie:0};view(["p","",s.lie?"Your lie":"Your true story",{id:"who"}],own1(s.item)?["p","",s.item[0],{id:"say",className:"tight"}]:["h2","",The(s.item)+s.item[0]],["p","",s.note||"",{style:"margin-top:6px"}]);pNote("");$("acts").innerHTML="";fit()}

@@ -57,7 +57,7 @@ On your turn you can tell the true story you're dealt, tell your own true one, o
 
 In 1v1 against the computer or a friend online, emotes make your character act out a face on the other player's screen, and there is a notepad on the table for passing notes.
 
-How to play on the menu opens a practice round of about a minute with Nana Pell. Before every game a short card explains how it works, and an online match or a match against the computer opens with a 13-second scene, with a storm and a dark corridor, in which the two players meet on the train. A tap skips it.
+How to play on the menu opens a practice round of about a minute with Nana Pell. Before every game a short card explains how it works, and an online match or a match against the computer opens with a 16-second scene, with a storm and a dark corridor, in which the two players meet on the train. A tap skips it.
 
 Playing earns coins, which buy looks in the luggage shop: hats, glasses, window views, faces and stamps. Nothing in the shop helps you win.
 
@@ -75,6 +75,8 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `guests.js` | The six younger characters. Only people play them, never the computer |
 | `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |
+| `tune-menu.js` | The main menu music, Full Steam |
+| `tune-ride.js` | The ticking-clock music for No Such Thing matches |
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
 | `net.js` | Invite links and the live online match |
