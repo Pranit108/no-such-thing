@@ -3,10 +3,11 @@ const VERSIONS=[
 [
 "4.6.1",
 "2026-12-26",
-"Ticking clock",
+"New music",
 [
-"The No Such Thing game has new music: a ticking clock, a low pulse and strings that build up",
-"You hear it in the solo ride, against the computer, on one phone, with a friend by link, in Pro mode, in a party and in the practice round",
+"The main menu has new music, Full Steam: quick, cheeky swing with stomping drums and brass",
+"The No Such Thing game has new music too: a ticking clock, a low pulse and strings that build up",
+"You hear the clock in the solo ride, against the computer, on one phone, with a friend by link, in Pro mode, in a party and in the practice round",
 "The music button still works the same way"
 ]
 ],
