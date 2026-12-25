@@ -21,7 +21,10 @@ const HOW_={
  dates:{t:"You go on five short dates. Each person may be hiding who they really are.",s:["Choose a reply: sweet, curious or cheeky. Sweet makes them like you more. Curious gives you more clues.","If you see something strange, tap the person quickly to note it down.","When the bell rings, use your notes to say who they really are."]},
  crowd:{t:"Guess what most people would say. We wrote the answers ourselves. It is not a real survey.",s:["You both see an easy question and six answers. Tap the one most people would say, in 12 seconds.","The most common answer gets 10 points. The others get 7, 5, 3, 2 or 1.","Same answer? The faster player gets 1 extra point.","Seven questions. The last one gives double points."]},
  crowd_net:{t:"Guess what most people would say. We wrote the answers ourselves. It is not a real survey.",s:["You both see an easy question and six answers. Tap the one most people would say, in 12 seconds.","The most common answer gets 10 points. The others get 7, 5, 3, 2 or 1.","Same answer? The faster player gets 1 extra point.","Seven questions. The last one gives double points."]},
- any:{t:"You will play one of these three games.",s:["Dead Man's Dice: your dice are hidden. Say you have more than you really do, or catch the other player lying.","Face the Music: copy the faces in time with the music. When the light is red, tap the opposite faces.","Crowd Brain: an easy quiz. Guess the answer most people would say."]}
+ rare:{t:"Give a correct answer that few people would think of. We decided how rare each answer is.",s:["You see a question with many correct answers, like \"Name a fruit\". Type one answer in 30 seconds.","Try to think of one that few people would say. Common 10, Good 25, Rare 50, Super rare 100 points.","If your answer is not on our list, you can try again until the time ends.","Five questions."]},
+ rare_day:{n:"Rare Find: today's five",t:"Give a correct answer that few people would think of. We decided how rare each answer is.",s:["You see a question with many correct answers, like \"Name a fruit\". Type one answer in 30 seconds.","Try to think of one that few people would say. Common 10, Good 25, Rare 50, Super rare 100 points.","If your answer is not on our list, you can try again until the time ends.","Five questions a day, the same for everyone. You can play them only once."]},
+ rare_net:{t:"Give a correct answer that few people would think of. We decided how rare each answer is.",s:["You see a question with many correct answers, like \"Name a fruit\". Type one answer in 30 seconds.","Try to think of one that few people would say. Common 10, Good 25, Rare 50, Super rare 100 points.","If your answer is not on our list, you can try again until the time ends.","If you both give the same answer, nobody gets points. Five questions, and the most points wins."]},
+ any:{t:"You will play one of these four games.",s:["Dead Man's Dice: your dice are hidden. Say you have more than you really do, or catch the other player lying.","Face the Music: copy the faces in time with the music. When the light is red, tap the opposite faces.","Crowd Brain: an easy quiz. Guess the answer most people would say.","Rare Find: give a correct answer that few people would think of."]}
 };
 const quiet_=()=>{const o=store("nst-how");return o&&typeof o=="object"&&!Array.isArray(o)?o:{}};
 const steps=id=>el("ol","steps","",...HOW_[id].s.map(x=>el("li","",x)));
@@ -30,7 +33,7 @@ function hush(id){const l=el("label","sw"),c=el("input");c.type="checkbox";c.onc
 /* shows the card for a game, then go() starts it. back() is where the Back button leads */
 function brief(id,go,back){
  const H_=HOW_[id];if(!H_||quiet_()[id])return go();
- const c=carOf(id.replace("_net","")),any=id=="any";
+ const c=carOf(id.replace(/_(net|day)$/,"")),any=id=="any";
  view(["p","",c?(c.versus&&id.endsWith("_net")?"Online. ":"")+c.genre:any?"Play a stranger":"",{id:"who"}],["h2","",c?c.name:any?"Any game":H_.n],["p","lead",H_.t]);
  if(!c&&!any)$("who").replaceWith(orig("",!!H_.base));
  $("body").append(steps(id),hush(id));$("live").textContent=`How to play. ${H_.t} ${H_.s.join(" ")}`;

@@ -156,7 +156,7 @@ function dare(c,seed,sc,b,share){
  if(navigator.share)navigator.share({title:"No Such Thing",text:txt,url}).catch(e=>{if(e&&e.name!="AbortError")copy()});else copy();
 }
 function openRide(){
- const m=location.hash.match(/^#ride-([a-z]{2,12})-([a-z0-9]{4,12})-(\d{1,7})-([^-]{0,80})$/);if(location.hash=="#daily"){history.replaceState(null,"",location.pathname);home();liars();return true}
+ const m=location.hash.match(/^#ride-([a-z]{2,12})-([a-z0-9]{4,12})-(\d{1,7})-([^-]{0,80})$/);if(location.hash=="#daily"){history.replaceState(null,"",location.pathname);home();liars();return true}if(location.hash=="#rare"){history.replaceState(null,"",location.pathname);rarePage();return true}
  if(!m||!carOf(m[1])&&m[1]!="solo")return false;let n="A friend";try{n=tidy(decodeURIComponent(m[4]),12)||n}catch{}
  if(m[1]=="solo"){const s=min(5,+m[3]);history.replaceState(null,"",location.pathname);home();view(["p","","You've been challenged",{id:"who"}],["h2","",`${n} got ${s} out of 5`],["p","","Five strangers, some of them lying. You get the exact same five. Beat it."+(topicOf(rideTopic(m[2]))?" Topic: "+topicOf(rideTopic(m[2])).n+".":""),{style:"margin-top:6px"}]);$("body").prepend(orig());buttons([["Menu","",home],["Take it on","go",()=>brief("solo",()=>board({seed:m[2],beat:{n,score:s}}),home)]]);return true}
  const c=carOf(m[1]),score=+m[3];history.replaceState(null,"",location.pathname);carriages(CARS.indexOf(c));$("game").classList.add("live");topbar();

@@ -2,6 +2,24 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.8.1: A player counter
+
+2026-12-26
+
+- The game now counts how many people visit and play, so its maker knows if anyone is enjoying it
+- It counts only totals. Names, stories and chats are never sent to the counter
+
+## 4.8: Rare Find
+
+2026-12-26
+
+- A new game: Rare Find. You get a question with many correct answers, and rarer answers get more points
+- Today's five: five new questions every day, the same for everyone, with a score to share
+- Play a friend 1v1 by link. If you both give the same answer, nobody gets points
+- 60 questions and more than 4,000 answers. Small spelling mistakes are fine
+- We decided how rare each answer is, so it is our guess and not a count of real players
+- It is under More games
+
 ## 4.7: Crowd Brain
 
 2026-12-26

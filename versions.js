@@ -1,6 +1,28 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.8.1",
+"2026-12-26",
+"A player counter",
+[
+"The game now counts how many people visit and play, so its maker knows if anyone is enjoying it",
+"It counts only totals. Names, stories and chats are never sent to the counter"
+]
+],
+[
+"4.8",
+"2026-12-26",
+"Rare Find",
+[
+"A new game: Rare Find. You get a question with many correct answers, and rarer answers get more points",
+"Today's five: five new questions every day, the same for everyone, with a score to share",
+"Play a friend 1v1 by link. If you both give the same answer, nobody gets points",
+"60 questions and more than 4,000 answers. Small spelling mistakes are fine",
+"We decided how rare each answer is, so it is our guess and not a count of real players",
+"It is under More games"
+]
+],
+[
 "4.7",
 "2026-12-26",
 "Crowd Brain",
