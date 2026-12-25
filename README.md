@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.0.1. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.1. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -16,7 +16,7 @@ Someone tells you about something odd. Is it real, or did they make it up? Then 
 - **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
 - **1v1 vs computer** and **1v1 on one phone**
 
-Pick what a match is about: India, History, Movies, Money, Places or Wild things, or a mix of everything.
+Pick what a match is about: India, History, Movies, Money, Places, Wild things or India pop culture, or a mix of everything.
 
 ### Party
 

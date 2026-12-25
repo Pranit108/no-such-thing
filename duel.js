@@ -66,8 +66,10 @@ function roundsRow(){
 /* what the stories are about */
 function topicRow(){
  const d=el("div","row topic_","",el("span","","Topic")),s=el("div","chips");s.setAttribute("role","radiogroup");s.setAttribute("aria-label","Topic");
- const draw=()=>[...s.children].forEach((b,i)=>b.setAttribute("aria-checked",TOPICS[i].id===set0.topic));if(!topicOf(set0.topic))set0.topic="";
- for(const x of TOPICS){const b=el("button","",x.n);b.setAttribute("role","radio");b.onclick=()=>{set0.topic=x.id;tone(620,.05,.08);draw()};s.append(b)}
+ /* India pop culture sits next to India, wherever it is in TOPICS */
+ const show=TOPICS.filter(x=>x.id!="pop");show.splice(2,0,topicOf("pop"));
+ const draw=()=>[...s.children].forEach((b,i)=>b.setAttribute("aria-checked",show[i].id===set0.topic));if(!topicOf(set0.topic))set0.topic="";
+ for(const x of show){const b=el("button","",x.n);b.setAttribute("role","radio");b.onclick=()=>{set0.topic=x.id;tone(620,.05,.08);draw()};s.append(b)}
  draw();d.append(s);return d;
 }
 /* the solo ride: pick a topic, then go */

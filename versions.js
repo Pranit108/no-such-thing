@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.1",
+"2026-12-26",
+"India pop culture",
+[
+"A new topic, India pop culture: old TV shows, songs, films, ads and cricket stories",
+"80 new stories, so 698 in all. 40 are true and 40 are made up",
+"The new stories join the daily puzzle from 8 January",
+"Challenge links you already sent still give the same five strangers"
+]
+],
+[
 "4.0.1",
 "2026-12-26",
 "Simple instructions",

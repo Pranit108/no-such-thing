@@ -2,6 +2,15 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.1: India pop culture
+
+2026-12-26
+
+- A new topic, India pop culture: old TV shows, songs, films, ads and cricket stories
+- 80 new stories, so 698 in all. 40 are true and 40 are made up
+- The new stories join the daily puzzle from 8 January
+- Challenge links you already sent still give the same five strangers
+
 ## 4.0.1: Simple instructions
 
 2026-12-26
