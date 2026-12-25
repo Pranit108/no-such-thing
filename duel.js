@@ -69,8 +69,8 @@ function roundsRow(){
 /* what the stories are about */
 function topicRow(){
  const d=el("div","row topic_","",el("span","","Topic")),s=el("div","chips");s.setAttribute("role","radiogroup");s.setAttribute("aria-label","Topic");
- /* the two Indian ones sit next to India, wherever they are in TOPICS */
- const show=TOPICS.filter(x=>x.id!="pop"&&x.id!="memes");show.splice(2,0,topicOf("pop"),topicOf("memes"));
+ /* the two Indian ones and Anime sit next to India, wherever they are in TOPICS */
+ const show=TOPICS.filter(x=>x.id!="pop"&&x.id!="memes"&&x.id!="anime");show.splice(2,0,topicOf("pop"),topicOf("memes"),topicOf("anime"));
  const draw=()=>[...s.children].forEach((b,i)=>b.setAttribute("aria-checked",show[i].id===set0.topic));if(!topicOf(set0.topic))set0.topic="";
  for(const x of show){const b=el("button","",x.n);b.setAttribute("role","radio");b.onclick=()=>{set0.topic=x.id;tone(620,.05,.08);draw()};s.append(b)}
  draw();d.append(s);return d;

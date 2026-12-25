@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.6",
+"2026-12-26",
+"Anime",
+[
+"A new topic, Anime: shows, characters, films and fan crazes, from Doraemon and Shin-chan to Naruto and One Piece",
+"80 new stories, so 878 in all. 40 are true and 40 are made up",
+"The new stories join the daily puzzle from 8 January",
+"Fixed: strangers no longer say things like the The Printer Attack",
+"Challenge links you already sent still give the same five strangers"
+]
+],
+[
 "4.5",
 "2026-12-26",
 "Pro mode",
