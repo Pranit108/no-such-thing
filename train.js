@@ -398,18 +398,19 @@ let ride=null,duel=null;
 const recall=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
 const fresh=(list,k,n)=>{let old=recall(k),a=shuf(list.filter(x=>!old.includes(x[0])));if(a.length<n){const S=new Set(list.map(x=>x[0]));old=old.filter(x=>!S.has(x));a=[...a,...shuf(list.filter(x=>!a.includes(x)))]}a=a.slice(0,n);try{localStorage.setItem(k,JSON.stringify([...old,...a.map(x=>x[0])]))}catch{}return a};
 /* everything about a ride comes from its seed, so a link or a date gives everyone the same five strangers */
-/* the last figure of a seven-letter seed is the topic. Six letters are rides shared before version 3.1, with the stories there were then. 0 is a Mix ride from before version 4.1, with the stories of that time. MIX is a Mix ride now: when stories are added again, keep the old number for old links and use a new one */
-const MIX=9;
-const rideTopic=seed=>seed.length==7?TOPICS[+seed[6]]?.id||"":"";
+/* a seed is six letters, then a figure for the topic, then a letter for how many stories there were. Older links are shorter: six letters are from before 3.1, seven with a 0 are a Mix from before 4.1, any other seven are from before 4.3 */
+/* when stories are added, add a line with a new letter to POOL. The last one is used for new rides. [true stories, made-up stories] */
+const POOL={a:[403,395]},poolOf=s=>POOL[s[7]]||(s.length<7?[130,120]:s[6]=="0"?[313,305]:[353,345]);
+const rideTopic=seed=>seed.length>6?TOPICS[+seed[6]]?.id||"":"";
 function rideOf(seed){
- const old=seed.length<7?[120,130]:seed[6]=="0"?[305,313]:0,F0=old?FAKE.slice(0,old[0]):inTopic(FAKE,rideTopic(seed)),R0=old?REAL.slice(0,old[1]):inTopic(REAL,rideTopic(seed));
+ const[nr,nf]=poolOf(seed),tp=rideTopic(seed),F0=inTopic(FAKE.slice(0,nf),tp),R0=inTopic(REAL.slice(0,nr),tp);
  const R=seeded("ride:"+seed),lies=R.pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]),k=lies.filter(x=>x).length;
  const F=R.shuf(F0).slice(0,k),T_=R.shuf(R0).slice(0,5-k),C=R.shuf(CH.slice(0,CAST)).slice(0,5);
  return lies.map((l,i)=>({lie:!!l,item:l?F.pop():T_.pop(),ch:C[i],nerve:R.pick(["calm","sweaty","shifty"]),tell:TELL[i],len:[3.200,3,2.700,2.400,2.100][i]}));
 }
 /* a new solo ride: of forty possible ones, the one with the most stories you haven't heard */
 function newRide(tp){
- const i=TOPICS.findIndex(x=>x.id==tp),at=i>0?i:MIX;
+ const at=max(0,TOPICS.findIndex(x=>x.id==tp))+Object.keys(POOL).pop();
  const old=new Set([...recall("nst-f"),...recall("nst-r")]);let best=null,b=99;for(let i=0;i<40&&b;i++){const s=code().slice(0,6)+at,n=rideOf(s).filter(x=>old.has(x.item[0])).length;if(n<b){b=n;best=s}}
  if(b>2)for(const[k,L]of[["nst-f",FAKE],["nst-r",REAL]]){const S=new Set(inTopic(L,tp).map(x=>x[0]));store(k,recall(k).filter(x=>!S.has(x)))}return best;
 }

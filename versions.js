@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.3",
+"2026-12-26",
+"Indian memes",
+[
+"A new topic, Indian memes: famous memes, viral videos, sounds and internet crazes",
+"India pop culture now has popular shows too, like Bigg Boss, Kaun Banega Crorepati and Taarak Mehta",
+"100 new stories, so 798 in all. 50 are true and 50 are made up",
+"Challenge links you already sent still give the same five strangers"
+]
+],
+[
 "4.2",
 "2026-12-26",
 "A darker night train",

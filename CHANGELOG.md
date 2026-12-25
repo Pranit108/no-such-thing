@@ -2,6 +2,15 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.3: Indian memes
+
+2026-12-26
+
+- A new topic, Indian memes: famous memes, viral videos, sounds and internet crazes
+- India pop culture now has popular shows too, like Bigg Boss, Kaun Banega Crorepati and Taarak Mehta
+- 100 new stories, so 798 in all. 50 are true and 50 are made up
+- Challenge links you already sent still give the same five strangers
+
 ## 4.2: A darker night train
 
 2026-12-26

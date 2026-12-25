@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.2. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.3. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -16,7 +16,7 @@ Someone tells you about something odd. Is it real, or did they make it up? Then 
 - **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
 - **1v1 vs computer** and **1v1 on one phone**
 
-Pick what a match is about: India, History, Movies, Money, Places, Wild things or India pop culture, or a mix of everything.
+Pick what a match is about: India, History, Movies, Money, Places, Wild things, India pop culture or Indian memes, or a mix of everything.
 
 ### Party
 
@@ -58,7 +58,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | File | What it holds |
 |---|---|
 | `index.html` | The page and its styles |
-| `stories.js` | Every true and invented story, and the topics. Add new stories at the end of a list, then add a line to `SETS` in `liars.js` so the daily puzzle picks them up from a later day |
+| `stories.js` | Every true and invented story, and the topics. Add new stories at the end of a list, then add a line to `SETS` in `liars.js` so the daily puzzle picks them up from a later day, and to `POOL` in `train.js` so old challenge links stay the same |
 | `train.js` | The train, the characters, animation and sound |
 | `guests.js` | The six younger characters. Only people play them, never the computer |
 | `scenery.js` | The places outside the window and how they change |
