@@ -9,7 +9,7 @@ const tune=k=>TUNE[k].forEach((f,i)=>tone(f,.13,.1,"triangle",i*.09));
 function tools(){
  const on=chatty();$("tools").hidden=!on;shut();notes(on);if(!on)return;
  const T0=$("tray");T0.innerHTML="";
- EMOS.forEach(([k,n])=>{const b=document.createElement("button"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,myFace(),{},k);b.append(c);b.setAttribute("aria-label",n);b.title=n;b.onclick=()=>emote(k);T0.append(b)});
+ [...EMOS,...MORE_EMOS.filter(x=>has("emo-"+x[0]))].forEach(([k,n])=>{const b=document.createElement("button"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,myFace(),{},k,.9,myLook());b.append(c);b.setAttribute("aria-label",n);b.title=n;b.onclick=()=>emote(k);T0.append(b)});
  /* with a stranger there is no notepad, only ready-made lines */
  const st=!!(duel.mode=="net"&&net&&net.rnd);$("chatB").hidden=st;if(st){notes(false);quickLines(T0)}
  $("chatN").textContent=duel.mode=="ai"?CH[duel.rival].n:duel.P[1].n;draw();
@@ -24,9 +24,9 @@ function emote(k){
  if(duel.mode=="net"){net.em={i:now(),k};beat(net)}else rivalReacts(k);
 }
 /* the character across the table acts it out */
-function perform(k){if(!EMO[k]||!TUNE[k])return;emo={k,at:t};if(car&&car.emote)car.emote(k);tune(k);const n=EMOS.find(x=>x[0]==k);$("live").textContent=duel.P[1].n+": "+n[1]}
+function perform(k){if(!EMO[k]||!TUNE[k])return;emo={k,at:t};if(car&&car.emote)car.emote(k);tune(k);const n=[...EMOS,...MORE_EMOS].find(x=>x[0]==k);$("live").textContent=duel.P[1].n+": "+n[1]}
 /* redraws your own portrait while your emote plays */
-function mineFrame(){if(mineAt<0)return;const a=t-mineAt,c=$("h0").children[0];if(!duel||a>EMO_T){mineAt=-9;c.className="";if(duel)portrait(c,myFace());return}portrait(c,myFace(),{},mineK,a)}
+function mineFrame(){if(mineAt<0)return;const a=t-mineAt,c=$("h0").children[0];if(!duel||a>EMO_T){mineAt=-9;c.className="";if(duel)portrait(c,myFace(),{},"",.9,myLook());return}portrait(c,myFace(),{},mineK,a,myLook())}
 
 function draw(){
  const L=duel&&duel.mode=="net"&&net?net.talk:lines,M=$("msgs");M.innerHTML="";

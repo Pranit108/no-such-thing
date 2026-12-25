@@ -1,5 +1,5 @@
 /* some names take "the", places and cheeses do not */
-const the=it=>/place|food|word|sport/.test(it[1])||/^(Aha|Boops)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
+const the=it=>/place|food|word|sport/.test(it[1])||/^(Aha|Boops|Abra|Itti|Heerz|Pieza|Gelae|Agra|La cuc|Ytu|Ba hum|Vini|Kiss-me|Love-in)/.test(it[0])?"":"the ",The=it=>the(it)?"The ":"";
 
 /* ---------- small helpers ---------- */
 const $=i=>document.getElementById(i),T=Math.PI*2,{sin,cos,abs,min,max,PI,floor,round,exp,random}=Math;
@@ -136,6 +136,7 @@ function person(g,c,e,t){
  if(c.mouth)c.mouth(g,e,t);else mouth(g,c,e);
  if(c.hat)c.hat(g,e,t);
  if(c.over)c.over(g,e,t);
+ if(c.lk)c.lk(g,t);
  if(e.sw>.04)for(const[x,y,p]of[[-44,-34,0],[46,-22,.45],[-36,8,.7]]){const f=(t*.55+p)%1,a=cl(e.sw*1.400-p*.5)*sin(f*PI);if(a>.02){g.globalAlpha=a;const Y=y+f*34;fill(g,"#7fdcff",g=>{g.moveTo(x,Y-10);g.quadraticCurveTo(x+7,Y+1,x,Y+6);g.quadraticCurveTo(x-7,Y+1,x,Y-10)});dot(g,"#fff",x+1.500,Y,1.800);g.globalAlpha=1}}
  g.restore();
 }
@@ -307,7 +308,7 @@ function frame(dt){
  const ph=(t*1.150)%1;jolt=calm?0:(ph<.08?sin(ph/.08*PI)*-2.200:ph>.14&&ph<.22?sin((ph-.14)/.08*PI)*-1.500:0);
  const g=g0;g.setTransform(dpr*u,0,0,dpr*u,cx*dpr,by*dpr);
  if(scene){scene.frame(g,dt);return}
- const e=act(dt);cabin(g,{ch:who,e,q:ghost(e),fly:g=>{if(emo)fx(g,who,emo.k,t-emo.at)}});
+ const e=act(dt);cabin(g,{ch:dress(who),e,q:ghost(e),fly:g=>{if(emo)fx(g,who,emo.k,t-emo.at)}});
 }
 /* the whole compartment around one character. o: ch, e (face), q and qch (what the window shows in a tunnel), paint (outside), draw (instead of the character), fly (bits around the head), front (drawn over the table) */
 function cabin(g,o){
@@ -340,13 +341,13 @@ let ph=0,side=false,typing_=false,sharp=2;
 function size(){
  const G=$("game"),r=G.getBoundingClientRect();w=r.width;h=r.height;dpr=min(devicePixelRatio||1,sharp);
  /* a phone held sideways: picture on the left, ticket on the right. Everything else keeps the ticket at the bottom */
- side=h<500&&w>=540&&w>h*1.250;G.classList.toggle("side",side);if(side){const pw=round(cl(w*.48,280,430));G.style.setProperty("--pw",pw+"px");w-=pw}
+ side=!cine&&h<500&&w>=540&&w>h*1.250;G.classList.toggle("side",side);if(side){const pw=round(cl(w*.48,280,430));G.style.setProperty("--pw",pw+"px");w-=pw}
  const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";
- ph=wide_(need);$("game").style.setProperty("--ph",ph+"px");
+ ph=cine?0:wide_(need);$("game").style.setProperty("--ph",ph+"px");
  const W2=round(w*dpr),H2=round(h*dpr),sh=side?h+4:max(150,h-ph+16);cv.width=W2;cv.height=H2;
  u=min(w/390,sh/408,1.700);cx=w/2;by=side?h+4:h-ph+16;H=by/u;HW=w/2/u;$("game").style.setProperty("--sc",by+"px");buildStill();skins.forEach(k=>k.c=null);
 }
-const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(abs(wide_(need)-ph)>2)size()};
+const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(!cine&&abs(wide_(need)-ph)>2)size()};
 /* how tall the ticket is. A mode can ask for a fixed share of the screen with panel:.42, so its picture never has to be repainted */
 const wide_=need=>side?0:max(car?.panel?h*car.panel:cl(h*.35,262,320),min(need,h*(typing_?.9:car?.panelMax||.72)));
 
@@ -398,10 +399,8 @@ const recall=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return
 const fresh=(list,k,n)=>{let old=recall(k),a=shuf(list.filter(x=>!old.includes(x[0])));if(a.length<n){old=[];a=[...a,...shuf(list.filter(x=>!a.includes(x)))]}a=a.slice(0,n);try{localStorage.setItem(k,JSON.stringify([...old,...a.map(x=>x[0])]))}catch{}return a};
 /* everything about a ride comes from its seed, so a link or a date gives everyone the same five strangers */
 function rideOf(seed){
- const R=seeded("ride:"+seed),lies=R.pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]),d=String(seed).match(/^day(\d+)$/),k=lies.filter(x=>x).length;
- /* daily rides walk through one long shuffle, so stories come round as rarely as they can */
- const take=(L,n,w)=>d?[...Array(n)].map((_,i)=>seeded(w).shuf(L)[(+d[1]*3+i)%L.length]):R.shuf(L).slice(0,n);
- const F=take(FAKE,k,"fakes"),T_=take(REAL,5-k,"reals"),C=R.shuf(CH).slice(0,5);
+ const R=seeded("ride:"+seed),lies=R.pick([[1,0,1,0,1],[0,1,0,1,0],[1,0,0,1,1],[0,1,1,0,0],[1,0,1,1,0],[0,1,0,0,1]]),k=lies.filter(x=>x).length;
+ const F=R.shuf(FAKE).slice(0,k),T_=R.shuf(REAL).slice(0,5-k),C=R.shuf(CH).slice(0,5);
  return lies.map((l,i)=>({lie:!!l,item:l?F.pop():T_.pop(),ch:C[i],nerve:R.pick(["calm","sweaty","shifty"]),tell:TELL[i],len:[3.200,3,2.700,2.400,2.100][i]}));
 }
 /* a new solo ride: of forty possible ones, the one with the most stories you haven't heard */
@@ -409,26 +408,16 @@ function newRide(){
  const old=new Set([...recall("nst-f"),...recall("nst-r")]);let best=null,b=99;for(let i=0;i<40&&b;i++){const s=code().slice(0,6),n=rideOf(s).filter(x=>old.has(x.item[0])).length;if(n<b){b=n;best=s}}
  if(b>2)try{localStorage.removeItem("nst-f");localStorage.removeItem("nst-r")}catch{}return best;
 }
-/* --- the ride of the day --- */
+/* --- days are counted from the first one, in the player's own time zone --- */
 const DAY1=new Date(2026,11,25),today=()=>max(1,round((new Date(new Date().setHours(0,0,0,0))-DAY1)/864e5)+1);
-const DAILY=()=>{const d=store("nst-day");return d&&Array.isArray(d.res)?d:{n:0,res:[],streak:0}};
-function daily(){const d=DAILY();audio();if(d.n===today())return ticket(d);board({seed:"day"+today(),day:today()})}
-/* the screen after today's ride, also shown if you come back the same day */
-function ticket(d){
- $("line").classList.remove("on");$("stamp").className="";$("top").dataset.m="ride";const n=d.res.filter(x=>x).length,h=24-new Date().getHours();
- view(["h2","",`Ride ${d.n}: ${n} out of 5`],["div","res",null,{style:"margin-top:12px"}],["p","",(d.streak>1?`${d.streak} days in a row. `:"")+`Five new strangers in ${h==1?"under an hour":"about "+h+" hours"}.`,{style:"margin-top:10px;font-size:18px"}]);
- dots_($("body").querySelector(".res"),d.res);$("body").prepend(orig());mood=n>2?"glad":"wait";$("live").textContent=`Ride ${d.n}, ${n} out of 5`;
- buttons([[["Share","Same five for everyone"],"go wide",b=>shareIt(b,`No Such Thing, ride ${d.n}\n${d.res.map(x=>x?"🟢":"🔴").join("")} ${n}/5${d.streak>1?`\n${d.streak} days in a row`:""}`,SITE+"#daily")],["Menu","",home],["Solo ride","",()=>board()]],2);
-}
-const dots_=(r,res)=>{r.setAttribute("role","img");r.setAttribute("aria-label",res.filter(x=>x).length+" of 5 right");r.innerHTML=res.map(x=>`<i class="${x?"y":"n"}"></i>`).join("")};
 /* phones open the share sheet, computers copy the text */
-function shareIt(b,txt,url){
- const L=b.firstChild,all=txt+"\n"+url,copy=()=>(navigator.clipboard?navigator.clipboard.writeText(all):Promise.reject()).then(()=>L.textContent="Copied",()=>{const p=el("p","note",all);p.style.whiteSpace="pre-line";$("body").append(p);L.textContent="Select it above";fit()});
+function shareIt(b,txt,url,host){
+ const L=b.firstChild,all=txt+"\n"+url,copy=()=>(navigator.clipboard?navigator.clipboard.writeText(all):Promise.reject()).then(()=>L.textContent="Copied",()=>{const p=el("p","note",all);p.style.whiteSpace="pre-line";(host||$("body")).append(p);L.textContent="Select it above";if(!host)fit()});
  if(navigator.share&&matchMedia("(pointer:coarse)").matches)navigator.share({text:txt,url}).catch(e=>{if(e&&e.name!="AbortError")copy()});else copy();
 }
 function board(o={}){
  audio();duel=null;habit="";blindTo=0;$("top").dataset.m="ride";const seed=o.seed||newRide();
- ride={i:-1,res:[],seen:false,seed,day:o.day||0,beat:o.beat||null,stops:rideOf(seed)};
+ ride={i:-1,res:[],seen:false,seed,beat:o.beat||null,stops:rideOf(seed)};
  for(const[k,l]of[["nst-f",1],["nst-r",0]])store(k,[...new Set([...recall(k),...ride.stops.filter(s=>s.lie==l).map(s=>s.item[0])])]);
  $("line").innerHTML=ride.stops.map(()=>"<li><i></i></li>").join("");$("line").classList.add("on");next();
 }
@@ -469,10 +458,9 @@ function finish(){
  $("body").innerHTML='<h2></h2><p style="margin:6px 0 12px;font-size:18px"></p><div class="res" role="img"></div>';
  $("body").firstChild.textContent=T;$("body").children[1].textContent=n+" out of 5."+(fool?" You believed in "+the(fool.item)+fool.item[0]+".":miss[0]?" You doubted "+the(miss[0].item)+miss[0].item[0]+".":" Not one got past you.");
  const r=$("body").lastChild;r.setAttribute("aria-label",n+" of 5 right");r.innerHTML=ride.res.map(x=>`<i class="${x?"y":"n"}"></i>`).join("");$("live").textContent=T+", "+n+" out of 5";
- if(ride.day){const o=DAILY(),d={n:ride.day,res:ride.res.map(x=>x?1:0),streak:o.n===ride.day-1?(o.streak|0)+1:1};store("nst-day",d)}
  if(ride.beat){const d=n-ride.beat.score;$("body").append(el("p","note",d>0?`You beat ${ride.beat.n}, who got ${ride.beat.score}.`:d<0?`${ride.beat.n} got ${ride.beat.score}. Still ahead of you.`:`Level with ${ride.beat.n}.`))}
+ {const c=pay(n*2+(n==5?10:0));if(c)$("body").append(paid(c,n==5?"with a bonus for all five":"for your right calls"))}
  const go=[["Menu","",home],["Ride again","go",()=>board()]];
- if(ride.day)return buttons([["See my ticket","go",()=>ticket(DAILY())]]);
  $("body").prepend(orig());
  const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 in No Such Thing (original mode) ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],2);
 }

@@ -65,11 +65,11 @@ function strangers(want="any"){
  view(["h2","","Play a stranger"],["p","","You see each other's characters, never names. No typing, only faces and ready-made lines.",{style:"margin-top:6px"}]);
  const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",opts[i].id===want));
  for(const c of opts){const b=el("button","",c.name);b.setAttribute("role","radio");b.onclick=()=>{want=c.id;tone(560,.06,.1);mark()};d.append(b)}mark();
- const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));{const p=orig("small_");p.append(el("i","","needs typing, so it's for friends only"));$("body").append(p)}swap(ME.f);
- buttons([["Back","",home],["Find someone","go",()=>{audio();queueUp(want)}]]);crowd();fit();
+ const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));{const p=orig("small_");p.append(el("i","","needs typing, so it's for friends only"));$("body").append(p)}swap(ME.f);meOn=true;
+ buttons([["Back","",home],["Find someone","go",()=>{audio();brief(want=="any"?"any":want+"_net",()=>queueUp(want),()=>strangers(want))}]]);crowd();fit();
 }
 async function queueUp(want){
- lobbyOn();const L=lob;if(!L)return home();const q=L.q={want,since:now(),sent:0,pk:"",keys:null,pend:null,live:true};L.done=null;who=CH[ME.f];mood="idle";
+ lobbyOn();const L=lob;if(!L)return home();const q=L.q={want,since:now(),sent:0,pk:"",keys:null,pend:null,live:true};L.done=null;who=CH[ME.f];meOn=true;mood="idle";
  view(["h2","","Looking for someone"],["p","","",{id:"say",style:"margin-top:8px"}],["p","note","",{id:"crowd2"}]);
  buttons([["Stop","",home],["Send a friend a link","go",()=>{const m=want=="any"?"":want;home();invite(m)}]]);crowd();
  try{q.keys=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);q.pk=b64(new Uint8Array(await crypto.subtle.exportKey("raw",q.keys.publicKey)))}catch{if(L.q===q){L.q=null;const s=$("say");if(s)s.textContent="This browser can't do it. Try sending a friend a link."}}

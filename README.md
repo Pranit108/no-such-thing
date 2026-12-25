@@ -4,6 +4,8 @@ A 1v1 bluffing game on a night train. Tell a true story or make one up, and catc
 
 Play: https://pranit108.github.io/no-such-thing/
 
+Current version: 3.0. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+
 ## Modes
 
 ### No Such Thing (original mode)
@@ -11,9 +13,12 @@ Play: https://pranit108.github.io/no-such-thing/
 Someone tells you about something odd. Is it real, or did they make it up? Then it's your turn to lie.
 
 - **Play a friend online:** one invite link, no sign-up
-- **Today's ride:** the same five strangers for everyone, once a day
 - **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
 - **1v1 vs computer** and **1v1 on one phone**
+
+### Three Liars
+
+A new puzzle every day, the same for everyone. Six passengers, three are lying, and you have four tries to name all three. Solving it earns stars, coins and a longer streak, and the stars fill in a monthly postcard.
 
 ### Play a stranger
 
@@ -34,7 +39,11 @@ On your turn you can tell the true story you're dealt, tell your own true one, o
 
 In 1v1 against the computer or a friend online, emotes make your character act out a face on the other player's screen, and there is a notepad on the table for passing notes.
 
-Each player has a card with their name, character, numbers and past games against each person. It is stored only in their own browser, and a code can carry it to another phone.
+Before every game a short card explains how it works, and an online match or a match against the computer opens with a five-second scene in which the two players meet on the train.
+
+Playing earns coins, which buy looks in the luggage shop: hats, glasses, window views, faces and stamps. Nothing in the shop helps you win.
+
+Each player has a card with their name, character, numbers and past games against each person. It is stored only in their own browser, together with coins and streaks, and a code can carry it all to another phone.
 
 ## Files
 
@@ -45,17 +54,23 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `index.html` | The page and its styles |
 | `stories.js` | Every true and invented story. Add new ones here |
 | `train.js` | The train, the characters, animation and sound |
-| `scenery.js` | The six places outside the window and how they change |
+| `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `net.js` | Invite links and the live online match |
 | `card.js` | The player card, past games and moving them to another phone |
 | `chat.js` | Emotes, the notepad, and how the computer rivals answer back |
 | `lobby.js` | The live count and the queue for playing a stranger |
+| `how.js` | The instruction card for every game |
+| `coins.js` | Coins, the shop, hats and glasses, and the monthly postcard |
+| `liars.js` | Three Liars, the daily puzzle, and its streak |
+| `cut.js` | The scene before a match |
+| `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |
 | `start.js` | Starts the game |
 | `card.jpg` | The picture shown when the link is shared |
+| `CHANGELOG.md` | What changed in every version |
 
 ## How online play works
 

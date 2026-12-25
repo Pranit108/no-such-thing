@@ -74,7 +74,7 @@ function bits(g,dt){
 /* shake the picture: jar(8) */
 let jarK=0;const jar=k=>{if(!calm)jarK=max(jarK,k)};
 /* hold the scenery on one place: "hills","japan","mountains","city","coast","desert". null lets it change again */
-function lockPlace(n){const P=PLACES.find(p=>p.name===n);if(P){PLACE=P;came=dist-150*STAY*.45;wallOn=false;nextUp=null;changeAt=t+1e9}else if(changeAt>t+1e6)changeAt=t+STAY}
+function lockPlace(n){n=n||pinned();if(n&&PLACE.name===n&&changeAt>t+1e6)return;const P=PLACES.find(p=>p.name===n);if(P){PLACE=P;came=dist-150*STAY*.45;wallOn=false;nextUp=null;changeAt=t+1e9}else if(changeAt>t+1e6)changeAt=t+STAY}
 
 /* --- noises. All silent when sound is off --- */
 const sweep=(f0,f1,d=.2,v=.12,ty="sine",at=0)=>{if(!A)return;const n=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=ty;o.frequency.setValueAtTime(max(1,f0),n);o.frequency.exponentialRampToValueAtTime(max(1,f1),n+d);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+min(.012,d*.2));g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(out);o.start(n);o.stop(n+d+.03)};
@@ -121,7 +121,7 @@ function showCar(){
  const c=CARS[at_],b=BOOK_()[c.id];$("game").dataset.car=c.id;
  topbar(el("ol","dots","",...CARS.map((_,i)=>el("li",i===at_?"on":""))));
  view(["p","",c.classic?"":`Carriage ${c.no}. ${c.genre}`,{id:"who"}],["h2","",c.name],["p","",c.line,{style:"margin-top:6px"}],["p","note",c.classic?"The game that started it all.":b?`Best ${b.best.toLocaleString()}${b.medal?", "+MEDAL[b.medal]+" stamp":""}. Boarded ${times(b.plays)}.`:"You haven't been in here yet."]);$("live").textContent=c.name+". "+c.genre+". "+c.line;if(c.classic){const b=el("b","badge solo","Original mode");b.id="who";$("who").replaceWith(b)};
- const L=[["Back","arrow",()=>go_(-1)],["Step inside","go",()=>doors(()=>c.classic?classic():enterCar(c))],["Next","arrow",()=>go_(1)]];
+ const L=[["Back","arrow",()=>go_(-1)],["Step inside","go",()=>c.classic?doors(classic):brief(c.id,()=>doors(()=>enterCar(c)),showCar)],["Next","arrow",()=>go_(1)]];
  if(c.versus||c.classic)L.push([["Play a friend online","Send one link"],"wide pal",ONLINE?()=>{audio();const id=c.classic?"":c.id;leaveCar();invite(id)}:SITE]);
  buttons(L,3);$("acts").style.gridTemplateColumns="minmax(0,2fr) minmax(0,5fr) minmax(0,2fr)";$("a0").disabled=at_==0;$("a2").disabled=at_==CARS.length-1;fit();
 }
@@ -143,6 +143,7 @@ function finale(o){
  const c=car,r=run;r.over=true;timer=null;const B=BOOK_(),b=B[c.id]||{best:0,plays:0,medal:0},sc=max(0,round(o.score||0)),first=!b.plays,rec=sc>b.best;
  B[c.id]={best:max(b.best,sc),plays:b.plays+1,medal:max(b.medal,o.medal||0),at:now()};store("nst-cars",B);
  view(["h2","",o.head],["p","",o.text,{style:"margin-top:8px;font-size:18px"}]);const S=el("p","score","",el("b","",sc.toLocaleString()),el("span","",[rec&&!first?"New best":"",o.medal?MEDAL[o.medal]+" stamp":"",!rec&&!first?`Best ${b.best.toLocaleString()}`:""].filter(Boolean).join(", ")||"points"));$("body").append(S,...(o.extra||[]));
+ {const p=pay(5+10*(o.medal||0));if(p)$("body").append(paid(p,"for the ride"))}
  if(r.beat){const d=sc-r.beat.score;$("body").append(el("p","note",d>0?`You beat ${r.beat.n} by ${d.toLocaleString()}.`:d<0?`${r.beat.n} is still ahead by ${(-d).toLocaleString()}.`:`Dead level with ${r.beat.n}.`))}
  $("live").textContent=`${o.head}. ${o.text} ${sc} points.`;if(o.win)[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
  const again=o.again||(()=>doors(()=>enterCar(c)));
@@ -155,12 +156,12 @@ function dare(c,seed,sc,b,share){
  if(navigator.share)navigator.share({title:"No Such Thing",text:txt,url}).catch(e=>{if(e&&e.name!="AbortError")copy()});else copy();
 }
 function openRide(){
- const m=location.hash.match(/^#ride-([a-z]{2,12})-([a-z0-9]{4,12})-(\d{1,7})-([^-]{0,80})$/);if(location.hash=="#daily"){history.replaceState(null,"",location.pathname);home();const d=DAILY();if(d.n===today()){who=CH[1];daily();return true}view(["h2","",`Ride ${today()}`],["p","","Five strangers, the same five for everyone. Who is lying? You get one go.",{style:"margin-top:6px"}]);$("body").prepend(orig());buttons([["Menu","",home],["Get on","go",daily]]);return true}
+ const m=location.hash.match(/^#ride-([a-z]{2,12})-([a-z0-9]{4,12})-(\d{1,7})-([^-]{0,80})$/);if(location.hash=="#daily"){history.replaceState(null,"",location.pathname);home();liars();return true}
  if(!m||!carOf(m[1])&&m[1]!="solo")return false;let n="A friend";try{n=tidy(decodeURIComponent(m[4]),12)||n}catch{}
- if(m[1]=="solo"){const s=min(5,+m[3]);history.replaceState(null,"",location.pathname);home();view(["p","","You've been challenged",{id:"who"}],["h2","",`${n} got ${s} out of 5`],["p","","Five strangers, some of them lying. You get the exact same five. Beat it.",{style:"margin-top:6px"}]);$("body").prepend(orig());buttons([["Menu","",home],["Take it on","go",()=>board({seed:m[2],beat:{n,score:s}})]]);return true}
+ if(m[1]=="solo"){const s=min(5,+m[3]);history.replaceState(null,"",location.pathname);home();view(["p","","You've been challenged",{id:"who"}],["h2","",`${n} got ${s} out of 5`],["p","","Five strangers, some of them lying. You get the exact same five. Beat it.",{style:"margin-top:6px"}]);$("body").prepend(orig());buttons([["Menu","",home],["Take it on","go",()=>brief("solo",()=>board({seed:m[2],beat:{n,score:s}}),home)]]);return true}
  const c=carOf(m[1]),score=+m[3];history.replaceState(null,"",location.pathname);carriages(CARS.indexOf(c));$("game").classList.add("live");topbar();
  view(["p","","You've been challenged",{id:"who"}],["h2","",`${n} got ${score.toLocaleString()}`],["p","",`That was in ${c.name}. You get the exact same ride. Beat it.`,{style:"margin-top:6px"}]);
- buttons([["Menu","",home],["Take it on","go",()=>{audio();doors(()=>enterCar(c,{seed:m[2],beat:{n,score}}))}]]);return true;
+ buttons([["Menu","",home],["Take it on","go",()=>{audio();brief(c.id,()=>doors(()=>enterCar(c,{seed:m[2],beat:{n,score}})),home)}]]);return true;
 }
 /* stamps on the player card */
 function stamps(){const B=BOOK_();return el("div","stamps","",...CARS.filter(c=>!c.classic).map(c=>{const b=B[c.id];return el("div","m"+(b?b.medal:0),"",el("b","",b?b.best.toLocaleString():"-"),el("span","",c.name))}))}

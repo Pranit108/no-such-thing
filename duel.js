@@ -1,8 +1,8 @@
 /* ---------- portraits ---------- */
-function portrait(c,i,m={},k="",a=.9){
- const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.fillStyle=["#ffc27a","#ffd6de","#8ff0cb","#ffc94d","#ff8fa0","#7fd6d0"][i]||"#8ff0cb";g.fillRect(0,0,108,108);
- if(k){g.setTransform(.56,0,0,.56,54,170);const e={...BASE,hap:joy(k),br:0,...EMO[k](a)};person(g,CH[i],e,1);g.translate(e.hx,e.hy);fx(g,CH[i],k,a,0);return}
- g.setTransform(.62,0,0,.62,54,178);person(g,CH[i],{...BASE,hap:0,br:0,c:.5,px:0,...m},1);
+function portrait(c,i,m={},k="",a=.9,L=null){
+ const g=c.getContext("2d"),C=L?worn(CH[i],L):CH[i],up=C.up&&[[.46,156],[.385,163],[.42,169],[.46,156],[.46,156],[.35,159]][i];/* a hat needs room above, more so on top of a hat */g.setTransform(1,0,0,1,0,0);g.fillStyle=["#ffc27a","#ffd6de","#8ff0cb","#ffc94d","#ff8fa0","#7fd6d0"][i]||"#8ff0cb";g.fillRect(0,0,108,108);
+ if(k){up?g.setTransform(up[0]*.935,0,0,up[0]*.935,54,up[1]*.965):g.setTransform(.56,0,0,.56,54,170);const e={...BASE,hap:joy(k),br:0,...EMO[k](a)};person(g,C,e,1);g.translate(e.hx,e.hy);fx(g,C,k,a,0);return}
+ up?g.setTransform(up[0],0,0,up[0],54,up[1]):g.setTransform(.62,0,0,.62,54,178);person(g,C,{...BASE,hap:0,br:0,c:.5,px:0,...m},1);
 }
 
 /* ---------- the duel ---------- */
@@ -23,24 +23,24 @@ const noun=k=>k.replace(/^an? /,"");
 
 function home(){
  if(net)leaveNet();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
- $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;who=CH[set0.me.n?set0.me.f:1];mood="idle";
+ $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;meOn=!!set0.me.n||wearing(myLook());who=CH[meOn?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Strangers on the night train love to talk. Some of what they tell you is real. Catch the liars, or become one.",{style:"margin-top:10px"}]);
- const D0=DAILY(),done=D0.n===today();const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Walk the train",CARS.length+" carriages, "+CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("quarter")],12);
- $("acts").querySelector(".quarter").before(orig("full"));fit();if(any&&ONLINE){$("a1").querySelector("small").id="crowd";crowd()}
+ const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Walk the train",CARS.length+" games"],"go half star",()=>{audio();carriages()}],...classicWays("third")],12);
+ $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a1").querySelector("small").id="crowd";crowd()}
 }
 
 /* the first game, the one everything grew from. Its name and badge go wherever it does */
 function orig(cls=""){const p=el("p","orig "+cls);p.append(el("span","","No Such Thing"),el("b","","Original mode"));return p}
 /* every way to play it */
 function classicWays(size){
- const D0=DAILY(),q=size=="quarter",day=D0.n===today()?D0.res.filter(x=>x).length+" out of 5":D0.n===today()-1&&D0.streak>1?D0.streak+" in a row":q?"Daily ride":"Same five for everyone";
- return[[[q?"Today":"Today's ride",day],`go ${size} gold`,daily],[[q?"Solo":"Solo ride",q?"5 strangers":"Five strangers"],`go ${size}`,()=>board()],[["1v1",q?"computer":"vs computer"],`go ${size}`,()=>{audio();pickRival()}],[["1v1","one phone"],`go ${size}`,()=>{audio();pickPlayer(0)}]];
+ const q=size=="third",up=q?home:classic;
+ return[[[q?"Solo":"Solo ride",q?"5 strangers":"Five strangers"],`go ${size}`,()=>brief("solo",()=>board(),up)],[["1v1",q?"computer":"vs computer"],`go ${size}`,()=>{audio();brief("ai",pickRival,up)}],[["1v1","one phone"],`go ${size}`,()=>{audio();brief("phone",()=>pickPlayer(0),up)}]];
 }
 /* its own menu, reached from the first carriage */
 function classic(){
  home();$("line").classList.remove("on");swap(0);
  view(["p","","Someone tells you about something odd. Is it real, or did they make it up? Then it's your turn to lie.",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
- buttons([...classicWays("half"),[["Play a friend online","Send one link"],"go full hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
+ buttons([...classicWays("half"),[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
 }
 /* ---------- setting up ---------- */
 function faces(sel,off,on){
@@ -55,7 +55,7 @@ function roundsRow(){
  for(const n of[3,5,7]){const b=document.createElement("button");b.textContent=n;b.setAttribute("role","radio");b.onclick=()=>{set0.rounds=n;draw()};s.append(b)}
  draw();d.append(l,s);return d;
 }
-const swap=i=>{who=CH[i];cur.y=40;mood="wait"};
+const swap=i=>{meOn=false;who=CH[i];cur.y=40;mood="wait"};
 function pickRival(){
  view(["h2","","Pick your rival"]);const B=$("body");B.prepend(orig());
  const bio=document.createElement("p");bio.id="bio";const say=()=>{const R=RIVAL[set0.rival];bio.textContent="";const b=document.createElement("b");b.textContent=CH[set0.rival].n+", "+R.lv.toLowerCase()+". ";bio.append(b,R.bio);blindTo=R.blind?1:0;swap(set0.rival)};
@@ -87,16 +87,17 @@ function dispute(win,n,by,it,next){
  buttons([[more(JSON.parse(undo))?"Next turn":"See who won","go",next]]);
 }
 function wipe(){tok++;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
-function startDuel(mode){
- ride=null;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
+function startDuel(mode,again){
+ ride=null;meOn=false;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
  duel={mode,id:code().slice(0,12),log:[],rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
   P:mode=="ai"?[{n:"You",f:set0.me.f===set0.rival?(set0.rival+1)%6:set0.me.f},{n:CH[set0.rival].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],f:set0.rival}]:[0,1].map(i=>({n:set0.names[i]||"Player "+(i+1),f:set0.faces[i]}))};
  if(mode=="human"&&duel.P[0].n==duel.P[1].n)duel.P[1].n+=" 2";
  for(const p of duel.P)blank(p);
- lines=[];unread=0;enter();
+ lines=[];unread=0;const D=duel,ai=mode=="ai";
+ cut({me:{n:ai?nick():D.P[0].n,f:D.P[0].f,lk:ai?myLook():null},you:{n:D.P[1].n,f:D.P[1].f},short:again,two:!ai},()=>{if(duel===D)enter()});
 }
 function enter(){
- $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f);$("h"+i).querySelector("small").textContent=duel.P[i].n});
+ $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f,{},"",.9,lookOf(i));$("h"+i).querySelector("small").textContent=duel.P[i].n});
  blindTo=duel.mode=="ai"&&RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);tools();
  who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;welcomeBack();if(duel.mode=="net"){net.busy=false;pump()}else turn()});
 }
@@ -283,7 +284,7 @@ function result(){
  view(["h2","",head],["p","",w.pts+" to "+l.pts+"."+(D.extra?" It took a decider.":"")+(best?" "+best:""),{style:"margin-top:8px;font-size:18px"}]);$("body").prepend(orig());$("live").textContent=head+", "+w.pts+" to "+l.pts;
  if(!tie&&(!ai||w===a))[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
  const txt="No Such Thing (original mode), 1v1\n"+a.n+" "+a.pts+" - "+b.pts+" "+b.n+(best?"\n"+best:"");
- buttons([["Share","",x=>shareIt(x,txt+"\nCan you tell when I'm lying?",SITE)],["Menu","",home],["Rematch","go",x=>{if(!N)return startDuel(D.mode);N.want=N.g+1;x.textContent="Asked";x.disabled=true;beat(N);rematch(N)}]]);
+ buttons([["Share","",x=>shareIt(x,txt+"\nCan you tell when I'm lying?",SITE)],["Menu","",home],["Rematch","go",x=>{if(!N)return startDuel(D.mode,true);N.want=N.g+1;x.textContent="Asked";x.disabled=true;beat(N);rematch(N)}]]);
  aftermath();fit();
  if(N){const p=document.createElement("p");p.id="rm";p.className="note";$("body").append(p);lull();fit()}
 }

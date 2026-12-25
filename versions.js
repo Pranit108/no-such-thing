@@ -1,0 +1,101 @@
+/* ---------- every version so far. Made from versions.json by build.py ---------- */
+const VERSIONS=[
+[
+"3.0",
+"2026-12-25",
+"Three Liars, coins and a proper hello",
+[
+"Three Liars: a new puzzle every day. Six passengers, three are lying, four tries. It replaces Today's ride",
+"Coins for playing, and a luggage shop with hats, glasses, window views, faces and stamps. Your friend sees what you wear",
+"A streak saver for a missed day, and a postcard to fill in every month",
+"A short scene before each match: you meet the other player on the train",
+"An instruction card before every game",
+"149 new stories, so 250 in all",
+"Two new window views: under the sea and outer space",
+"Version numbers, and this list"
+]
+],
+[
+"2.1.2",
+"2026-12-25",
+"Original mode gets its name back",
+[
+"The first game is called No Such Thing everywhere, with an Original mode badge",
+"It's now the first carriage on the train"
+]
+],
+[
+"2.1.1",
+"2026-12-25",
+"Window fix",
+[
+"The reflection in the tunnel shows up again in solo rides and against the computer"
+]
+],
+[
+"2.1",
+"2026-12-25",
+"Made for phones",
+[
+"Works sideways, and makes room for the keyboard",
+"Sound wakes up properly on phones",
+"Runs smoother on slower phones"
+]
+],
+[
+"2.0",
+"2026-12-25",
+"The whole train",
+[
+"Five new games: The Last Course, Not Them, Dead Man's Dice, Face the Music and Blind Date Express",
+"Play a stranger, with a live count of who's on",
+"Today's ride, the same for everyone",
+"Challenge links: send a friend the exact same ride"
+]
+],
+[
+"1.3",
+"2026-12-25",
+"Player cards",
+[
+"Your own card, with your numbers and every past game",
+"A notepad on the table for passing notes",
+"Music, and scenery that changes as you travel"
+]
+],
+[
+"1.2",
+"2026-12-24",
+"Faces and chat",
+[
+"Emotes your character acts out on the other phone",
+"A chat window"
+]
+],
+[
+"1.1.1",
+"2026-12-24",
+"Clearer connection messages",
+[
+"The game says what to do when a network blocks it"
+]
+],
+[
+"1.1",
+"2026-12-24",
+"Your own true stories",
+[
+"Tell a true story of your own",
+"Look a story up, and dispute one once a match"
+]
+],
+[
+"1.0",
+"2026-12-24",
+"First version",
+[
+"Solo ride, 1v1 against the computer, 1v1 on one phone, and online play with one invite link"
+]
+]
+];
+function news(){const D=el("details","news","",el("summary","",`Version ${VERSIONS[0][0]}. What's new`));for(const[v,at,name,L]of VERSIONS)D.append(el("h4","","",el("span","",`${v}  ${name}`),el("small","",day(at+"T12:00"))),el("ul","","",...L.map(x=>el("li","",x))));return D}

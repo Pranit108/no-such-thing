@@ -6,8 +6,8 @@ $("panel").addEventListener("click",e=>{if(!e.target.closest("button,input,label
 $("mute").onclick=()=>{audio();setLevel((level+2)%3)};setLevel(level,true);
 $("quit").onclick=()=>duel&&!duel.over&&!(net&&net.over)||run&&!run.over&&!run.safe?$("dlg").showModal():car?carriages(CARS.indexOf(car)):home();$("stay").onclick=()=>$("dlg").close();$("leave").onclick=()=>{$("dlg").close();car&&!net?carriages(CARS.indexOf(car)):home()};
 document.addEventListener("visibilitychange",()=>{if(A)document.hidden?A.suspend():A.resume()});
-addEventListener("keydown",e=>{if(e.target.matches("input")||$("dlg").open||$("book").open||e.target.matches("textarea"))return;if(car&&car.key&&car.key(e))return;const b=$("a"+(+e.key-1));if(b&&!e.repeat)b.click()});
-if(!openLink()&&!openRide())home();setTimeout(lobbyOn,900);addEventListener("hashchange",()=>{if(/^#(ride-|daily)/.test(location.hash))location.reload()});Object.assign(cur,{px:.7});
+addEventListener("keydown",e=>{if(cine||e.target.matches("input")||$("dlg").open||$("book").open||$("sheet").open||e.target.matches("textarea"))return;if(car&&car.key&&car.key(e))return;const b=$("a"+(+e.key-1));if(b&&!e.repeat)b.click()});
+stampStyle();meButton();coinButton();if(!openLink()&&!openRide())home();setTimeout(lobbyOn,900);addEventListener("hashchange",()=>{if(/^#(ride-|daily)/.test(location.hash))location.reload()});Object.assign(cur,{px:.7});
 const ro=new ResizeObserver(()=>{size();frame(0)});ro.observe($("game"));size();document.fonts?.ready.then(fit);
 let last=0;let slow_=0,seen_=0;const phone=matchMedia("(pointer:coarse)").matches;
 const tick=n=>{const gap=n-last,dt=min(gap/1000||0,.05);last=n;type();count();frame(dt);chatFrame();cardFrame();

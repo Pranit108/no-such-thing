@@ -4,7 +4,7 @@ const ME=set0.me=Object.assign({id:code(),n:"",f:floor(random()*6),at:now()},set
 let games=store("nst-games")||[];if(!Array.isArray(games))games=[];
 const saveMe=()=>store("nst-me",ME);saveMe();
 const el=(tag,cls,txt,...k)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;e.append(...k);return e};
-const face_=(f,cls="")=>{const c=el("canvas",cls);c.width=c.height=108;portrait(c,f);return c};
+const face_=(f,cls="",L=null)=>{const c=el("canvas",cls);c.width=c.height=108;portrait(c,f,{},"",.9,L);return c};
 const day=x=>new Date(x).toLocaleDateString(undefined,{day:"numeric",month:"short",year:new Date(x).getFullYear()==new Date().getFullYear()?undefined:"numeric"});
 const against=id=>games.filter(g=>g.o.id===id);
 const tale=L=>L.reduce((s,g)=>{s[g.a>g.b?"w":g.a<g.b?"l":"d"]++;return s},{w:0,l:0,d:0});
@@ -16,7 +16,7 @@ const oppId=()=>duel.mode=="ai"?"rival-"+duel.rival:duel.P[1].id||"name-"+duel.P
 function record(){
  const D=duel;if(D.mode=="human"||D.car&&!D.P.length||games.some(g=>g.id===D.id))return;
  games.push({...(D.car?{m:D.car}:{}),id:D.id,at:now(),o:{id:oppId(),n:D.mode=="ai"?CH[D.rival].n:D.P[1].n,f:D.P[1].f},a:D.P[0].pts,b:D.P[1].pts,t:D.log.map(x=>[x.w,x.x,x.lie?1:0,x.ok?1:0,x.d?0:x.n,x.d?1:0])});
- games=games.slice(-150);store("nst-games",games);
+ games=games.slice(-150);store("nst-games",games);D.paid=pay(matchPay(D));
 }
 /* a line at the start of a match against someone you know */
 function welcomeBack(){
@@ -29,6 +29,7 @@ function cardFrame(){if(!$("toast").hidden&&t>toastT)$("toast").hidden=true}
 /* under the final score */
 function aftermath(){
  if(duel.mode=="human")return;const id=oppId(),L=against(id),n=duel.P[1].n;
+ if(duel.paid){$("body").append(paid(duel.paid,"for the match"));duel.paid=0}
  const b=el("button","look",L.length>1?`${lead(id,n)} See all ${L.length} games`:"See this game");b.onclick=()=>openBook(id);$("body").append(b);
  if(duel.mode=="net"&&ONLINE){const q=el("button","look","Challenge someone else"),m=duel.car||"";r=net&&net.rnd;if(r)q.textContent="Play someone else";q.onclick=()=>{const w=net?.wants||"any";home();r?queueUp(w):invite(m)};$("body").append(q)}
 }
@@ -48,12 +49,13 @@ function render(id){
  B.append(el("header","","",el("h2","","Your player card"),x));
  const s=sums(),T0=tale(games),nm=el("input");Object.assign(nm,{id:"cardN",maxLength:12,value:ME.n,placeholder:"Your name",autocomplete:"off"});nm.setAttribute("aria-label","Your name");
  nm.oninput=()=>{ME.n=tidy(nm.value,12);saveMe();meButton()};
- const pic=el("div","pic","",face_(ME.f));
+ const pic=el("div","pic","",face_(ME.f,"",myLook()));
  const stat=(v,l)=>el("div","","",el("b","",v),el("span","",l));
  B.append(el("section","pass","",el("div","who_","",pic,el("div","","",nm,el("span","",rank()),el("span","dim",`Night train pass ${ME.id.slice(0,4).toUpperCase()}, since ${day(ME.at)}`))),
   el("div","stats","",stat(games.length,"played"),stat(T0.w,"won"),stat(s.lies?`${s.sold}/${s.lies}`:"0","lies believed"),stat(s.calls?round(s.right/s.calls*100)+"%":"-","right calls"))));
- const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();pic.replaceChildren(face_(i));meButton();if(!duel&&!ride&&!net)swap(i)});B.append(row);
+ const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();pic.replaceChildren(face_(i,"",myLook()));meButton();if(!duel&&!ride&&!net){swap(i);meOn=true}});B.append(row);
  if(CARS.length)B.append(el("h3","","Carriage stamps"),stamps());
+ {const D=liarsDay(),K=Object.keys(D.stars).filter(k=>/^\d{4}-\d\d$/.test(k)&&D.stars[k]).sort().reverse();if(K.length)B.append(el("h3","","Postcards"),el("div","cards_","",...K.map(k=>postcard(k,D))))}
  B.append(el("h3","","Who you've played"));
  const ids=[...new Set(games.map(g=>g.o.id).reverse())];
  if(!ids.length)B.append(el("p","","Nobody yet. Finish a 1v1 and it shows up here, with every story you told each other."));
@@ -63,6 +65,8 @@ function render(id){
  cp.onclick=async()=>{const c=await pack();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>cp.textContent="Copied",()=>{inp.value=c;inp.select();cp.textContent="Copy it from the box below"})};
  rs.onclick=async()=>{const ok=await unpack(inp.value);if(ok)openBook();else{note.textContent="That code doesn't look right. Copy the whole thing and try again."}};
  D0.append(note,cp,inp,rs);B.append(D0);
+ if(Object.keys(quiet_()).length){const b=el("button","look","Show the instruction cards again");b.onclick=()=>{store("nst-how",{});b.replaceWith(el("p","","They're back. You'll see one before every game."))};B.append(b)}
+ B.append(news());
 }
 function person_(B,x,id,L,o){
  const back=el("button","back","Back");back.onclick=()=>openBook();const r=tale(L);
@@ -76,13 +80,15 @@ function person_(B,x,id,L,o){
 
 /* --- carrying the card to another phone --- */
 const pipe=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
-async function pack(){let b=enc.encode(JSON.stringify({me:ME,games,cars:BOOK_()})),z=0;if(self.CompressionStream)try{b=await pipe(b,new CompressionStream("deflate-raw"));z=1}catch{}let s="";for(const x of b)s+=String.fromCharCode(x);return"nst"+z+"."+btoa(s)}
+async function pack(){let b=enc.encode(JSON.stringify({me:ME,games,cars:BOOK_(),bank,liars:store("nst-3l")})),z=0;if(self.CompressionStream)try{b=await pipe(b,new CompressionStream("deflate-raw"));z=1}catch{}let s="";for(const x of b)s+=String.fromCharCode(x);return"nst"+z+"."+btoa(s)}
 async function unpack(c){
  try{const m=c.trim().match(/^nst([01])\.(\S+)$/);let b=Uint8Array.from(atob(m[2]),x=>x.charCodeAt(0));if(m[1]=="1")b=await pipe(b,new DecompressionStream("deflate-raw"));const o=JSON.parse(dec.decode(b));if(!/^[a-z2-9]{16}$/.test(o.me.id)||!Array.isArray(o.games))return false;
   Object.assign(ME,{id:o.me.id,n:tidy(o.me.n,12),f:cl(o.me.f|0,0,5),at:+o.me.at||now()});
   if(o.cars&&typeof o.cars=="object"){const B=BOOK_();for(const c of CARS){const x=o.cars[c.id],y=B[c.id];if(x)B[c.id]={best:max(x.best|0,y?.best||0),plays:max(x.plays|0,y?.plays||0),medal:cl(max(x.medal|0,y?.medal||0),0,3),at:+x.at||0}}store("nst-cars",B)}
+  if(o.bank&&typeof o.bank=="object"){const b=o.bank,own=(Array.isArray(b.own)?b.own:[]).filter(x=>typeof x=="string"&&x.length<30);Object.assign(bank,{c:max(bank.c,floor(+b.c||0)),own:[...new Set([...bank.own,...own])].slice(0,99),save:max(bank.save,cl(b.save|0,0,2)),bet:bank.bet||(b.bet&&typeof b.bet=="object"?{k:cl(b.bet.k|0,0,6)}:null)});for(const k of["hat","eyes","view","stamp"])if(!bank[k]&&typeof b[k]=="string")bank[k]=b[k];saveBank();coinButton();pinView();stampStyle()}
+  if(o.liars&&Array.isArray(o.liars.tries)){const a=liarsDay(),b=o.liars;if((b.last|0)>a.last||(b.last|0)==a.last&&(b.streak|0)>a.streak){const S={...a.stars};for(const k in b.stars||{})S[k]=max(S[k]|0,b.stars[k]|0);store("nst-3l",{...a,...(b.n===a.n?{tries:b.tries.slice(0,4),done:b.done?1:0,win:b.win?1:0}:{}),last:b.last|0,streak:b.streak|0,best:max(a.best|0,b.best|0),plays:max(a.plays|0,b.plays|0),wins:max(a.wins|0,b.wins|0),stars:S})}}
   const L=o.games.filter(g=>g&&g.o&&Array.isArray(g.t)).map(g=>({...(carOf(g.m)?{m:g.m}:{}),id:tidy(g.id,20),at:+g.at||0,o:{id:tidy(g.o.id,40),n:tidy(g.o.n,20)||"Someone",f:cl(g.o.f|0,0,5)},a:g.a|0,b:g.b|0,t:g.t.slice(0,20).map(x=>[x[0]?1:0,tidy(x[1],30),x[2]?1:0,x[3]?1:0,x[4]|0,x[5]?1:0])}));
   games=[...L,...games.filter(g=>!L.some(q=>q.id===g.id))].sort((a,b)=>a.at-b.at).slice(-150);store("nst-games",games);saveMe();meButton();return true}catch{return false}
 }
-function meButton(){const b=$("meB");b.replaceChildren(face_(ME.f),el("span","",ME.n||"Your card"));b.setAttribute("aria-label","Your player card and past games")}
-$("meB").onclick=()=>openBook();$("book").addEventListener("click",e=>{if(e.target===$("book"))$("book").close()});meButton();
+function meButton(){const b=$("meB");b.replaceChildren(face_(ME.f,"",myLook()),el("span","",ME.n||"Your card"));b.setAttribute("aria-label","Your player card and past games")}
+$("meB").onclick=()=>openBook();$("book").addEventListener("click",e=>{if(e.target===$("book"))$("book").close()});
