@@ -10,6 +10,30 @@ const VERSIONS=[
 ]
 ],
 [
+"4.10",
+"2026-12-26",
+"He Said \"K\"",
+[
+"A new game for two: He Said \"K\". You both see a text message and choose what it really means",
+"70 texts, half in Hindi (in English letters) and half in English. Hindi texts have the English below",
+"A right answer gets 10 points. If you are both right, the faster player gets 5 more. The last text is double",
+"Play a friend by link, a stranger, or the computer",
+"We decided what each text means. It is only our opinion",
+"It is under More games"
+]
+],
+[
+"4.9",
+"2026-12-26",
+"How to play in 10 seconds",
+[
+"When you join with a friend's link, a 10-second scene shows you how to play. Tap to skip it",
+"It works for Crowd Brain, Rare Find, No Such Thing, Pro mode, parties, Dead Man's Dice and Face the Music",
+"If you watch it, the long train scene before the match becomes short, so nobody waits long",
+"Your friend can see that you are watching how to play"
+]
+],
+[
 "4.8",
 "2026-12-26",
 "Rare Find",
