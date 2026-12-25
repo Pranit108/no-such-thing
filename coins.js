@@ -72,7 +72,6 @@ Object.assign(FX,{
  rich(g,c,a){for(let i=0;i<7;i++){const f=(a*.9+i*.143)%1,x=[-84,70,-58,92,-96,56,80][i],w=abs(cos(a*7+i))*9+1.5;g.save();g.globalAlpha*=sin(f*PI);dot(g,"#c98a16",x,-300+f*170,w+1.5,11.5);dot(g,"#ffc94d",x,-300+f*170,w,9.5);g.restore()}},
  zip(g,c,a){const y=-196+c.my,k=cl(a*3);line(g,"#35123a",9,g=>{g.moveTo(-23,y);g.lineTo(-23+46*k,y)});line(g,"#ffe3a0",2.5,g=>{for(let x=-20;x<-23+46*k;x+=6){g.moveTo(x,y-3.5);g.lineTo(x,y+3.5)}});dot(g,"#ffc94d",-23+46*k,y,6);line(g,"#ffc94d",3.5,g=>{g.moveTo(-23+46*k,y+4);g.lineTo(-23+46*k,y+15)})}
 });
-Object.assign(TUNE,{wink:[784,1047],dizzy:[523,494,466,440],rich:[1319,1568,1319,1568],zip:[880,330]});
 Object.assign(BACK,{wink:["wink","laugh","smug","shock"],dizzy:["laugh","shock","tongue"],rich:["shock","smug","angry"],zip:["laugh","tongue","smug"]});
 const MORE_EMOS=[["wink","Wink"],["dizzy","Dizzy"],["rich","Rich"],["zip","Lips sealed"]];
 

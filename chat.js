@@ -1,10 +1,8 @@
 /* ---------- emotes and chat ---------- */
 /* Your emote plays on your character, which is the one your opponent is looking at. You see it on your own small portrait. */
 const EMOS=[["laugh","Laugh"],["love","Love it"],["shock","Shocked"],["cry","Cry"],["angry","Angry"],["smug","Smug"],["tongue","Tongue out"],["sleep","Bored"]];
-const TUNE={laugh:[660,784,660,784],love:[523,784],shock:[988],cry:[440,392,330],angry:[196,175],smug:[392,523],tongue:[587,440],sleep:[262,220]};
 let lines=[],unread=0,mineAt=-9,mineK="",lastEmo=-9;
 const chatty=()=>!!duel&&duel.mode!="human",myFace=()=>duel.P[0].f;
-const tune=k=>TUNE[k].forEach((f,i)=>tone(f,.13,.1,"triangle",i*.09));
 
 function tools(){
  const on=chatty();$("tools").hidden=!on;shut();notes(on&&!hintDue());if(!on)return;
@@ -20,11 +18,11 @@ function notes(open){$("notes").hidden=!open;$("game").classList.toggle("noted",
 function tray(){const was=!$("tray").hidden;shut();if(!was){$("tray").hidden=false;$("emoB").setAttribute("aria-expanded",true)}}
 
 function emote(k){
- if(t-lastEmo<1)return;lastEmo=t;shut();mineK=k;mineAt=t;tune(k);const c=$("h0").children[0];c.className="";void c.offsetWidth;c.className="boing";
+ if(t-lastEmo<1)return;lastEmo=t;shut();mineK=k;mineAt=t;tune(k,myFace());const c=$("h0").children[0];c.className="";void c.offsetWidth;c.className="boing";
  if(duel.mode=="net"){net.em={i:now(),k};beat(net)}else rivalReacts(k);
 }
 /* the character across the table acts it out */
-function perform(k){if(!EMO[k]||!TUNE[k])return;emo={k,at:t};if(car&&car.emote)car.emote(k);tune(k);const n=[...EMOS,...MORE_EMOS].find(x=>x[0]==k);$("live").textContent=duel.P[1].n+": "+n[1]}
+function perform(k){if(!EMO[k]||!Object.hasOwn(TUNE,k))return;emo={k,at:t};if(car&&car.emote)car.emote(k);tune(k,duel.rival);const n=[...EMOS,...MORE_EMOS].find(x=>x[0]==k);$("live").textContent=duel.P[1].n+": "+n[1]}
 /* redraws your own portrait while your emote plays */
 function mineFrame(){if(mineAt<0)return;const a=t-mineAt,c=$("h0").children[0];if(!duel||a>EMO_T){mineAt=-9;c.className="";if(duel)portrait(c,myFace(),{},"",.9,myLook());return}portrait(c,myFace(),{},mineK,a,myLook())}
 

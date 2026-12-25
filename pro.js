@@ -11,6 +11,9 @@ const subj=it=>own1(it)?"The story":The(it)+it[0];
 /* the three ready-made questions */
 const asks=(it,ask)=>(own1(it)?["When was this?","Where was this?","How do you know?"]:["Where's it from?","What's odd about it?","Who told you?"]).map(q=>[q,"",()=>ask(q=="Who told you?"?"Who told you about it?":q)]);
 
+/* every story gets the same light tidy, typed or borrowed: single spaces, capital letters and a full stop. The words stay as they are */
+const neat=x=>{x=x.replace(/[*\s]+/g," ").trim().replace(/(^|[\s("])i(?=$|[\s,.!?'’])/g,"$1I").replace(/(^|[.!?] )(\p{Ll})(?!\p{Lu})/gu,(m,a,b)=>a+b.toUpperCase());return x&&x.length<OWNMAX&&/[\p{L}\p{M}\p{N})%]$/u.test(x)?x+".":x};
+
 /* its own menu */
 function proPage(){
  home();pro=true;$("line").classList.remove("on");swap(9);
@@ -30,8 +33,9 @@ function proWrite(go,real){
  view(["h2","",real?"Type your true story":"Type your lie"]);
  const i=el("textarea","f own_"),note=el("p","note"),left=el("span","left_"),say=real?"It must be true. Keep it short, and leave something for them to ask.":"Make it sound like it could happen.";
  Object.assign(i,{id:"own",maxLength:OWNMAX,rows:3,placeholder:real?pick(HINTS_):"I once...",autocomplete:"off"});i.setAttribute("aria-label",real?"Your true story":"Your lie");note.textContent=say;
- const count_=()=>{left.textContent=OWNMAX-i.value.length+" letters left"};count_();$("body").append(i,left,note);
- let lent=null;const text=()=>i.value.replace(/[*\s]+/g," ").trim(),fine=()=>text().split(" ").length>2;
+ /* the box grows, so the whole story can be read */
+ const count_=()=>{left.textContent=OWNMAX-i.value.length+" letters left";i.style.height="";if(i.scrollHeight>i.clientHeight+2){i.style.height=i.scrollHeight+4+"px";fit()}};count_();$("body").append(i,left,note);
+ let lent=null;const text=()=>neat(i.value),fine=()=>text().split(" ").length>2;
  const send=()=>go({lie:!real,mine:real,item:[text(),OWN,"","",""],note:lent&&text()==lent[0]?lent[1]:""});
  /* the party clock sends what is there when the time is up */
  i.send=()=>{if(fine())send()};
@@ -49,7 +53,7 @@ const LENT=[
 ["I was in a TV advertisement for biscuits when I was four years old.","It was shown for one month only, in the afternoons."],
 ["My uncle went to the wrong wedding and stayed there for three hours.","He noticed only when he saw the name on the stage."],
 ["I slept on a train and woke up 400 km after my station.","A tea seller woke me up."],
-["Our school closed for two days because a cow would not leave the office.","The cow ate the attendance register."],
+["Our school closed for two days because a cow wouldn't leave the office.","The cow ate the attendance register."],
 ["I won a cooler in a lucky draw, but it had no motor inside.","The draw was at a shop opening."],
 ["My grandmother has the same phone number as a pizza shop, except for one digit.","She takes the orders and tells people to eat at home."],
 ["I once got a haircut in the dark because the power went off in the middle.","One side was shorter for a month."],
@@ -74,7 +78,7 @@ const LENT=[
 ["My dog ran away, and came back two days later with another dog.","We kept both of them."],
 ["I was named after a ceiling fan company for my first two weeks.","My grandfather said no, and they changed it."],
 ["I sent a love letter to the wrong house, and an old man replied.","He corrected my spelling."],
-["I have never eaten a mango in my life.","I don't like the smell."],
+["I've never eaten a mango in my life.","I don't like the smell."],
 ["My photo was in the newspaper because I was sleeping at a cricket match.","I found out from my boss."],
 ["A bird made a nest in my helmet, so I took the bus for a month.","There were three eggs in it."],
 ["I once walked into the wrong classroom and gave the whole exam there.","I got 62 marks in a subject I never studied."],

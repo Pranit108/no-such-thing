@@ -154,7 +154,7 @@ function partyPage(){
 function pDoor(){
  const P=pty,S=P.S;blindTo=0;
  view(["h2","","You're invited",{id:"pd"}],["p","","Opening the party...",{id:"pd2",style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
- buttons([["Join the party","go",()=>brief(isPro()?"proParty":"party",()=>{audio();store("nst-set",set0);P.n=nick();P.f=ME.f;P.in=true;P.born=now();pKeep(P);pBeat(P);pEnter();pRender()},pDoor)]]);pDoorNews();
+ buttons([["Join the party","go",()=>{audio();const S=P.S,h=S?.pl[S.host];const in_=()=>{if(pty!==P)return;store("nst-set",set0);P.n=nick();P.f=ME.f;P.in=true;P.born=now();pKeep(P);pBeat(P);pEnter();pRender()};h?JOIN_.play(S.pro?"proParty":"party",{me:{n:nick(),f:ME.f,lk:myLook()},you:{n:h.n,f:h.f,lk:h.lk}},in_):in_()}]]);pDoorNews();
 }
 function pDoorNews(){
  const S=pty.S;if(!S||!$("pd"))return;const L=S.list.filter(u=>!S.pl[u].away),full=S.list.length>=PMAX&&!S.pl[pty.u];
@@ -320,7 +320,7 @@ function pSeats(){
  });
  box.style.setProperty("--n",max(L.length,5));box.className=L.length>6?"many":"";
 }
-function pEmo(P,u,k){if(!EMO[k]||!TUNE[k])return;P.emo[u]={k,at:t};tune(k);const a=grp.map?.[u];if(a)a.emote(k);if(P.S&&pTurn(P.S)&&P.S.teller===u&&!scene)emo={k,at:t};const e=seatEls[u];if(e){e.firstChild.className="";void e.offsetWidth;e.firstChild.className="boing"}}
+function pEmo(P,u,k){if(!EMO[k]||!Object.hasOwn(TUNE,k))return;P.emo[u]={k,at:t};tune(k,P.S?.pl[u]?.f);const a=grp.map?.[u];if(a)a.emote(k);if(P.S&&pTurn(P.S)&&P.S.teller===u&&!scene)emo={k,at:t};const e=seatEls[u];if(e){e.firstChild.className="";void e.offsetWidth;e.firstChild.className="boing"}}
 /* called on every frame: the clock, and the small portraits that are pulling a face */
 function pFrame(){
  const P=pty;if(!P||!P.in||!P.S)return;const S=P.S,T_=pSecs(S),b=$("ptime").firstChild,on=["tell","ask","ans","vote"].includes(S.ph);$("ptime").hidden=!on;
