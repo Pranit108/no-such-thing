@@ -2,6 +2,13 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.0.1: Simple instructions
+
+2026-12-26
+
+- All the instructions are rewritten in plain, simple English
+- On small phones, the buttons on an instruction card always stay on the screen
+
 ## 4.0: Party mode
 
 2026-12-25

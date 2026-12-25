@@ -40,7 +40,7 @@ function visit(g){g=g||(S.stay?"violin":null);if(g===S.guest)return;S.guest=g;S.
 /* ---------- the ride ---------- */
 function title(){
  S.phase="title";run.safe=true;const n=Object.keys(book().met).length;topbar(el("span","ds","Blind Date Express"));
- view(["p","","Five dates before dark",{id:"who"}],["h2","","Everyone here is hiding something"],["p","","Charm them. If something odd happens, tap them to write it down. When the bell rings, say what they really are.",{style:"margin-top:6px;font-size:17px"}],["p","note",n?`Field guide: ${n} of 11 met.`:"Your field guide is empty."]);
+ view(["p","","Five dates before dark",{id:"who"}],["h2","","Everyone here is hiding something"],["p","","Talk nicely to them. If something strange happens, tap the person to note it down. When the bell rings, say who they really are.",{style:"margin-top:6px;font-size:17px"}],["p","note",n?`Field guide: ${n} of 11 met.`:"Your field guide is empty."]);
  buttons([["Field guide","",guide],["Take a seat","go",()=>{run.safe=false;arrive(0)}]]);
 }
 function guide(){
@@ -90,7 +90,7 @@ function ask(){
  const d=cur_;S.phase="guess";swap(D.tunes&&D.tunes.guess);S.date.actor.mood=S.date.actor.rest="dates_hopeful";
  const L=st.notes.map(id=>D.CLUES[id].note);view(["h2","","What are you, really?"],["p","notes",L.length?"":"You didn't write anything down. Maybe there was nothing to see."]);const p=$("body").lastChild;L.forEach(x=>p.append(el("span","chip",x)));
  $("live").textContent="What are you, really? Your notes: "+(L.join(". ")||"none");
- buttons([...d.options.map(k=>[nm(k),"opt",()=>guess(k)]),...(L.length?[[S.peek?"Look at the guide again":"Check the field guide, 40 points","wide",peek]]:[])],2);
+ buttons([...d.options.map(k=>[nm(k),"opt",()=>guess(k)]),...(L.length?[[S.peek?"Look at the guide again":"See the guide, costs 40 points","wide",peek]]:[])],2);
 }
 /* which suspect is known for what */
 function peek(){
@@ -153,7 +153,7 @@ css(`
 #game[data-car="dates"] .dr{display:flex;gap:8px;margin-top:8px}#game[data-car="dates"] .dr div{position:relative}#game[data-car="dates"] .dr .no canvas{opacity:.45}
 #game[data-car="dates"] .dr b{position:absolute;right:-4px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;display:grid;place-items:center}
 `);
-const ME_=carriage({id:"dates",no:5,name:"Blind Date Express",genre:"Romantic comedy",line:"Five speed dates. Charm them, spot the clues, and guess what they really are before the bell.",
+const ME_=carriage({id:"dates",no:5,name:"Blind Date Express",genre:"Romantic comedy",line:"You go on five short dates. Look for clues, and guess who each person really is.",
  theme:{paper:"#fff3e2",paper2:"#ffdfc9",ink:"#4a1636",hot:"#b8324c",cool:"#17686f",good:"#9fe0c8"},panel:.44,panelMax:.74,
  poster(g,dt){if(D.poster)D.poster(g,dt);else fill(g,"#e8734a",g=>g.rect(-HW,-H,HW*2,H+60))},
  start(r){tk++;for(const k in S)delete S[k];Object.assign(S,{phase:"title",stop:0,hour:0,heart:0,date:null,guest:null});R=r.R;P=D.plan(R);total=0;res=[];cur_=null;st=null;barEl=null;title()},

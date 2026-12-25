@@ -240,7 +240,7 @@ const stars=()=>{const d=el("div","stars5");d.setAttribute("role","img");d.setAt
 /* ================= the show ================= */
 function title(){
  run.safe=true;G=null;O=null;CAL=null;TL=null;V=null;PAD=null;state("solo");S.phase="title";star(0);S.lead=1;mood(S.rival.actor,"showoff");mood(S.me.actor,"listen");topbar();
- const D=el("div","rules"),row=(k,x)=>{const c=cv_(60);lightMark(c,k);D.append(c,el("span","",x))};row("white","They sing faces. Sing them back, on the beat.");row("red","Red light: lie. Laugh becomes Cry. Love becomes Rage.");
+ const D=el("div","rules"),row=(k,x)=>{const c=cv_(60);lightMark(c,k);D.append(c,el("span","",x))};row("white","White light: tap the same faces, in time with the music.");row("red","Red light: tap the opposite. Laugh becomes Cry. Love becomes Rage.");
  view(["h2","","Five acts. Five stars. One hook."]);$("body").append(D);const b=book_(),k=Number.isFinite(b.ear)||Number.isFinite(b.eye);
  buttons([[["Tap along",k?"Set, do it again":"Match your phone"],"",calib],[["On stage","About five minutes"],"go",()=>showStart()]],2);fit();
 }
@@ -299,11 +299,11 @@ function netNext(M=O.M){
  O.shown=n;scoreBar(M.score);if(M.over)return netOver(M);
  const left=ceil_((X.TURNS-M.turns.length+(M.need=="a"?1:0))/2);
  if(M.need=="p"){
-  if(M.who===me){view(["h2","","Your phrase"],["p","",`Play three to eight faces over two bars. Then choose the light ${other()} has to answer it in.`,{style:"margin-top:6px"}],["p","note",`${left} ${left==1?"phrase":"phrases"} left each.`]);buttons([["Count me in","go wide",compose]]);PAD=null;fit()}
-  else netWait(`${other()} is making a phrase`,M.turns.length?"Stretch your face. You'll need all of it.":"They sing first. You answer. White light copy, red light lie, gold light backwards, blackout by ear.");
+  if(M.who===me){view(["h2","","Your phrase"],["p","",`Tap three to eight faces in time with the music. Then choose the light for ${other()}'s answer.`,{style:"margin-top:6px"}],["p","note",`${left} ${left==1?"phrase":"phrases"} left each.`]);buttons([["Count me in","go wide",compose]]);PAD=null;fit()}
+  else netWait(`${other()} is making a phrase`,M.turns.length?"Stretch your face. You'll need all of it.":"They sing first, then you answer. White light: copy. Red light: opposite faces. Gold light: last face first. No light: listen and copy.");
  }else{
   const T_=M.turns[M.turn];
-  if(M.who===me){const L=LIGHTS[T_.light];view(["h2","",`${L.n}`],["p","",T_.light=="red"?`${other()} sings, you lie. Laugh becomes Cry, Love becomes Rage.`:T_.light=="gold"?`${other()} sings, you answer backwards. Last face first.`:T_.light=="black"?`The lights go out. Listen to ${other()}, then sing it back.`:`Copy ${other()}, face for face, on the beat.`,{style:"margin-top:6px"}],["p","note","You hear it once."]);S.light=T_.light;S.lightAt=t;sfx("light",T_.light);buttons([["I'm ready","go wide",()=>netAnswer(T_)]]);PAD=null;fit()}
+  if(M.who===me){const L=LIGHTS[T_.light];view(["h2","",`${L.n}`],["p","",T_.light=="red"?`${other()} sings, and you tap the opposite faces. Laugh becomes Cry, Love becomes Rage.`:T_.light=="gold"?`${other()} sings, and you answer in reverse. Tap the last face first.`:T_.light=="black"?`The lights go out. Listen to ${other()}, then tap the same faces.`:`Tap the same faces as ${other()}, in time with the music.`,{style:"margin-top:6px"}],["p","note","You will hear it only once."]);S.light=T_.light;S.lightAt=t;sfx("light",T_.light);buttons([["I'm ready","go wide",()=>netAnswer(T_)]]);PAD=null;fit()}
   else netWait(`${other()} is answering you`,`Under a ${LIGHTS[T_.light].n.toLowerCase().replace("every light","rainbow")}. Every face they miss is ${X.GIFT} points for you.`);
  }
 }
@@ -320,7 +320,7 @@ function compose(){
 }
 function chooseLight(N){
  S.phase="title";V=null;PAD=null;
- if(N.length<3){view(["h2","","Too shy"],["p","","A phrase needs at least three faces.",{style:"margin-top:6px"}]);buttons([["Again","go wide",compose]]);return fit()}
+ if(N.length<3){view(["h2","","Too shy"],["p","","Please tap at least three faces.",{style:"margin-top:6px"}]);buttons([["Again","go wide",compose]]);return fit()}
  const used=O.M.used[link.role],D=el("div","lights");view(["h2","",`${N.length} faces. Which light?`]);
  for(const k of X.LIGHT){const L=LIGHTS[k],c=cv_(60);lightMark(c,k);const b=el("button","","",c,el("span","",L.n,el("small","",used.includes(k)?"Used":L.head)));b.style.setProperty("--bg",L.c);b.style.setProperty("--fg",L.ink);b.disabled=used.includes(k);b.onclick=()=>{if(!O.busy)return;S.light=k;sfx("light",k);O.busy=false;link.send({k:"p",n:N,l:k})};D.append(b)}
  $("body").append(D);buttons([["Play it again, differently","wide",compose]]);fit();
@@ -373,7 +373,7 @@ function frameAll(g,dt){
  if(PAD&&PAD.box.isConnected){if(PAD.w!==innerWidth+"x"+innerHeight+"x"+ph)sizeDesk();for(let i=0;i<4;i++)if(PAD.dn[i]&&t>PAD.dn[i]){PAD.dn[i]=0;drawPad(i)}drawLane()}else if(PAD)PAD=null;
 }
 const KEYS={d:0,f:1,j:2,k:3,1:0,2:1,3:2,4:3};
-carriage({id:"cabaret",no:4,name:"Face the Music",genre:"Musical",line:"They sing you a row of faces. Sing it back on the beat. When the light turns red, lie.",panel:.43,
+carriage({id:"cabaret",no:4,name:"Face the Music",genre:"Musical",line:"The other singer shows you some faces. Copy them in time with the music. When the light is red, tap the opposite faces.",panel:.43,
  theme:{paper:"#efdcff",paper2:"#fbf3ff",ink:"#2b1157",hot:"#c91566",cool:"#2f49c8",good:"#7ff0b8"},
  poster(g,dt){if(Cabaret.poster)Cabaret.poster(g,dt);else box(g,"#1a0f45",-HW,-H,HW*2,H+60)},
  music:(C,d)=>Cabaret.music(C,d),start(){held=false;P0=0;src="?";title()},frame:frameAll,

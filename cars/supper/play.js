@@ -119,7 +119,7 @@ const idle=()=>{busy=false;S.phase="table";rest();menu()};
 const rest=()=>others((a,k)=>{a.mood=a.rest="wait";a.look=null});
 function menu(){
  if(busy||!G.nb)return;G.nb.classList.toggle("off",K.left<=0);
- const two=G.sel.length===2;acts([[two?"That doesn't add up!":G.sel.length?"Now tap another story":"Tap two that clash",two?"fake":"",two?shout:()=>pen(G.sel.length?`Pick another story about the *${crs(G.sel[0].c)}*.`:"Tap two stories in the same row that *can't both be true*.")],["Accuse","go",accuse]],2);
+ const two=G.sel.length===2;acts([[two?"That doesn't add up!":G.sel.length?"Now tap another one":"Tap two that don't match",two?"fake":"",two?shout:()=>pen(G.sel.length?`Now choose another answer about the *${crs(G.sel[0].c)}*.`:"Tap two answers in the same row that *cannot both be true*.")],["Accuse","go",accuse]],2);
  $("acts").style.gridTemplateColumns="minmax(0,2.300fr) minmax(0,1fr)";
 }
 const pen=s=>talkTo(null,s);
@@ -191,7 +191,7 @@ function shout(){
     said[c][s]=K.truth[c][s];K.lines_[c+s]=y[1];K.owned=1;for(const k of K.keys)if(K.mark[c+k]?.bad)K.mark[c+k]={};K.mark[c+s]={sure:1};paintAll();idle();S.focus=-1;pen(`${Nm(s)} was only being silly. The page is *corrected*. Somebody else is the real liar.`)})}
   if(twice){const l=K.culprit;return beats([{a:l,s:line_("ck"+l,D.CRACK[l]),f(){loud(l,"supper_crack",5);man(l).look=null;others(a=>a.emote("supper_side",3),[l])}}],()=>{idle();S.focus=-1;pen(`Two people say ${nm(l)} wasn't there. *That's no accident.*`)})}
   beats([{a:base[0],s:line_("cl"+base[0],D.CLASH[base[0]])},{a:base[1],s:R2.pick(D.BOTH)+" "+line_("cl"+base[1],D.CLASH[base[1]])}],()=>{
-   busy=true;S.phase="ask";S.focus=-1;pen(K.secret&&!K.owned?"Nobody owned up to anything silly. *This is the big one.* Lean on one of them.":"One of these two is lying. *Lean on one* and see who they name.");
+   busy=true;S.phase="ask";S.focus=-1;pen(K.secret&&!K.owned?"Nobody owned up to anything silly. *This is the big one.* Lean on one of them.":"One of these two is lying. *Press one of them* and see whom they name.");
    acts([...base.map(k=>["Lean on "+nm(k),"",()=>lean(c,k,base)])],2)});
  });
 }
@@ -201,7 +201,7 @@ function lean(c,k,base){
  const s=l&&K.no===0?line_("ck"+k,D.CRACK[k]):w?fillin(line_("ln"+k,D.LEAN[k]),{w:nm(w)}):D.LEANALONE[k][0];
  if(l&&K.no===0){loud(k,"supper_crack",5);sfx("cork")}else{man(k).mood=man(k).rest="supper_alibi"}
  talkTo(man(k),s,()=>later(l&&K.no===0?1.700:1.100,()=>{idle();S.focus=-1;
-  if(K.no===0){const third=K.keys.find(j=>!base.includes(j)&&!said[c][j]&&base.some(b=>said[c][b].with.includes(j)))||K.keys.find(j=>!base.includes(j)&&!said[c][j]);G.hint=third&&K.left>0?{c,k:third}:null;paintAll();pen(l?"That was *not* a normal answer. Ask somebody else who should know, or accuse.":D.TEACH.after)}
+  if(K.no===0){const third=K.keys.find(j=>!base.includes(j)&&!said[c][j]&&base.some(b=>said[c][b].with.includes(j)))||K.keys.find(j=>!base.includes(j)&&!said[c][j]);G.hint=third&&K.left>0?{c,k:third}:null;paintAll();pen(l?"That was *not* a normal answer. Ask someone else who should know, or choose the guilty person.":D.TEACH.after)}
   else if(w&&!said[c][w]&&K.left>0){G.hint={c,k:w};paintAll();G.hint=null}}));
 }
 
@@ -288,7 +288,7 @@ function open(i){
 }
 function play(){
  tokGuard();S.focus=-1;S.phase="table";drawBook();idle();hint();
- pen(K.no===0?D.TEACH.start:K.no===1?"Same rules, five faces: *alone in the galley*, and lying about it. No help from me this time.":"Six faces, and *two* liars. One is guilty. One is only *embarrassed*, and owns up when caught.");
+ pen(K.no===0?D.TEACH.start:K.no===1?"The rules are the same, but now there are five guests. The guilty one was *alone in the galley* and is lying about it. I will not help you this time.":"Now there are six guests, and *two* are lying. One is guilty. The other is only *embarrassed*, and will tell the truth when caught.");
 }
 /* a skipped opening must not come back later */
 const tokGuard=()=>{typing=null;talk=0;todo.length=0;speaker=null};
@@ -301,7 +301,7 @@ function simple(g,dt,S){
 }
 const draw_=(g,dt,S)=>{D.scene?D.scene(g,dt,S):simple(g,dt,S)};
 
-carriage({id:"supper",no:1,name:"The Last Course",genre:"Murder mystery",line:"Everyone tells the truth except the guilty one. Find two stories that can't both be true.",
+carriage({id:"supper",no:1,name:"The Last Course",genre:"Murder mystery",line:"Everyone tells the truth except the guilty person. Find two answers that cannot both be true.",
  theme:{paper:"#fbf1dc",paper2:"#fffaf0",ink:"#1c2f2a",hot:"#9c1f3a",cool:"#1d6152",good:"#e0b252"},panel:.5,panelMax:.66,
  poster:(g,dt)=>D.poster?D.poster(g,dt):fill(g,"#16463c",g=>g.rect(-HW,-H,HW*2,H+60)),
  start(run){R=run.R;R2=seeded("supper-jokes:"+run.seed);bag={};total=0;tally=[];jailed=[];night=D.makeNight(R,D);open(0)},

@@ -111,7 +111,7 @@ function lobby(){
 function visit(key){connect({key,role:1,u:code(),n:"",f:0,rounds:3});visitPage()}
 function visitPage(){
  blindTo=0;
- view(["h2","","You've been challenged",{id:"by"}],["p","","Take turns telling stories, true or invented. Catch the lies and get away with yours.",{id:"vsT",style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
+ view(["h2","","You've been challenged",{id:"by"}],["p","","Take turns to tell stories, true or false. Catch your friend's lies, and don't let them catch yours.",{id:"vsT",style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
  buttons([["Join the match","go",()=>{audio();store("nst-set",set0);const N=net;N.n=nick();N.f=set0.me.f;const go=()=>{if(net!==N)return;N.join=true;keep(N);share(N);beat(N);joining(N)};N.peer?brief(N.mode?N.mode+"_net":"net",go,visitPage):go()}]]);if(net&&net.peer)greet(net);
 }
 const joining=N=>{if(!N.log.length){view(["h2","","You're in"],["p","","",{id:"say",style:"margin-top:8px"}]);$("acts").innerHTML="";N.since=now();lull()}};

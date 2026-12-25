@@ -111,7 +111,7 @@ function shop(tab=tab_,sel=null){
  tab_=tab;const S=sheet("Luggage shop",purse()),tabs=el("div","tabs");tabs.setAttribute("role","tablist");
  for(const k of[...Object.keys(SHELF),"Streak"]){const b=el("button","",k);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===tab);b.onclick=()=>{tone(560,.06,.1);shop(k)};tabs.append(b)}S.append(tabs);
  if(tab=="Streak")return streakShelf(S);
- const L=SHELF[tab];S.append(el("p","note",{Looks:"Your friend sees these in a match of No Such Thing.",Views:"Choose what goes past your window. Tap one you're using to let it change again.",Faces:"New faces for the emote button in 1v1 games.",Stamps:"How the big answer stamp looks on your screen."}[tab]));
+ const L=SHELF[tab];S.append(el("p","note",{Looks:"Your friend sees these in a match of No Such Thing.",Views:"Choose what you see outside the window. Tap your chosen view again to go back to changing views.",Faces:"New faces for the emote button in 1v1 games.",Stamps:"How the big answer stamp looks on your screen."}[tab]));
  const G=el("div","shelf on_"+tab.toLowerCase()),bar=el("div","buybar");
  const show=x=>{pick_=x;for(const b of G.children)b.classList.toggle("sel",b.x===x);bar.replaceChildren();const own=has(x.id),short=x.p-bank.c,b=el("button","buy");
   if(!own){b.append("Buy for ",coin(),String(x.p));b.disabled=short>0;if(short>0){b.className="buy no";b.replaceChildren(`${short} more coins to go`)}b.onclick=()=>{bank.c-=x.p;bank.own.push(x.id);use(x,true);[784,988,1319].forEach((f,i)=>tone(f,.14,.11,"triangle",i*.08));shop(tab,x)}}
@@ -120,14 +120,14 @@ function shop(tab=tab_,sel=null){
   bar.append(el("span","","",el("b","",x.n)),b);bar.hidden=false};
  for(const x of L){const own=has(x.id),b=el("button","it"+(inUse(x)?" on":own?" own":""),"",x.pic(),el("span","",x.n),own?el("small","",inUse(x)?"In use":"Yours"):el("small","","",coin(),String(x.p)));b.x=x;b.onclick=()=>{tone(620,.05,.09);show(x)};G.append(b)}
  S.append(G,bar);bar.hidden=true;if(sel)show(sel);
- S.append(el("p","note","Coins come from Three Liars, matches, solo rides and the carriages. They buy looks, never an advantage."));
+ S.append(el("p","note","You earn coins by playing. Coins only change how things look. They do not help you win."));
 }
 function streakShelf(S){
  const row=(t,d,btn)=>el("div","deal","",el("span","","",el("b","",t),el("small","",d)),btn),B=(txt,ok,f)=>{const b=el("button","buy"+(ok?"":" no"));b.append(...[].concat(txt));b.disabled=!ok;b.onclick=()=>{f();saveBank();coinButton();[784,1047].forEach((f,i)=>tone(f,.13,.1,"triangle",i*.08));shop("Streak")};return b};
  const D=liarsDay();S.append(el("p","streak_","",el("b","",String(liveStreak(D))),el("span","",liveStreak(D)==1?"day in a row at Three Liars":"days in a row at Three Liars")));
- S.append(row("Streak saver",`Covers one missed day by itself. You have ${bank.save} of 2.`,bank.save>1?B("Full",false):B([coin(),"150"],bank.c>=150,()=>{bank.c-=150;bank.save++})));
- S.append(row("Seven-day promise",bank.bet?`Day ${bank.bet.k} of 7. Finish all seven and 100 coins come back.`:"Put in 50. Play Three Liars seven days in a row and get 100 back.",bank.bet?B("Running",false):B([coin(),"50"],bank.c>=50,()=>{bank.c-=50;bank.bet={k:0}})));
- S.append(el("p","note","Every seventh day in a row pays 100 coins, promise or not."),el("h3","","This month's postcard"),postcard(monthKey(today()),D));
+ S.append(row("Streak saver",`If you miss one day, your streak stays safe. You have ${bank.save} of 2.`,bank.save>1?B("Full",false):B([coin(),"150"],bank.c>=150,()=>{bank.c-=150;bank.save++})));
+ S.append(row("Seven-day promise",bank.bet?`Day ${bank.bet.k} of 7. Play all seven days and you get 100 coins.`:"Pay 50 coins. Play Three Liars seven days in a row and you get 100 coins.",bank.bet?B("Running",false):B([coin(),"50"],bank.c>=50,()=>{bank.c-=50;bank.bet={k:0}})));
+ S.append(el("p","note","You also get 100 coins for every seven days in a row, even without the promise."),el("h3","","This month's postcard"),postcard(monthKey(today()),D));
 }
 
 /* --- postcards: stars from the daily puzzle uncover the month's picture --- */

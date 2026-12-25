@@ -62,7 +62,7 @@ async function meetUp(L,q,mate,pk,mode,role){
 /* --- screens --- */
 function strangers(want="any"){
  blindTo=0;if(net)leaveNet();lobbyOn();mood="wait";const L=CARS.filter(c=>c.versus),opts=[{id:"any",name:"Any game"},...L];
- view(["h2","","Play a stranger"],["p","","You see each other's characters, never names. No typing, only faces and ready-made lines.",{style:"margin-top:6px"}]);
+ view(["h2","","Play a stranger"],["p","","You can see each other's characters, but not names. You cannot type messages. You can only send faces and ready-made lines.",{style:"margin-top:6px"}]);
  const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",opts[i].id===want));
  for(const c of opts){const b=el("button","",c.name);b.setAttribute("role","radio");b.onclick=()=>{want=c.id;tone(560,.06,.1);mark()};d.append(b)}mark();
  const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));{const p=orig("small_");p.append(el("i","","needs typing, so it's for friends only"));$("body").append(p)}swap(ME.f);meOn=true;

@@ -218,7 +218,7 @@ const pScreens={
  ask(P,S){
   const n=pName(S,S.teller),it=[S.c.n,S.c.c,"","",""];
   if(S.teller===P.u){mood="wait";return pStory(P,S)}
-  speak(n,claim(who,it),()=>{if(S.asker!==P.u||pMine("ask"))return pNote("");pNote("You get the question. Make it count.");tone(988,.14,.1);
+  speak(n,claim(who,it),()=>{if(S.asker!==P.u||pMine("ask"))return pNote("");pNote("It is your turn to ask a question. Ask a good one.");tone(988,.14,.1);
    const ask=q=>{$("acts").innerHTML="";pAct({ask:q});pNote("")};buttons([["Where's it from?","",()=>ask("Where's it from?")],["What's odd about it?","",()=>ask("What's odd about it?")],["Who told you?","",()=>ask("Who told you about it?")],["Ask your own question","wide",()=>own({item:it},ask)]],3)});
  },
  ans(P,S){

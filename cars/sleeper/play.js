@@ -2,7 +2,7 @@
    S (see data.js and MODES.md) is what the picture reads. One addition: S.black 0..1, the dark in the middle of a tunnel. */
 {(()=>{ /* a room of its own: functions declared in a bare block would leak out and replace the engine's */
 const R_=()=>Sleeper.RULES,sfx=(k,...a)=>{try{return Sleeper.sfx?.[k]?.(...a)}catch(e){console.error("sleeper sound",k,e)}};
-const HOW="Look at the stranger. Go through the tunnel. Look again.";
+const HOW="Look at the person. Go through the tunnel. Then look again.";
 let S={},G=null,P=null,scr=0,pick_=null,mut=null,words=[],late=[],tongue="normal",H_=null,X_=null,asked=false,lastSay="Still them",heldAt=0,goal={light:1,black:0},medal_=0,dawned=false,enc=-1;
 const KEY="nst-sleeper",mem=()=>{const m=store(KEY),o=m&&typeof m=="object"&&!Array.isArray(m)?m:{};return{gentle:typeof o.gentle=="boolean"?o.gentle:calm,found:o.found&&typeof o.found=="object"&&!Array.isArray(o.found)?o.found:{}}};
 const NAME=i=>CH[i].n,twistAt=id=>R_().byId(id);
@@ -74,7 +74,7 @@ function sit(){
  step(()=>{const{who,story,h,look}=H_;S.phase="sit";S.you=youFor(who);S.who=who;seat(who);goal={light:1,black:0};
   const go=()=>{const wild=H_.wild,W={two,empty,notunnel,you,kind};W[wild]?W[wild]():round(0)};
   wait(.7,()=>line(S.actor,Sleeper.WHO[who].st[story].say,()=>{const k=scr;const go1=()=>{if(k===scr)step(go)};
-   if(h==0)$("body").append(el("p","note","Remember the face, the room and the story."));buttons([["I've had a good look","go",go1]]);clock(look+1.500,go1)}))});
+   if(h==0)$("body").append(el("p","note","Remember their face, the room and what they said."));buttons([["I've had a good look","go",go1]]);clock(look+1.500,go1)}))});
 }
 /* black glass, noise, then light. at: called in the dark. then: when the light is back */
 function tunnel(secs,at,then,o={}){
@@ -293,7 +293,7 @@ css(`#game[data-car="sleeper"] #say{font-size:19px;min-height:3.9em}#game[data-c
 #game[data-car="sleeper"] .sl-vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}#game[data-car="sleeper"] .sl-vs>div{border-radius:10px;background:var(--paper2);padding:7px 10px;box-shadow:inset 0 0 0 2px var(--teal);font-size:16px;line-height:1.2}#game[data-car="sleeper"] .sl-vs>div+div{box-shadow:inset 0 0 0 2px var(--tomato)}#game[data-car="sleeper"] .sl-vs small{font-size:14px;opacity:.8}
 #game[data-car="sleeper"] .sl-notes{margin:7px 0 0;padding:0;list-style:none;columns:2;column-gap:14px;max-height:210px;overflow-y:auto;font:400 18px/1.25 "Patrick Hand","Comic Sans MS",cursive}#game[data-car="sleeper"] .sl-notes li{break-inside:avoid;padding:2px 0;border-bottom:1.5px solid #0b223033}
 #game[data-car="sleeper"] .bar{background:#a9bdb0}#game[data-car="sleeper"] #acts .sl-ask{font-size:16px;padding-inline:3px;min-height:60px}`);
-carriage({id:"sleeper",no:2,name:"Not Them",genre:"Horror",line:"After every tunnel, somebody is sitting opposite you. Usually it's the same person.",theme:{paper:"#dfe7d6",paper2:"#eef2e2",ink:"#0b2230",hot:"#a8321f",cool:"#0d5a58",good:"#9fdcc0"},panel:.42,
+carriage({id:"sleeper",no:2,name:"Not Them",genre:"Horror",line:"After every tunnel, someone is sitting in front of you. Most of the time, it is the same person.",theme:{paper:"#dfe7d6",paper2:"#eef2e2",ink:"#0b2230",hot:"#a8321f",cool:"#0d5a58",good:"#9fdcc0"},panel:.42,
  poster(g,dt){Sleeper.poster(g,dt)},
  start(){document.fonts?.load('20px "Patrick Hand"').catch(()=>{});title()},
  frame:frame_,

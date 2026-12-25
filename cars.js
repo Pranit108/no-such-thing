@@ -198,7 +198,7 @@ function finaleNet(o){
 
 /* --- the first carriage is the original game --- */
 {let q=null;const beat=()=>t%9;
-carriage({id:"classic",no:0,classic:true,name:"No Such Thing",genre:"Original mode",line:"Strangers tell you odd things. Some are real, some are lies. Catch the lies, then tell your own.",
+carriage({id:"classic",no:0,classic:true,name:"No Such Thing",genre:"Original mode",line:"Strangers tell you strange things. Some are real and some are lies. Catch the lies, then tell your own.",
  poster(g,dt){
   if(!q){q=actor(CH[0],{mood:"talk"});q.n=0}const b=beat(),n=floor(t/9)%6;if(n!==q.n){q.n=n;q.ch=CH[n]}
   q.talk=b<3.4?1:0;q.mood=b<3.4?"talk":"wait";q.step(dt);const k=calm?(b>4.2&&b<7.6?1:0):cl((b-3.8)/.35)*cl((7.8-b)/.35),r=cl((b-4.7)/.3),o=tun,e=q.e,G={c:1.250,o:.8,mw:33,grin:1,ba:1,bl:-.1,bR:-.1,lid:.3,px:0,py:0,pup:.6,tilt:.13,hy:2},f={...e};for(const i in G)f[i]=mix(e[i],G[i],r);

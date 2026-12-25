@@ -99,7 +99,7 @@ function lookOff(){snd("stare",false);S.stare=null;S.star=null;for(const a of[S.
 const STEP=.25,HOLD=12,FR=54;
 function starTest(done,liveW){
  S.phase="stare";S.at=t;S.stare={at:t,secs:3,mine:true,tell:"none",k:0,twitch:0};const X0=S.net&&HW<300?-HW*.45:0;S.star={x:X0,y:-H*.3,x0:X0,y0:-H*.3,fx:0,fy:-H*.3+FR,on:false,go:null,w:"",worst:0,p:random()*T,done,liveW,asked:t};for(const a of[S.rival.actor,S.me.actor]){a.stare=true;a.mood="saloon_duel"}snd("stare",true);hud_();
- view(["p","q",`${nm()} is staring at you.`],["p","n2","Keep a finger on the star and stay with it for three seconds. Every wobble shows in your eyes."]);buttons([[["Look away","It looks guilty"],"",()=>{if(S.star)starEnd("9".repeat(HOLD))}]]);tellLive(`${nm()} is staring at you. Hold your finger on the star, or press space.`);
+ view(["p","q",`${nm()} is staring at you.`],["p","n2","Keep your finger on the star for three seconds and follow it. If your finger shakes, your eyes will show it."]);buttons([[["Look away","It looks guilty"],"",()=>{if(S.star)starEnd("9".repeat(HOLD))}]]);tellLive(`${nm()} is staring at you. Hold your finger on the star, or press space.`);
 }
 function starEnd(w){const q=S.star;if(!q)return;const f=q.done;lookOff();$("acts").innerHTML="";f(w)}
 function starRun(){
@@ -153,10 +153,10 @@ function result(ev,next,label="Next hand"){
 /* ================= alone, up the ladder ================= */
 function title(){
  run.safe=true;S=null;setTable(Saloon.cast?Saloon.cast.tess:CH[0],"tess","Tess");S.phase="title";topbar();
- view(["h2","","Dead Man's Dice"],["p","q","Five dice each, under a cup. Everybody lies about them. Look them in the eye and see who flinches."],["p","n2",run.beat?`Beat ${run.beat.n}: ${run.beat.score.toLocaleString()} points. Same dice, same outlaws.`:"Five outlaws are waiting. Each has a tell."]);buttons([["The rules","",rules],["Sit down","go",()=>meet(0)]]);
+ view(["h2","","Dead Man's Dice"],["p","q","Each player has five dice hidden under a cup. Everyone lies about their dice. Watch their face to catch the lie."],["p","n2",run.beat?`Beat ${run.beat.n}: ${run.beat.score.toLocaleString()} points. Same dice, same outlaws.`:"You will play five outlaws. Each one gives a small sign when they lie."]);buttons([["The rules","",rules],["Sit down","go",()=>meet(0)]]);
 }
 function rules(){
- view(["h2","","The rules"]);const L=(b,x)=>{const l=el("li");l.append(el("b","",b),x);return l};$("body").append(el("ul","how","",L("Claim. ","Say how many of one face are on the whole table. Each claim must be higher: more dice, or the same number of a higher face."),L("Ones are wild. ","They count as any face."),L("Liar! ","Cups up. If there are fewer, they lose a die. If not, you do."),L("Dead on. ","Exactly that many? Win a die back. If not, lose one."),L("Stare. ","Once a hand. Watch for the twitch.")));buttons([["Sit down","go",()=>meet(0)]]);
+ view(["h2","","The rules"]);const L=(b,x)=>{const l=el("li");l.append(el("b","",b),x);return l};$("body").append(el("ul","how","",L("Claim. ","Say how many dice on the whole table show one number. Each claim must be higher: say more dice, or the same count of a bigger number."),L("Ones are special. ","A 1 (the star) counts as any number."),L("Liar! ","Tap this if their claim is too high. If you are right, they lose a die. If you are wrong, you lose one."),L("Dead on. ","Tap this if their claim is exactly right. If it is, you win back a die. If not, you lose one."),L("Stare. ","Once in each round. If their face twitches, they may be lying.")));buttons([["Sit down","go",()=>meet(0)]]);
 }
 function meet(k){
  run.safe=false;rung=k;const g=RUNGS[k],T=S?S.trophies:[];deads=0;habit={claims:0,lies:0};drills=0;G=Q.fresh({n:[5,g.dice],open:k%2,stake:g.stake||1});setTable(Saloon.cast?Saloon.cast[g.key]:CH[g.stand<0?ME.f:g.stand],g.key,g.s);S.trophies=T;S.rung=k;S.phase="meet";S.enter=t;S.rival.dice=g.dice;G.hand=0;band();hud_();snd("doors");snd("boots",4);
@@ -321,7 +321,7 @@ function netEnd(){
 }
 
 /* ---------- on the train ---------- */
-carriage({id:"saloon",no:3,name:"Dead Man's Dice",genre:"Western",line:"Hide your dice. Lie about them. Stare at them until somebody blinks.",theme:{paper:"#fbe3bd",paper2:"#fff3dc",ink:"#3a1520",hot:"#b3321c",cool:"#14666a",good:"#2aa79b"},
+carriage({id:"saloon",no:3,name:"Dead Man's Dice",genre:"Western",line:"Hide your dice and lie about them. Watch the other player's face to catch their lies.",theme:{paper:"#fbe3bd",paper2:"#fff3dc",ink:"#3a1520",hot:"#b3321c",cool:"#14666a",good:"#2aa79b"},
  get panel(){return h<700?.47:.43},panelMax:.62,music:Saloon.music,
  poster(g,dt){Saloon.poster?Saloon.poster(g,dt):fill(g,"#7d1c25",g=>g.rect(-HW,-H,HW*2,H+60))},
  start(){game++;NS=null;chips=null;S=null;G=null;score=0;usedW=[];handsAll=0;drills=0;rung=0;for(const k of["tess","doc","ma","undertaker"])if(Saloon.cast?.[k])Saloon.cast[k].beaten=false;for(let i=0;i<6;i++)if(Saloon.disguise)Saloon.disguise(CH[i],{stranger:true}).beaten=false;title()},

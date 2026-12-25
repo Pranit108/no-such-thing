@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.0. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.0.1. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 

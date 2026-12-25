@@ -1,6 +1,15 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.0.1",
+"2026-12-26",
+"Simple instructions",
+[
+"All the instructions are rewritten in plain, simple English",
+"On small phones, the buttons on an instruction card always stay on the screen"
+]
+],
+[
 "4.0",
 "2026-12-25",
 "Party mode",

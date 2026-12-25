@@ -345,14 +345,14 @@ BARONACCUSED:"You point at the victim. He snores. It's a strong defence.",
 
 /* ---------- the notebook talks, first case only ---------- */
 TEACH:{
- start:"Tap a square to ask. Whoever did it was *alone in the galley*, and *lies* about it.",
- one:"They always name *everyone* who was in the room.",
- row:"Try somebody else at the *{c}*. Two stories about the same course can clash.",
- clash:"Look along the *{c}*. Two of those can't both be true. Tap both.",
- pair:"Two stories. Can they both be true?",
- after:"One of those two is the liar. A third person can settle it.",
- alone:"Nobody saw {n} at the {c}. That proves nothing. Yet.",
- galley:"{n} *admits* being in the galley, so nobody was alone in there. The {c} is clean.",
- done:"Sure? Then point the finger."}
+ start:"Tap a square to ask a question. The guilty person was *alone in the galley* (the train kitchen), and *lies* about it.",
+ one:"Each guest names *everyone* who was in the room with them.",
+ row:"Now ask someone else about the *{c}*. Their answers may not match.",
+ clash:"Look at the *{c}* row. Two of those answers cannot both be true. Tap both.",
+ pair:"Here are two answers. Can both be true?",
+ after:"One of those two is lying. Ask a third person to find out who.",
+ alone:"Nobody saw {n} at the {c}. But this does not prove anything yet.",
+ galley:"{n} *says* they were in the galley, so nobody was alone there. Nothing happened at the {c}.",
+ done:"Are you sure? Then choose the guilty person."}
 });
 })();
