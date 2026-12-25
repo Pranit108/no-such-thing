@@ -105,5 +105,5 @@ Crowd.peek=()=>S;
 function crowdPage(){
  home();$("line").classList.remove("on");swap(7);const c=carOf("crowd"),go=(id,f)=>()=>{audio();brief(id,f,crowdPage)};$("game").dataset.car="crowd";
  view(["h2","","Crowd Brain"],["p","",c.line,{style:"margin-top:6px;font-size:18px"}]);
- buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite("crowd")}:SITE],[["1v1","vs computer"],"go half",go("crowd",()=>doors(()=>enterCar(c)))],["Back","full",()=>home(true)]],12);
+ buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite("crowd")}:SITE],[["1v1","vs computer"],"go half",go("crowd",()=>enterCar(c))],["Back","full",()=>home(true)]],12);
 }
