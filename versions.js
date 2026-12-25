@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.7",
+"2026-12-26",
+"Crowd Brain",
+[
+"A new quick game for two: Crowd Brain. You both see an easy question and tap the answer you think most people would say",
+"Seven questions, 12 seconds each. The most common answer gets 10 points, and the last question gives double",
+"If you both choose the same answer, the faster player gets 1 extra point",
+"Play a friend by link, a stranger, or the computer. It is under More games",
+"70 questions. We wrote the order of the answers ourselves, so it is our guess and not a real survey"
+]
+],
+[
 "4.5",
 "2026-12-26",
 "Pro mode",

@@ -3,7 +3,7 @@
 let cine=null;
 /* when each shot ends: 0 the train, 1 the corridor, 2 the dark cabin, 3 the light comes on, 4 the window in the tunnel, 5 face to face */
 const CUTS=[2.7,5.9,8.1,10,11.7,13.4];
-const MEETS={"":n=>`${n} has stories to tell. Some are even true.`,saloon:n=>`${n} has five dice and an honest face.`,cabaret:n=>`${n} wants to sing. So do you.`};
+const MEETS={"":n=>`${n} has stories to tell. Some are even true.`,saloon:n=>`${n} has five dice and an honest face.`,cabaret:n=>`${n} wants to sing. So do you.`,crowd:n=>`${n} thinks they know what everyone would say.`};
 /* o: me and you {n,f,lk}, mode, short (a rematch), two (two people on one phone). done() starts the game */
 /* a stranger goes by the character's name here, without the bit of pass number */
 const plain_=p=>({...p,n:p.n.startsWith(shortName(p.f)+" ")&&/ [A-Z0-9]{4}$/.test(p.n)?shortName(p.f):p.n});

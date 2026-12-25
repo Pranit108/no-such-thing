@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.5. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.7. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -25,6 +25,10 @@ Pick what a match is about: India, History, Movies, Money, Places, Wild things, 
 ### Pro mode
 
 No true stories are given. Everyone types their own, true or a lie, up to 140 letters. For a friend by link, a party, or two people on one phone. Anyone stuck for a lie can borrow one and change it.
+
+### Crowd Brain
+
+A quick quiz for two. Both players see an easy question and six answers, and tap the one they think most people would say. Seven questions, closest to the crowd wins. By link, with a stranger, or against the computer. The order of the answers is written by us, not taken from a survey. The questions are in `cars/crowd/data.js`.
 
 ### Three Liars
 

@@ -2,6 +2,16 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.7: Crowd Brain
+
+2026-12-26
+
+- A new quick game for two: Crowd Brain. You both see an easy question and tap the answer you think most people would say
+- Seven questions, 12 seconds each. The most common answer gets 10 points, and the last question gives double
+- If you both choose the same answer, the faster player gets 1 extra point
+- Play a friend by link, a stranger, or the computer. It is under More games
+- 70 questions. We wrote the order of the answers ourselves, so it is our guess and not a real survey
+
 ## 4.5: Pro mode
 
 2026-12-26
