@@ -3,10 +3,10 @@
    It shows only the core of the game: hear a story, ask one question, decide, then tell your own. No clues or tricks */
 const NANA=3;let tutOn=null;
 /* stops the practice round without starting anything */
-function tutOff(){if(!tutOn)return;tutOn=null;tok++;typing=null;talk=0;$("skipT")?.remove();$("stamp").className="";lie=false;nerve="calm";habit="";setTun(false);if($("top").dataset.m=="tut")$("top").dataset.m=""}
+function tutOff(){if(!tutOn)return;tutOn=null;musicSwap(null);tok++;typing=null;talk=0;$("skipT")?.remove();$("stamp").className="";lie=false;nerve="calm";habit="";setTun(false);if($("top").dataset.m=="tut")$("top").dataset.m=""}
 /* leave() is where Skip leads */
 function tut(leave){
- tutOff();audio();tok++;todo.length=0;typing=null;timer=null;emo=null;const T_={};tutOn=T_;
+ tutOff();audio();tok++;todo.length=0;typing=null;timer=null;emo=null;const T_={};tutOn=T_;musicSwap(RIDE_TUNE);
  const out=()=>{if(tutOn!==T_)return;tutOff();mood="idle";leave()};
  const step=(s,f)=>later(s,()=>tutOn===T_&&f()),note=x=>$("body").append(el("p","note",x)),win_=()=>[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.07)),bad=()=>[330,262,196].forEach((f,i)=>tone(f,.2,.13,"triangle",i*.1));
  const stamp=(x,ok)=>{const e=$("stamp");e.textContent=x;e.className="on "+(ok?"y":"n")},tell=(h,p,extra)=>{view(["h2","",h],["p","",p,{style:"margin-top:8px;font-size:18px"}]);if(extra)note(extra);$("live").textContent=[h,p,extra||""].join(" ")};
