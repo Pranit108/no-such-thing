@@ -2,6 +2,13 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.2: A darker night train
+
+2026-12-26
+
+- The scene before a match is longer and scarier: a storm, a dark corridor and a face in the window. About 13 seconds instead of 5
+- You can still tap to skip it, and a rematch only shows the short ending
+
 ## 4.1: India pop culture
 
 2026-12-26

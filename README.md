@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.1. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.2. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -45,7 +45,7 @@ On your turn you can tell the true story you're dealt, tell your own true one, o
 
 In 1v1 against the computer or a friend online, emotes make your character act out a face on the other player's screen, and there is a notepad on the table for passing notes.
 
-Before every game a short card explains how it works, and an online match or a match against the computer opens with a five-second scene in which the two players meet on the train.
+Before every game a short card explains how it works, and an online match or a match against the computer opens with a 13-second scene, with a storm and a dark corridor, in which the two players meet on the train. A tap skips it.
 
 Playing earns coins, which buy looks in the luggage shop: hats, glasses, window views, faces and stamps. Nothing in the shop helps you win.
 
