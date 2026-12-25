@@ -1,6 +1,15 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.2",
+"2026-12-26",
+"A darker night train",
+[
+"The scene before a match is longer and scarier: a storm, a dark corridor and a face in the window",
+"You can still tap to skip it, and a rematch only shows the short ending"
+]
+],
+[
 "4.0.1",
 "2026-12-26",
 "Simple instructions",
