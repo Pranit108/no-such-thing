@@ -1,6 +1,15 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.13",
+"2026-12-26",
+"Ticking clock takes a breath",
+[
+"The Ticking clock music in No Such Thing matches doesn't play all the time now. It builds up, drops and goes silent",
+"It has eight parts, like a heartbeat, slow bells and finger snaps, and the order changes in every match"
+]
+],
+[
 "4.12",
 "2026-12-26",
 "Emotes with sound",

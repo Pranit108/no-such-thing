@@ -2,6 +2,13 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.13: Ticking clock takes a breath
+
+2026-12-26
+
+- The Ticking clock music in No Such Thing matches doesn't play all the time now. It builds up, drops and goes silent
+- It has eight parts, like a heartbeat, slow bells and finger snaps, and the order changes in every match
+
 ## 4.12: Emotes with sound
 
 2026-12-26
