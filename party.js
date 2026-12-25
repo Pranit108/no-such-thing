@@ -210,7 +210,7 @@ const pScreens={
   $("body").querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{S.tp=set0.topic;store("nst-set",set0);pPub(P)}));
   buttons([[["Invite friends","Send the link"],h?"":"go",pInvite],...(h?[[["Start",""],"go",()=>{audio();pStart()}]]:[])]);
  },
- intro(P,S){view(["h2","","All aboard"],["p","","Getting everyone to their seats...",{style:"margin-top:6px"}]);$("acts").innerHTML="";pGroup("lobby");if(P.cutG===S.g)return fit();P.cutG=S.g;pCut(()=>{P.at="";pRender()})},
+ intro(P,S){view(["h2","","All aboard"],["p","","Getting everyone to their seats...",{style:"margin-top:6px"}]);$("acts").innerHTML="";pGroup("lobby");if(P.cutG===S.g)return fit();P.cutG=S.g;played("party",{host:pHost(P),friends:true});pCut(()=>{P.at="";pRender()})},
  tell(P,S){
   if(S.teller===P.u){
    if(P.act?.k===S.g+"."+S.T&&P.act.tell)return pHold("Getting everyone's attention...");

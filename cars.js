@@ -132,7 +132,7 @@ addEventListener("pointerup",()=>{if(!drag)return;const d=drag.dx;drag=null;if(a
 /* starts a mode. o.seed replays an exact ride, o.beat={n:name,score} is a friend's challenge */
 function enterCar(c,o={}){
  leaveCar();tok++;todo.length=0;typing=null;timer=null;duel=null;ride=null;$("stamp").className="";$("top").dataset.m="car";tools();
- car=c;$("game").dataset.car=c.id;run={seed:o.seed||code().slice(0,6),beat:o.beat||null,over:false,versus:false};run.R=seeded(c.id+":"+run.seed);$("acts").style.gridTemplateColumns="";
+ car=c;$("game").dataset.car=c.id;run={seed:o.seed||code().slice(0,6),beat:o.beat||null,over:false,versus:false};run.R=seeded(c.id+":"+run.seed);played(c.id,{once:o.seed=="today"});$("acts").style.gridTemplateColumns="";
  scene=stage((g,dt)=>{c.frame(g,dt)});musicSwap(c.music||null);$("body").innerHTML="";$("acts").innerHTML="";c.start(run);
 }
 

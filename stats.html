@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No Such Thing: your players</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2a0f2e">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Bowlby+One&display=swap">
+<style>
+:root{color-scheme:dark;--plum:#2a0f2e;--ink:#35123a;--paper:#ffd6de;--paper2:#ffe8ec;--tomato:#d3294c;--teal:#0d7672;--gold:#ffc94d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--plum);color:var(--ink);font:600 17px/1.35 Barlow,system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+header{display:flex;align-items:center;gap:12px;color:#ffe8ec}h1{flex:1;font:400 24px/1.1 "Bowlby One",Impact,sans-serif;margin:0}
+h2{font:400 19px/1.1 "Bowlby One",Impact,sans-serif;margin:0 0 10px}p{margin:0}
+button{font:700 16px/1.15 Barlow,system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer;background:var(--paper);color:var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.6;cursor:default}
+section{background:var(--paper);border-radius:20px;padding:18px}
+.big{text-align:center;padding-block:22px}.big b{display:block;font:400 clamp(72px,22vw,120px)/1 "Bowlby One",Impact,sans-serif;color:var(--tomato)}.big span{font-size:20px}
+.new{display:inline-block;margin-top:10px!important;background:var(--teal);color:#fff;border-radius:14px;padding:6px 14px}
+.track{height:16px;border-radius:8px;background:#35123a26;overflow:hidden;margin:16px 0 8px}.track i{display:block;height:100%;border-radius:8px;background:var(--tomato);transition:width .8s}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.three div{background:var(--paper2);border-radius:14px;padding:12px 8px;text-align:center;font-size:15px;line-height:1.2}.three b{display:block;font:400 28px/1.15 "Bowlby One",Impact,sans-serif}
+.lv,.md{list-style:none;margin:0;padding:0;display:grid;gap:8px}.lv li{display:flex;gap:12px;align-items:center;background:var(--paper2);border-radius:14px;padding:10px 14px}.lv b{flex:none;width:62px;font:400 20px/1 "Bowlby One",Impact,sans-serif}.lv span{flex:1}.lv em{flex:none;font-style:normal;font-size:15px}.lv .on{background:var(--ink);color:#fff}.lv .on b{color:var(--gold)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:170px;align-items:end;text-align:center;font-size:14px}.days div{display:grid;grid-template-rows:auto auto auto;align-content:end}.days i{display:block;width:70%;max-width:44px;margin:4px auto 6px;border-radius:4px 4px 0 0;background:var(--tomato)}.days b{font-size:16px}
+.md li{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 2.6em;align-items:center;gap:10px;font-size:16px;line-height:1.15}.md i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--tomato);min-width:2px}.md b{text-align:right}
+.note{font-size:15px;font-weight:500}.dim{color:#ffd6de;font-size:15px;font-weight:500}#msg{background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px}#msg[hidden]{display:none}
+.me{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.me p{flex:1 1 220px}.me button{background:var(--ink);color:#fff}
+@media(min-width:800px){.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}@media(max-width:799px){.two{display:grid;gap:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Your players</h1><button id="again">Refresh</button></header>
+<p id="msg" role="status" hidden></p>
+<section class="big"><b id="n">...</b><span id="nl">people have played your game</span><br><p class="new" id="up" hidden></p><div class="track"><i id="bar" style="width:0"></i></div><p id="next"></p></section>
+<section class="three"><div><b id="v">...</b>visits</div><div><b id="m">...</b>games played</div><div><b id="tg">...</b>with friends or strangers</div></section>
+<div class="two">
+<section><h2>Your levels</h2><ul class="lv" id="lv"></ul></section>
+<section><h2>People playing each day</h2><div class="days" id="days"></div></section>
+</div>
+<section><h2>What they play</h2><ul class="md" id="md"></ul></section>
+<section class="me"><p id="mine"></p><button id="flip"></button></section>
+<p class="dim">Counting starts when this update goes live, so earlier players are not included. One person on two phones counts as two players. The counts are kept on a free service, and someone who reads the game's code could see or change them.</p>
+</main>
+<script>const SITE="https://pranit108.github.io/no-such-thing/",store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{}return null};</script>
+<script src="numbers.js"></script>
+<script>
+const $=id=>document.getElementById(id),el=(tag,cls,txt,...k)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;e.append(...k);return e};
+const LEVELS=[[10,"Post the trailer"],[50,"Buy nosuchthing.app"],[100,"Host a bluffing night with friends"],[500,"Throw a party for the game"],[1000,"You made a real hit"]];
+const MODES={friend:"Play a friend",stranger:"Play a stranger",party:"Party",pro:"Pro mode",solo:"Solo ride",computer:"1v1 vs computer",onephone:"1v1 on one phone",liars:"Three Liars",crowd:"Crowd Brain",rare:"Rare Find",supper:"The Last Course",sleeper:"Not Them",saloon:"Dead Man's Dice",cabaret:"Face the Music",dates:"Blind Date Express"};
+const num=n=>n.toLocaleString("en-IN");
+/* this device is yours, so your own games are left out. The button turns that off */
+if(store("nst-mine")===null)store("nst-mine",1);
+const mine=()=>{const on=!!store("nst-mine");$("mine").textContent=on?"Your own games on this browser are not counted. Open this page once on every phone and computer you test with.":"Your own games on this browser are being counted.";$("flip").textContent=on?"Count me too":"Don't count me"};
+$("flip").onclick=()=>{store("nst-mine",store("nst-mine")?0:1);mine()};mine();
+/* a total nobody has added to yet does not exist there, and that means zero */
+async function read(k){const r=await fetch(`${COUNT}/get/${ROOM_}/${k}`,{credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"});if(r.status==404)return 0;if(!r.ok)throw Error(r.status);const n=(await r.json()).value;if(!Number.isFinite(n))throw Error("bad answer");return n}
+let busy=false,seen=store("nst-mine-seen");
+async function load(){
+ if(busy)return;busy=true;$("again").disabled=true;$("again").textContent="Loading";
+ try{
+  const now=Date.now(),days=[6,5,4,3,2,1,0].map(i=>now-i*864e5),kinds=Object.keys(MODES);
+  /* 25 reads. The service allows 30 in ten seconds */
+  const[p,v,tg,...rest]=await Promise.all([..."players,visits,together".split(","),...days.map(d=>"day-"+dayKey(d)),...kinds.map(k=>"m-"+k)].map(read)),D=rest.slice(0,7),M=rest.slice(7);
+  draw(p,v,tg,days.map((d,i)=>[d,D[i]]),kinds.map((k,i)=>[MODES[k],M[i]]));$("msg").hidden=true;
+ }catch(e){$("msg").textContent=(e.message=="429"?"Too many refreshes. Wait 10 seconds and try again.":"Could not get the numbers. Check your internet and try again.");$("msg").hidden=false}
+ setTimeout(()=>{busy=false;$("again").disabled=false;$("again").textContent="Refresh"},10500);
+}
+function draw(p,v,tg,D,M){
+ $("n").textContent=num(p);$("nl").textContent=p==1?"person has played your game":"people have played your game";$("v").textContent=num(v);$("m").textContent=num(M.reduce((s,x)=>s+x[1],0));$("tg").textContent=num(tg);
+ const up=seen===null?0:p-seen;$("up").hidden=up<1;$("up").textContent=`${num(up)} new since you last looked`;store("nst-mine-seen",p);
+ const i=LEVELS.findIndex(l=>p<l[0]),L=LEVELS[i],from=i>0?LEVELS[i-1][0]:0;$("bar").style.width=(L?(p-from)/(L[0]-from)*100:100)+"%";$("next").textContent=L?`${num(L[0]-p)} more to unlock: ${L[1]}`:"You reached every level!";
+ $("lv").replaceChildren(...LEVELS.map(([n,w])=>el("li",p>=n?"on":"","",el("b","",num(n)),el("span","",w),el("em","",p>=n?"Unlocked":"Locked"))));
+ const top=Math.max(1,...D.map(x=>x[1]));$("days").replaceChildren(...D.map(([d,n],k)=>{const b=el("i");b.style.height=n?Math.max(4,n/top*112)+"px":"2px";return el("div","","",el("b","",num(n)),b,el("span","",k==6?"Today":new Date(d).toLocaleDateString("en-IN",{weekday:"short",timeZone:"Asia/Kolkata"})))}));
+ const R=M.filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=R[0]?.[1];$("md").replaceChildren(...(R.length?R.map(([w,n])=>{const b=el("i");b.style.width=n/mx*100+"%";return el("li","","",el("span","",w),el("div","","",b),el("b","",num(n)))}):[el("li","","No games yet. Send the link to one new person today.")]));if(!R.length)$("md").firstChild.style.display="block";
+}
+$("again").onclick=load;load();
+</script>
+</body>
+</html>

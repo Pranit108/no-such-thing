@@ -43,7 +43,7 @@ function liarsPlay(D){
   /* one at a time, then the count: you never learn which */
   q.forEach((i,k)=>setTimeout(()=>{const b=list.children[i];b.classList.add("ask");tone(220+k*55,.16,.14,"triangle")},calm?0:k*420));
   setTimeout(()=>{
-   D.tries.push(q);const row=tryRow(L,q,D.tries.length-1);row.classList.add("in");past.append(row);
+   D.tries.push(q);if(D.tries.length==1)played("liars");const row=tryRow(L,q,D.tries.length-1);row.classList.add("in");past.append(row);
    (hit==3?[523,659,784,1046]:hit==2?[440,554]:hit?[392,370]:[262,220]).forEach((f,k)=>tone(f,.2,.13,"triangle",k*.09));$("live").textContent=`${hit} of 3 are liars.`;
    if(hit==3||D.tries.length==TRIES){finishDay(D,hit==3);setTimeout(()=>{if($("sheet").open)liarsEnd(D,true)},calm?300:1100)}
    else{store("nst-3l",D);setTimeout(()=>{busy=false;[...list.children].forEach(b=>b.classList.remove("ask"));S.querySelector(".dayno").textContent=`Try ${D.tries.length+1} of ${TRIES}`;paint();note.textContent=["None of these three is a liar. So the other three are all lying!","Only one of these is a liar. Change two.","Two of these are liars. Change one."][hit]},calm?0:380)}
