@@ -1,6 +1,15 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.11",
+"2026-12-26",
+"Borrow a true story",
+[
+"In Pro mode, tap Give me a true story if you can't think of one. Before, you could only borrow a lie",
+"Borrowed lies and borrowed true stories can now sound the same, so it is harder to guess"
+]
+],
+[
 "4.8",
 "2026-12-26",
 "Rare Find",

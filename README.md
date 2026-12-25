@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.8. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.11. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -24,7 +24,7 @@ Pick what a match is about: India, History, Movies, Money, Places, Wild things, 
 
 ### Pro mode
 
-No true stories are given. Everyone types their own, true or a lie, up to 140 letters. For a friend by link, a party, or two people on one phone. Anyone stuck for a lie can borrow one and change it.
+Everyone types their own story, true or a lie, up to 140 letters. For a friend by link, a party, or two people on one phone. Anyone who is stuck can borrow a true story or a lie.
 
 ### Crowd Brain
 

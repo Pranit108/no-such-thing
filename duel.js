@@ -300,7 +300,7 @@ function settle(s,saysReal,next=turn){
   const pl=(win.n=="You"?"You get ":win.n+" gets ")+n+(s.oath?" points, doubled.":" points.");
   view(["h2","",head],["p","",txt+" "+pl,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=head+". "+txt+" "+pl;
   D.turn++;undo=JSON.stringify(D);const last=D.turn>=D.rounds*2&&(D.P[0].pts!=D.P[1].pts||D.extra);
-  if(!s.lie&&!own1(s.item))lookUp(s.item);
+  if(!s.lie){const r=own1(s.item)?realOf(s.item[0]):s.item;if(r)lookUp(r)}
   /* only a doubted, self-written true story can be disputed, by the person who doubted it */
   const can=s.mine&&!s.lie&&!ok&&!b.dis&&(!ai||live&&D.tell),L=[[last?"See who won":"Next turn","go",()=>{if(can&&live)move(net,{k:"ok"});next()}]];
   if(can)L.unshift([["That's not real","Dispute it, once a match"],"",()=>{if(live){move(net,{k:"ok",d:true});next()}else dispute(win,n,b,s.item,next)}]);

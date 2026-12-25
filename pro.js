@@ -1,4 +1,4 @@
-/* ---------- Pro mode: nobody is given a true story, everyone types their own ---------- */
+/* ---------- Pro mode: everyone types their own stories, and can borrow one when they are stuck ---------- */
 /* It works for a friend by link, two people on one phone, and a party. There is no computer version, because the computer has no stories of its own.
    A typed story travels like any other story, with OWN as its kind and the whole text as its name */
 const OWN="a story",OWNMAX=140;
@@ -6,6 +6,11 @@ let pro=false;
 const isPro=()=>pty?.S?!!pty.S.pro:duel?!!duel.pro:pro;
 const own1=it=>it[1]===OWN;
 const clip=x=>x.length>60?x.slice(0,58).trim()+"…":x;
+/* a story from the normal game, told as a sentence. Both true ones and lies can be borrowed this way, so the style gives nothing away */
+const told_=x=>`Have you heard of ${/^The /.test(x[0])?"":the(x)}${x[0]}? It is ${x[1]}. ${x[3]}`;
+const lends=L=>L.filter(x=>told_(x).length<=OWNMAX);
+/* the true story behind a borrowed text, if nobody changed it */
+const realOf=x=>REAL.find(r=>told_(r)===x);
 /* how a result line names a story */
 const subj=it=>own1(it)?"The story":The(it)+it[0];
 /* the three ready-made questions */
@@ -14,7 +19,7 @@ const asks=(it,ask)=>(own1(it)?["When was this?","Where was this?","How do you k
 /* its own menu */
 function proPage(){
  home();pro=true;$("line").classList.remove("on");swap(9);
- view(["p","","The game gives you no true stories here. You type your own: something that really happened, or a lie. Can your friends tell?",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
+ view(["p","","Type your own story: something that really happened, or a lie. Can your friends tell? If you are stuck, the game can give you one.",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
  const go=(id,f)=>()=>{audio();brief(id,f,proPage)};
  buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?go("proNet",()=>invite()):SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?go("proParty",partyPage):SITE],[["1v1","one phone"],"go full",go("proPhone",()=>pickPlayer(0))],["Back","full",()=>home()]],12);
 }
@@ -32,13 +37,16 @@ function proWrite(go,real){
  Object.assign(i,{id:"own",maxLength:OWNMAX,rows:3,placeholder:real?pick(HINTS_):"I once...",autocomplete:"off"});i.setAttribute("aria-label",real?"Your true story":"Your lie");note.textContent=say;
  const count_=()=>{left.textContent=OWNMAX-i.value.length+" letters left"};count_();$("body").append(i,left,note);
  let lent=null;const text=()=>i.value.replace(/[*\s]+/g," ").trim(),fine=()=>text().split(" ").length>2;
- const send=()=>go({lie:!real,mine:real,item:[text(),OWN,"","",""],note:lent&&text()==lent[0]?lent[1]:""});
+ const send=()=>{const same=lent&&text()==lent[0];go({lie:!real,mine:real&&!same,item:[text(),OWN,"","",real&&same?lent[2]:""],note:same?lent[1]:""})};
  /* the party clock sends what is there when the time is up */
  i.send=()=>{if(fine())send()};
  const ok=()=>{if(fine())return send();note.textContent="Write a little more, at least three words.";i.focus()};
  i.oninput=()=>{count_();if(note.textContent!=say&&!lent)note.textContent=say};i.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();ok()}};
  const L=[["Back","",()=>proCard(go)],["Say it","go",ok]];
- if(!real)L.splice(1,0,["Give me a lie","",()=>{lent=fresh(LENT,"nst-pl",1)[0];i.value=lent[0];count_();note.textContent="If they ask: "+lent[1]+" You can change it."}]);
+ /* half of the borrowed lies sound personal, and half sound like the borrowed true stories */
+ const lend=()=>{const x=real?fresh(lends(REAL),"nst-r",1)[0]:random()<.5?fresh(lends(FAKE),"nst-f",1)[0]:null;lent=x?[told_(x),x[2],x[4]||""]:fresh(LENT,"nst-pl",1)[0];
+  i.value=lent[0];count_();note.textContent=(real?"This is true. ":"")+"If they ask: "+lent[1]+(real?"":" You can change it.")};
+ L.splice(1,0,[real?"Give me a true story":"Give me a lie","",lend]);
  buttons(L);i.focus();
 }
 

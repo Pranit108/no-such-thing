@@ -74,7 +74,7 @@ async function hear(N,t,p){
 function move(N,e){N.log.push(clean(e));N.ty=0;keep(N);share(N);moved(N)}
 /* a turn is six moves: claim, ask, answer, call, reveal, ok */
 const teller=(N,i)=>(floor((i-1)/6)+N.g-1)%2;
-const own_=(c,v)=>!v.lie&&(v.mine||!REAL.some(x=>x[0]===c.n));
+const own_=(c,v)=>!v.lie&&(v.mine||!(c.c===OWN?realOf(c.n):REAL.some(x=>x[0]===c.n)));
 /* may the caller of the turn that move i belongs to still dispute it? */
 function disputable(N,i){const j=i-(i-1)%6,[c,,,l,v]=N.log.slice(j,j+5);if(!v||l.real||!own_(c,v))return false;for(let q=j-6;q>0;q-=6)if(N.log[q+5]?.d&&teller(N,q)===teller(N,j))return false;return true}
 /* the teller's phone reveals the truth by itself once the call is in */
