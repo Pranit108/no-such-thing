@@ -4,8 +4,8 @@
    New address: saves what came along, one time only, and never replaces newer things.
    Saved things travel after the # in the link, so they are never sent to a server. */
 (()=>{
-const OLD="https://pranit108.github.io",NEW="https://nosuchthing.vercel.app/",TAG="#moved=",L=localStorage_();
-function localStorage_(){try{return localStorage}catch{return null}}
+const OLD="https://pranit108.github.io",NEW="https://nosuchthing.vercel.app/",TAG="#moved=";
+let L=null;try{L=localStorage}catch{}
 const b64=s=>{let o="";for(const x of new TextEncoder().encode(s))o+=String.fromCharCode(x);return btoa(o).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const un64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),x=>x.charCodeAt(0)));
 
