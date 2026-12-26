@@ -2,7 +2,7 @@
 /* Seven texts, Hindi and English, four meanings each. Both players choose at the same time, in secret. The text is written while three dots move, and the clock starts when it can be read.
    Online it works like Crowd Brain: each text is three moves, the host locks an answer (c, a hash), the guest answers (p), the host opens theirs (o) */
 {(()=>{
-const{PTS,FAST,LONG,SECS,NOTE}=Texts,NONE=-1,DOTS=1.3,ID='#game[data-car="texts"] ';
+const{PTS,FAST,LONG,SECS,OLD,NOTE}=Texts,NONE=-1,DOTS=1.3,ID='#game[data-car="texts"] ';
 css([`.qn{font-size:15px;line-height:1.25;opacity:.9}`,`.bar{margin-top:12px}`,`#acts .tile{font-size:16px;line-height:1.15;min-height:58px}`,
  `.tx{margin:8px 0 0;padding:9px 15px 10px;background:#fff;border-radius:20px 20px 20px 5px;box-shadow:0 2px 0 #0002;width:fit-content;max-width:94%;min-height:44px;font-size:20px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}`,`.tx small{display:block;font-size:14px;font-weight:600;opacity:.75;margin-top:3px}`,`.tx.sm{font-size:16px;padding:6px 13px 7px;min-height:0}`,
  `.tx i{display:inline-block;width:9px;height:9px;margin:10px 5px 2px 0;border-radius:50%;background:var(--ink);animation:txd 1s infinite}`,`.tx i:nth-child(2){animation-delay:.15s}`,`.tx i:nth-child(3){animation-delay:.3s}`,
@@ -11,6 +11,8 @@ css([`.qn{font-size:15px;line-height:1.25;opacity:.9}`,`.bar{margin-top:12px}`,`
 
 /* S: qs the texts, i the one on screen, stage "dots" "ask" "wait" "show" "end", picks[i]=[mine,theirs] with each [meaning number or NONE, milliseconds], L the online link. Meaning 0 is the right one */
 let S=null,A=null;
+/* how long a player has. If the other phone still runs an older version, both get the old, shorter time */
+const secs=()=>S.L&&!S.L.calm?OLD:SECS;
 const live=()=>S&&car?.id=="texts"&&!S.L?.N.left;
 /* four Hindi texts and three English ones, in turn. g is the game number, so a rematch gets new ones */
 const deal=(R,g=0)=>{const h=R.shuf(Texts.HI),e=R.shuf(Texts.EN),nh=Math.ceil(LONG/2),ne=LONG-nh;return Array.from({length:LONG},(_,k)=>k%2?e[(g*ne+(k-1)/2)%e.length]:h[(g*nh+k/2)%h.length])};
@@ -29,13 +31,13 @@ function ask(){
  const d=el("div","tx","",el("i"),el("i"),el("i"));d.setAttribute("aria-label","Typing");top_(q,d);buttons([]);fit();
  later(DOTS,()=>{
   if(!live()||S.i!==i||S.stage!="dots")return;S.stage="ask";S.at=t;mood_("think");tone(880,.07,.12,"triangle");tone(1175,.12,.12,"triangle",.08);
-  top_(q,bubble(q));clock(SECS,()=>choose(NONE));
+  top_(q,bubble(q));clock(secs(),()=>choose(NONE));
   /* the same mixed-up order on both phones */
   buttons(seeded("means"+q.x).shuf([0,1,2,3]).map(k=>[q.a[k],"tile",()=>choose(k)]),2);$("live").textContent=`${q.from}. ${q.was} The text: ${q.x} ${q.en}. What does it really mean?`;
  });
 }
 function choose(k){
- if(!live()||S.stage!="ask")return;timer=null;const ms=min(SECS*1000,round((t-S.at)*1000)),q=S.qs[S.i];S.stage="wait";S.mine=[k,ms];A[0].mood="wait";
+ if(!live()||S.stage!="ask")return;timer=null;const ms=min(secs()*1000,round((t-S.at)*1000)),q=S.qs[S.i];S.stage="wait";S.mine=[k,ms];A[0].mood="wait";
  top_(q,bubble(q));$("body").append(el("p","",k==NONE?"Time's up. You gave no answer.":`You chose: ${q.a[k]}.`,));$("body").lastChild.style.marginTop="9px";
  $("body").append(el("p","note",S.n+" is choosing..."));fit();
  if(S.L)lock(k,ms);
@@ -51,7 +53,7 @@ function show(){
  $("body").append(el("p","qn",q.why));$("body").lastChild.style.marginTop="8px";if(!i)$("body").append(el("p","note",NOTE));
  $("live").textContent=`${h} It means: ${q.a[0]}. ${q.why} You get ${v[0]}, ${n} gets ${v[1]}.`;
  v[0]>=v[1]&&v[0]?[523,784].forEach((f,k)=>tone(f,.16,.12,"triangle",k*.1)):tone(196,.3,.12,"triangle");if(v[0]>v[1])burst({x:-X_(),y:-H*.55,n:16,shape:"star"});
- let gone=false;const go=()=>{if(gone||!live())return;gone=true;S.i++;ask();if(S.L)sync()};buttons([[i==LONG-1?"See who won":"Next text","go",go]]);if(S.L)later(i?9:12,go);
+ let gone=false;const go=()=>{if(gone||!live())return;gone=true;S.i++;ask();if(S.L)sync()};buttons([[i==LONG-1?"See who won":"Next text","go",go]]);if(S.L)later(i?13:16,go);
 }
 function end(){
  S.stage="end";S.pts=null;const[a,b]=total(LONG),n=S.n,head=a>b?"You read people best!":a<b?`${n} reads people best!`:"It's a draw!",text=`You ${a}, ${n} ${b}.`;S.i=LONG-1;bar_(LONG);a==b?mood_("glad"):a>b?mood_("won","caught"):mood_("caught","won");
@@ -86,7 +88,7 @@ async function startNet_(L){
 
 /* --- against the computer: right about three times in five --- */
 function start(r){
- r.safe=true;const f=ME.f,R=r.R,g=R.pick([0,1,2,3,4,5].filter(k=>k!==f)),qs=deal(R),B=qs.map(()=>[R()<.6?0:R.int(1,3),round(3200+R()*5500)]);
+ r.safe=true;const f=ME.f,R=r.R,g=R.pick([0,1,2,3,4,5].filter(k=>k!==f)),qs=deal(R),B=qs.map(()=>[R()<.6?0:R.int(1,3),round(5000+R()*8000)]);
  S={L:null,n:CH[g].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],i:0,stage:"dots",picks:[],at:t,qs,bot:i=>B[i]};cast_(f,g);r.safe=false;ask();
 }
 
@@ -109,7 +111,7 @@ function frame_(g,dt){
  [0,1].forEach(k=>{const X=k?x:-x,r=ready(k);let s=r?"READY":"";if(S.stage=="show"&&S.pts)s="+"+S.pts[k];if(s)word(g,s,X,-26,r?24:36,"#fff",{line:"#2a1147",sx:S.stage=="show"&&!calm?1+.5*exp(-(t-S.at)*6):1})});bits(g,dt);
 }
 let pa=null;
-carriage({id:"texts",no:8,name:'He Said "K"',genre:"Text quiz for two",line:"You see a text message, in Hindi or English. Choose what it really means, faster than the other player.",
+carriage({id:"texts",ready:[LONG+" texts",SECS,OLD],no:8,name:'He Said "K"',genre:"Text quiz for two",line:"You see a text message, in Hindi or English. Choose what it really means, faster than the other player.",
  theme:{paper:"#fde6f1",paper2:"#fff7fb",ink:"#2a1147",hot:"#b3246c",cool:"#5a3bb8",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[9],{mood:"glad"}),actor(CH[6],{mood:"think"})];set(g);players(g,dt,pa,min(.95,H/360));chatB(g,"K",0,-H*.52+(calm?0:sin(t*2)*5),64,"#fff","#2a1147",true)},
  frame:frame_,start,end(){S=null},

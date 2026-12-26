@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://pranit108.github.io/no-such-thing/
 
-Current version: 4.14. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.15. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -93,7 +93,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `coins.js` | Coins, the shop, hats and glasses, and the monthly postcard |
 | `liars.js` | Three Liars, the daily puzzle, and its streak |
 | `cut.js` | The scene before a match |
-| `join.js` | The 10-second how-to-play scene for somebody who opens a link |
+| `join.js` | The 10-second how-to-play scene for somebody who opens a link, and the 5-second scene before a new mode starts |
 | `party.js` | Party mode: the room, the turns, the votes, the group scene and the group chat |
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |

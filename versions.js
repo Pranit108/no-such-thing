@@ -1,13 +1,26 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
-"4.14",
+"4.15",
 "2026-12-26",
 "More music",
 [
 "The main menu has a second tune, Midnight to Mumbai, with strings, sitar and dhol. It takes turns with Full Steam",
 "Crowd Brain has its own music, Hands Up: a game show tune with a disco beat, brass and claps",
-"It doesn't play flat out all the time. The band drops, goes quiet and claps its way back in"
+"Hands Up doesn't play flat out all the time. The band drops, goes quiet and claps its way back in"
+]
+],
+[
+"4.14",
+"2026-12-26",
+"New modes are slower",
+[
+"Crowd Brain, Rare Find and He Said \"K\" now show a 5-second scene of how the game is played, before a game starts. Tap to skip it",
+"After the scene there is an \"I'm ready\" button. With a friend, the match starts when you have both tapped it",
+"You have more time to answer: 20 seconds in Crowd Brain and He Said \"K\", and 45 seconds in Rare Find",
+"The answers stay on the screen longer before the next question",
+"The computer player takes more time to answer",
+"The scene does not play again when you tap Again or Rematch"
 ]
 ],
 [
