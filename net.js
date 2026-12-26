@@ -47,22 +47,23 @@ async function connect(o){
  N.relays=RELAYS.map(x=>relay(x,"nst"+N.u.slice(0,8),topic,(t,p)=>hear(N,t,p),()=>{if(N.relays.some(r=>r.ok)){share(N);beat(N)}lull()}));
  N.tick=setInterval(()=>{beat(N);lull()},4000);keep(N);
 }
-const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0});
+const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0,sl:1});
 async function post(N,t,o,hold){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},N.aes,enc.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);for(const r of N.relays)r.send(t,m,hold)}
 const beat=N=>post(N,"h"+N.role,facts(N));
 const share=N=>post(N,""+N.role,{...facts(N),log:N.log,sent:N.sent},true);
 const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join,sent:N.sent,talk:N.talk,got:N.got,mode:N.mode,pro:N.pro,topic:N.topic,rnd:N.rnd});
 /* never trust the shape of what arrives */
-const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,CH.length-1);return k=="x"?{k,r:e.r?1:0,d:String(e.d||"").slice(0,2400)}:k=="start"?{k,mode:carOf(e.mode)?.versus?e.mode:"",pro:!!e.pro,tp:topicOf(e.tp)?.id||"",u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
+const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,CH.length-1);return k=="x"?{k,r:e.r?1:0,d:String(e.d||"").slice(0,2400)}:k=="start"?{k,mode:carOf(e.mode)?.versus?e.mode:"",pro:!!e.pro,sl:e.sl?1:0,tp:topicOf(e.tp)?.id||"",u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
  :k=="claim"?{k,n:tidy(e.n,e.c===OWN?OWNMAX:30)||"Nameless Thing",c:kindFrom(e.c),h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
  :k=="answer"?{k,a:tidy(e.a,140),oath:!!e.oath,s:cl(e.s|0,0,999),e:cl(e.e|0,0,99)}:k=="call"?{k,real:!!e.real}:k=="ok"?{k,d:!!e.d}:{k:"reveal",lie:!!e.lie,mine:!!e.mine,salt:tidy(e.salt,16),fact:tidy(e.fact,140)}};
 async function hear(N,t,p){
  if(!p.length)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},N.aes,p.slice(12))))}catch{return}
  if(net!==N||!o||o.u===N.u||o.r===N.role)return;
  if(N.role){if(N.host&&N.host!==o.u)return;N.host=o.u}else if(N.log[0]&&N.log[0].u!==o.u){if(o.join&&t[0]=="h")share(N);return}
- const fresh=!N.peer,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;
+ const fresh=!N.peer,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,sl:!!o.sl,mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;
  if(t[0]=="h"){P.at=now();P.bye=!!o.bye}else if(o.bye)P.bye=true;
- if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",mode:N.mode,pro:N.pro,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
+ hostWatch(N);
+ if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",mode:N.mode,pro:N.pro,sl:o.sl?1:0,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
  if(Array.isArray(o.log)&&(o.g>N.g||o.g===N.g&&o.log.length>N.log.length)){
   const begin=o.g>N.g||!N.log.length;P.at=now();N.log=o.log.slice(0,600).map(clean);if(N.rnd&&N.log[0]?.p)for(const p of N.log[0].p)p.n=anon(p);N.g=o.g|0;
   if(N.log[0].u!==N.u&&N.role){const n=P.n;leaveNet(true);return tooLate(n)}
@@ -121,7 +122,12 @@ function tooLate(n){if(cine)cine.end(true);tutOff();view(["h2","","This match is
 function arrived(N){[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.09));const S=N.log[0],m=S.p[N.role],y=S.p[1-N.role];
  /* a guest who has just watched how to play is spared the long scene, and so is the host, so they start together */
  arrive_(N,S,m,y,N.g>1||!!(N.hw||N.peer?.hw))}
-function arrive_(N,S,m,y,short){cut({me:{n:m.n,f:m.f,lk:myLook()},you:{n:y.n,f:y.f,lk:peerLook()},mode:S.mode,topic:S.tp,pro:S.pro,short},()=>{if(net===N)startNet(N)})}
+function arrive_(N,S,m,y,short){cut({me:{n:m.n,f:m.f,lk:myLook()},you:{n:y.n,f:y.f,lk:peerLook()},mode:S.mode,topic:S.tp,pro:S.pro,short},()=>{
+ if(net!==N)return;const id=S.mode+"_go",go=()=>{if(net===N)startNet(N)};
+ /* new modes show five seconds of play first, unless this player has just seen how it works or has played it in this match */
+ N.g>1||N.hw||N.sw||!JOIN_.has(id)?go():JOIN_.play(id,{},go)})}
+/* the player who sent the link watches the short scene while the guest watches the long one, so they are ready together */
+function hostWatch(N){if(N.role||N.log.length||N.sw||cine||!N.peer?.hs||!$("url")||$("dlg").open||!JOIN_.has(N.mode+"_go"))return;const was=scene;N.sw=1;JOIN_.play(N.mode+"_go",{},()=>{scene=was;lull()},()=>N.sw=0)}
 
 /* --- the match --- */
 function startNet(N){

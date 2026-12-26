@@ -1,9 +1,9 @@
 /* ---------- Rare Find: name something right that few people would think of ---------- */
-/* Five questions, 30 seconds each, one answer that counts. The rarer it is, the more points.
+/* Five questions, 45 seconds each, one answer that counts. The rarer it is, the more points.
    Three ways in: the daily five (the same for everyone), 1v1 online, and practice.
    Online, each question is three moves, so that nobody can copy: the host locks an answer (c, a hash), the guest answers (p), the host opens theirs (o) */
 {(()=>{
-const{LONG,SECS,PTS,TIER,COL,NOTE}=Rare,NONE=-1,ID='#game[data-car="rare"] ';
+const{LONG,SECS,OLD,PTS,TIER,COL,NOTE}=Rare,NONE=-1,ID='#game[data-car="rare"] ';
 css([`.qn{font-size:15px;opacity:.85}`,`.bar{margin-top:10px}`,`.f{margin-top:10px}`,`.nope{color:var(--tomato);font-weight:700}`,`.tier{display:inline-block;border-radius:9px;padding:3px 11px;font-size:16px;font-weight:700;color:#14232e}`,
  `.pairs{display:grid;gap:6px;margin-top:9px}`,`.pairs div{display:flex;align-items:center;gap:9px;background:var(--paper2);border-radius:12px;padding:7px 10px;font-size:17px;line-height:1.15}`,`.pairs b{flex:1;overflow-wrap:anywhere}`,`.pairs small{flex:none;width:62px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,`.pairs .tier{flex:none;font-size:14px;padding:2px 8px}`,
  `.cs{display:flex;align-items:center;gap:7px;background:#0b2530e6;border-radius:24px;padding:4px 12px 4px 4px;font:400 20px/1 "Bowlby One",Impact,sans-serif;color:#fff}`,`.cs.r{flex-direction:row-reverse;padding:4px 4px 4px 12px}`,`.cs canvas{width:36px;height:36px;border-radius:50%}`,`.cm{font:700 14px/1.15 Barlow,sans-serif;color:#fff;background:#0b2530e6;border-radius:12px;padding:8px 10px;white-space:nowrap}`].map(x=>ID+x).join("\n"));
@@ -11,6 +11,8 @@ css(`#sheet .rfq{background:var(--paper2);border-radius:14px;padding:10px 12px;d
 
 /* S: kind "day" "solo" "net", qs the questions, i the one on screen, stage "ask" "wait" "show" "end", picks[i]=[mine,theirs] with answer numbers or NONE, till: when the time is up, L the online link */
 let S=null,A=null,bar=null,watch=0;
+/* how long a player has. If the other phone still runs an older version, both get the old, shorter time */
+const secs=()=>S.L&&!S.L.calm?OLD:SECS;
 const live=()=>S&&car?.id=="rare"&&!S.L?.N.left;
 const name_=(q,i)=>i<0?"No answer":Rare.book(q).list[i].n,tier_=(q,i)=>i<0?-1:Rare.book(q).list[i].r;
 const chip=r=>{const e=el("span","tier",r<0?"0 points":`${TIER[r]}, ${PTS[r]}`);e.style.background=r<0?"#d9cdb8":COL[r];return e};
@@ -25,7 +27,7 @@ const tock=()=>{if(live()&&S.stage=="ask"&&now()>S.till)choose(NONE)};
 function setup(o){clearInterval(watch);S=Object.assign({i:0,stage:"load",picks:[],at:t,pts:null},o);watch=setInterval(tock,400)}
 
 function ask(at){
- if(S.i>=LONG)return end();const q=S.qs[S.i];S.stage="ask";S.at=t;S.pts=null;S.till=(at||now())+SECS*1000;top_(S.i);mood_("think");
+ if(S.i>=LONG)return end();const q=S.qs[S.i];S.stage="ask";S.at=t;S.pts=null;S.till=(at||now())+secs()*1000;top_(S.i);mood_("think");
  if(now()>S.till)return choose(NONE);
  view(["p","qn","Rarer answers get more points."],["h2","",q.q]);bar=el("i");const i=el("input","f"),note=el("p","note","One answer only. Think before you send it.");note.setAttribute("aria-live","polite");
  Object.assign(i,{id:"rfa",maxLength:50,placeholder:"Type your answer",autocomplete:"off",autocapitalize:"words",spellcheck:false,enterKeyHint:"send"});i.setAttribute("aria-label","Your answer");$("body").append(el("div","bar","",bar),i,note);
@@ -52,7 +54,7 @@ function show(){
  $("live").textContent=`${h} You: ${name_(q,a)}, ${v[0]} points.${A[1]?` ${n}: ${name_(q,b)}, ${v[1]} points.`:""}`;
  const r=S.tiers[0];r<0?tone(196,.3,.12,"triangle"):[523,659,784,1046].slice(0,r+1).forEach((f,k)=>tone(f,.2,.13,"triangle",k*.1));
  const s=S,go=()=>{if(S!==s||!live()||s.stage!="show"||s.i!==i)return;s.i++;if(s.kind=="day"&&s.i<LONG){s.D.at=now();saveDay(s.D)}if(s.L&&s.i<LONG)s.L.secret={q:s.i,at:now()};ask();if(s.L)sync()};
- buttons([[i==LONG-1?A[1]?"See who won":"See my score":"Next question","go",go]]);if(S.L)later(i?10:13,go);
+ buttons([[i==LONG-1?A[1]?"See who won":"See my score":"Next question","go",go]]);if(S.L)later(i?14:17,go);
 }
 function end(){
  S.stage="end";S.pts=null;S.tiers=null;S.i=LONG-1;clearInterval(watch);const[a,b]=total(LONG),n=S.n;
@@ -143,7 +145,7 @@ function box(g,x,y,s,o,r){
 function counter(g){fill(g,"#7b4528",g=>g.rect(-HW-20,-30,HW*2+40,2000));fill(g,"#a9683c",g=>g.rect(-HW-20,-34,HW*2+40,12));fill(g,"#0002",g=>g.rect(-HW-20,-22,HW*2+40,5))}
 let boomed=null;
 function frame_(g,dt){
- if(!S||!A)return;if(bar){const k=cl((S.till-now())/(SECS*1000));bar.style.transform=`scaleX(${k})`}
+ if(!S||!A)return;if(bar){const k=cl((S.till-now())/(secs()*1000));bar.style.transform=`scaleX(${k})`}
  room(g);lamp(g);const two=A.length>1,x=two?min(HW*.5,190):min(HW*.4,150),sc=min(.95,H/360),shown=S.stage=="show"&&S.tiers,o=shown?calm?1:cl((t-S.at)*3.5):0;
  A.forEach((a,k)=>{a.step(dt);a.draw(g,k?x:-x,-26,sc)});counter(g);
  A.forEach((a,k)=>{const X=two?(k?x-min(74,x*.62):-x+min(74,x*.62)):x*.75,s=two?min(.62,HW/300):min(1.15,H/330),r=shown?S.tiers[k]:-1;box(g,X,-24,s,o,r);
@@ -156,6 +158,7 @@ carriage({id:"rare",no:7,name:"Rare Find",genre:"Quiz of rare answers",line:"Giv
  theme:{paper:"#fdf0d3",paper2:"#fffaf0",ink:"#0f2c38",hot:"#bf4322",cool:"#0f6a78",good:"#8ff0cb"},
  poster(g,dt){pa=pa||actor(CH[8],{mood:"glad"});pa.step(dt);room(g);lamp(g);pa.draw(g,-min(HW*.4,150),-26,min(.95,H/360));counter(g);box(g,min(HW*.36,130),-24,min(1.15,H/330),1,3)},
  frame:frame_,start,end(){clearInterval(watch);S=null;bar=null},
+ intro(r){const D=r.seed=="today"&&dayOf();return!D||!D.done&&!D.at&&!D.ans.length},
  versus:{dare:"We get the same questions. The rarest correct answer wins. Play me at Rare Find:",rounds:false,clean:clean_,start(L){startNet_(L).catch(e=>console.error(e))},sync,signal(d){if(S&&d&&Number.isInteger(d.q))S.theirs=d.q}}
 });
 Rare.peek=()=>S;

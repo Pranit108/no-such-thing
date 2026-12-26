@@ -1,5 +1,5 @@
 /* ---------- Rare Find: the rules, with nothing about the screen ---------- */
-Object.assign(Rare,{LONG:5,SECS:30,PTS:[10,25,50,100],TIER:["Common","Good","Rare","Super rare"],COL:["#b9c4cc","#4fb3ff","#c07bff","#ffc94d"],
+Object.assign(Rare,{LONG:5,SECS:45,OLD:30,PTS:[10,25,50,100],TIER:["Common","Good","Rare","Super rare"],COL:["#b9c4cc","#4fb3ff","#c07bff","#ffc94d"],
  NOTE:"We decided how rare each answer is. It is our guess, not a count of what players said."});
 {(()=>{
 const plain=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/['’.]/g,"").replace(/[^a-z0-9+#]+/g," ").trim().replace(/^the /,"").replace(/^st /,"saint ");

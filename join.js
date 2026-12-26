@@ -27,16 +27,20 @@ const SKY="Name something you see in the sky.",SIT="Name something you can sit o
 const J={
  crowd_net:[
   {h:"Guess what most people say.",p:"You both see one easy question and six answers.",b:()=>stack(ask(SKY),tiles(["Bird","Sun","Aeroplane","Moon","Star","Cloud"],"pop"))},
-  {h:"Tap the top answer.",p:"You have 12 seconds. The most common answer gets 10 points.",b:()=>stack(ask(SKY),tiles(["Bird","Sun","Aeroplane","Moon","Star","Cloud"])),at:[[.9,tap(".jt div","Sun")],[1.8,()=>{for(const[x,n]of[["Sun",10],["Moon",7],["Star",5],["Cloud",3],["Bird",2],["Aeroplane",1]])find(".jt div",x)?.append(el("b","","+"+n));good()}]]},
+  {h:"Tap the top answer.",p:"You have 20 seconds. The most common answer gets 10 points.",b:()=>stack(ask(SKY),tiles(["Bird","Sun","Aeroplane","Moon","Star","Cloud"])),at:[[.9,tap(".jt div","Sun")],[1.8,()=>{for(const[x,n]of[["Sun",10],["Moon",7],["Star",5],["Cloud",3],["Bird",2],["Aeroplane",1]])find(".jt div",x)?.append(el("b","","+"+n));good()}]]},
   {h:"Same answer? Be faster!",p:"The faster player gets 1 extra point. There are seven questions.",b:C=>duo(C,said("Sun"),said("Sun")),at:[[1.1,put(".jw",()=>pts("+11"))],[1.5,put(".jw:last-child",()=>pts("+10","lo"))]]}],
  rare_net:[
-  {h:"Give a correct answer.",p:"Type one answer in 30 seconds. An answer that everyone knows gets only 10 points.",b:()=>stack(ask(SIT),el("div","ji")),at:[...type_(".ji","Chair",.7),[1.7,put(".js",()=>chip("Common, 10","#c9d3da"))]]},
+  {h:"Give a correct answer.",p:"Type one answer in 45 seconds. An answer that everyone knows gets only 10 points.",b:()=>stack(ask(SIT),el("div","ji")),at:[...type_(".ji","Chair",.7),[1.7,put(".js",()=>chip("Common, 10","#c9d3da"))]]},
   {h:"A rare answer wins.",p:"Think of one that few people would say. It can get 25, 50 or 100 points.",b:()=>stack(ask(SIT),el("div","ji")),at:[...type_(".ji","A camel",.5),[1.9,put(".js",()=>chip("Super rare, 100","#ffc94d"))]]},
   {h:"Same answer? No points!",p:"If you both type the same answer, nobody gets points. There are five questions.",b:C=>duo(C,said("Chair"),said("Chair")),at:[[1.2,put(".jw",()=>pts("0","lo"),false)],[1.3,put(".jw:last-child",()=>pts("0","lo"),false)]]}],
  texts_net:[
   {h:"Read the text.",p:"See who sent it, and what happened before. Some texts are in Hindi, with English below.",b:()=>stack(ask("You are going out with your friends again. Your partner writes:"),said("Haan theek hai, tum jao"))},
-  {h:"What does it mean?",p:"Tap what they really mean. You have 12 seconds. A right answer gets 10 points.",b:()=>stack(said("Haan theek hai, tum jao"),tiles(["Have a great time","Please don't go"],"two")),at:[[1.2,tap(".jt div","Please don't go")],[2,put(".js",()=>pts("Right! +10"))]]},
+  {h:"What does it mean?",p:"Tap what they really mean. You have 20 seconds. A right answer gets 10 points.",b:()=>stack(said("Haan theek hai, tum jao"),tiles(["Have a great time","Please don't go"],"two")),at:[[1.2,tap(".jt div","Please don't go")],[2,put(".js",()=>pts("Right! +10"))]]},
   {h:"Both right? Be faster!",p:"The faster player gets 5 extra points. There are seven texts.",b:C=>duo(C,said("Don't go"),said("Don't go")),at:[[1.1,put(".jw",()=>pts("+15"))],[1.5,put(".jw:last-child",()=>pts("+10","lo"))]]}],
+ /* five seconds before a game starts: one picture, one whole turn */
+ crowd_go:[{d:5.4,h:"Pick what most people say.",p:"The most common answer gets 10 points.",b:()=>stack(ask(SKY),tiles(["Bird","Sun","Moon","Star"],"two")),at:[[1.9,tap(".jt div","Sun")],[3,()=>{for(const[x,n]of[["Sun",10],["Moon",7],["Star",5],["Bird",2]])find(".jt div",x)?.append(el("b","","+"+n));good()}]]}],
+ rare_go:[{d:5.6,h:"Type a rare answer.",p:"It must be correct. If few people would say it, you get more points.",b:()=>stack(ask(SIT),el("div","ji")),at:[...type_(".ji","A camel",1.5),[3,put(".js",()=>chip("Super rare, 100","#ffc94d"))]]}],
+ texts_go:[{d:5.6,h:"What do they really mean?",p:"Read the text. Tap the real meaning to get 10 points.",b:()=>stack(said("Haan theek hai, tum jao"),el("div","jq","In English: \"Yes, okay, you go\""),tiles(["Have a great time","Please don't go"],"two")),at:[[2.3,tap(".jt div","Please don't go")],[3.3,put(".js",()=>pts("Right! +10"))]]}],
  saloon_net:[
   {h:"Hide your dice.",p:"You each have five dice. You can see only your own.",b:C=>duo(C,dice(["4","2","4","★","6"]),dice(["?","?","?","?","?"],"hid"))},
   {h:"Say a number.",p:"How many dice on the table show a 4? Each time, go higher. A ★ counts as any number.",b:C=>duo(C,el("div"),el("div")),at:[[.6,put(".jw",()=>said("Three 4s"))],[1.6,put(".jw:last-child",()=>said("Five 4s!"))]]},
@@ -47,16 +51,17 @@ const J={
   {h:"Red light: the opposite.",p:"Laugh becomes Cry. Love becomes Rage.",b:()=>stack(el("div","jl red"),tiles(["Laugh","Cry","Love","Rage"],"two")),at:[[1,tap(".jt div","Cry")],[1.8,tap(".jt div","Rage")]]}],
  net:tale(false),proNet:tale(true),party:crowd_(false),proParty:crowd_(true)};
 /* the lines are read out one after the other for a screen reader, because a picture changes on its own */
-function play(id,o,done){
+/* cutOff runs instead of done when something else ends the scene early */
+function play(id,o,done,cutOff){
  const L=J[id];if(!L)return done(0);if(cine)cine.end(true);if($("dlg").open)$("dlg").close();
  const G=$("game"),D=$("cine"),big=el("h1"),sub=el("p"),stage=el("div");stage.id="jstage";
  const C={...o,at:t,shot:-1,did:0,car:G.dataset.car};
- C.end=quick=>{if(cine!==C)return;cine=null;removeEventListener("keydown",key,true);G.classList.remove("cine");D.classList.remove("join");D.hidden=true;D.onclick=null;D.replaceChildren();scene=null;if(C.car)G.dataset.car=C.car;size();if(!quick)done(t-C.at)};
+ C.end=quick=>{if(cine!==C)return;cine=null;removeEventListener("keydown",key,true);G.classList.remove("cine");D.classList.remove("join");D.hidden=true;D.onclick=null;D.replaceChildren();scene=null;if(C.car)G.dataset.car=C.car;size();quick?cutOff?.():done(t-C.at)};
  const key=e=>{if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();C.end()}};addEventListener("keydown",key,true);
- cine=C;delete G.dataset.car;const dots=el("div","jdots","",...L.map(()=>el("i")));
+ cine=C;delete G.dataset.car;const dots=el("div","jdots","",...(L.length>1?L.map(()=>el("i")):[]));
  D.replaceChildren(stage,el("div","words","",big,sub),dots,el("span","skip","Tap to skip"));D.classList.add("join");D.removeAttribute("data-shot");D.hidden=false;D.onclick=()=>C.end();G.classList.add("cine");
  scene={frame:g=>{
-  let s=t-C.at,k=0;while(k<L.length&&s>=LEN[k])s-=LEN[k++];
+  let s=t-C.at,k=0;while(k<L.length&&s>=(L[k].d||LEN[k]))s-=L[k].d||LEN[k],k++;
   back(g);if(k>=L.length)return C.end();
   if(k!==C.shot){C.shot=k;C.did=0;const x=L[k];stage.replaceChildren(x.b(C));say2({big,sub},x.h,x.p);[...dots.children].forEach((d,i)=>d.className=i<k?"was":i==k?"now":"");hiss(.35,.08,900,.7,"bandpass",0,300)}
   const A_=L[k].at||[];while(C.did<A_.length&&s>=A_[C.did][0])A_[C.did++][1]();

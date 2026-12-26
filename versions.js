@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.14",
+"2026-12-26",
+"New modes are slower",
+[
+"Crowd Brain, Rare Find and He Said \"K\" now show a 5-second scene of how the game is played, before a game starts. Tap to skip it",
+"You have more time to answer: 20 seconds in Crowd Brain and He Said \"K\", and 45 seconds in Rare Find",
+"The answers stay on the screen longer before the next question",
+"The computer player takes more time to answer",
+"The scene does not play again when you tap Again or Rematch"
+]
+],
+[
 "4.13",
 "2026-12-26",
 "Ticking clock takes a breath",

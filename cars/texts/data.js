@@ -2,7 +2,7 @@
 /* One text a line: who sent it | what happened before | the text | plain English of a Hindi text (empty for English) | what it really means | three wrong meanings | why.
    We decided what each text means. It is our opinion, so the game must never call it a fact or a survey.
    Some texts mean exactly what they say, so that "they are angry" is not always the answer. No real people, nothing rude. */
-const Texts={PTS:10,FAST:5,LONG:7,SECS:12,NOTE:"We decided what each text means. It is only our opinion. Your people may be different!"};
+const Texts={PTS:10,FAST:5,LONG:7,SECS:20,OLD:12,NOTE:"We decided what each text means. It is only our opinion. Your people may be different!"};
 {const read=(s,hi)=>s.trim().split("\n").map(l=>{const[from,was,x,en,...r]=l.split("|");return{from,was,x,en,a:r.slice(0,4),why:r[4],hi}});
 Texts.HI=read(`Your partner|You said you are going out with your friends again.|Haan theek hai, tum jao|Yes okay, you go|Please don't go|Have a great time|I am going to sleep|Take me with you next week|"You go" is a test. The right answer was to stay.
 Your mother|You said you will eat outside tonight.|Haan haan, bahar ka hi khao|Yes yes, eat only outside food|I already cooked for you|Bring some for me too|Outside food is healthy|I am going out too|The dinner is already on the table, and it is looking at you.
