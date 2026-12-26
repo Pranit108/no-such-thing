@@ -2,6 +2,33 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.16: A new, shorter link
+
+2026-12-26
+
+- The game has a new link: nosuchthing.vercel.app
+- The old link still works and takes you to the new one. Your coins, hats, streaks and past games come with you
+- Old invite links still open the right match
+
+## 4.15: More music
+
+2026-12-26
+
+- The main menu has a second tune, Midnight to Mumbai, with strings, sitar and dhol. It takes turns with Full Steam
+- Crowd Brain has its own music, Hands Up: a game show tune with a disco beat, brass and claps
+- Hands Up doesn't play flat out all the time. The band drops, goes quiet and claps its way back in
+
+## 4.14: New modes are slower
+
+2026-12-26
+
+- Crowd Brain, Rare Find and He Said "K" now show a 5-second scene of how the game is played, before a game starts. Tap to skip it
+- After the scene there is an "I'm ready" button. With a friend, the match starts when you have both tapped it
+- You have more time to answer: 20 seconds in Crowd Brain and He Said "K", and 45 seconds in Rare Find
+- The answers stay on the screen longer before the next question
+- The computer player takes more time to answer
+- The scene does not play again when you tap Again or Rematch
+
 ## 4.13: Ticking clock takes a breath
 
 2026-12-26

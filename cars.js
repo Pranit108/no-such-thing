@@ -133,7 +133,16 @@ addEventListener("pointerup",()=>{if(!drag)return;const d=drag.dx;drag=null;if(a
 function enterCar(c,o={}){
  leaveCar();tok++;todo.length=0;typing=null;timer=null;duel=null;ride=null;$("stamp").className="";$("top").dataset.m="car";tools();
  car=c;$("game").dataset.car=c.id;run={seed:o.seed||code().slice(0,6),beat:o.beat||null,over:false,versus:false};run.R=seeded(c.id+":"+run.seed);$("acts").style.gridTemplateColumns="";
- scene=stage((g,dt)=>{c.frame(g,dt)});musicSwap(c.music||null);$("body").innerHTML="";$("acts").innerHTML="";c.start(run);
+ scene=stage((g,dt)=>{c.frame(g,dt)});musicSwap(c.music||null);$("body").innerHTML="";$("acts").innerHTML="";
+ /* a mode with an opening scene shows it before the first question, but not when you play again */
+ const r=run,go=()=>{if(car===c&&run===r){scene=stage((g,dt)=>c.frame(g,dt));c.start(r)}};
+ o.again||!JOIN_.has(c.id+"_go")||c.intro&&!c.intro(r)?c.start(r):JOIN_.play(c.id+"_go",{},()=>{if(car===c&&run===r)readyPage(c,true,go)});
+}
+/* the last stop before a new mode starts: nothing runs until the player says so. slow: the longer time to answer */
+function readyPage(c,slow,go){
+ scene=stage((g,dt)=>c.poster(g,dt));const[n,s,old]=c.ready;
+ view(["h2","","Are you ready?"],["p","",`${c.name}: ${n}. You have ${slow?s:old} seconds for each one.`,{style:"margin-top:8px",id:"rdy"}]);
+ buttons([["Menu","",home],["I'm ready","go",()=>{audio();go()}]]);$("acts").style.gridTemplateColumns="minmax(0,1fr) minmax(0,2fr)";$("live").textContent="Are you ready? "+$("rdy").textContent;fit();
 }
 
 /* --- the end of a ride --- */
@@ -146,7 +155,7 @@ function finale(o){
  {const p=pay(5+10*(o.medal||0));if(p)$("body").append(paid(p,"for the ride"))}
  if(r.beat){const d=sc-r.beat.score;$("body").append(el("p","note",d>0?`You beat ${r.beat.n} by ${d.toLocaleString()}.`:d<0?`${r.beat.n} is still ahead by ${(-d).toLocaleString()}.`:`Dead level with ${r.beat.n}.`))}
  $("live").textContent=`${o.head}. ${o.text} ${sc} points.`;if(o.win)[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
- const again=o.again||(()=>doors(()=>enterCar(c)));
+ const again=o.again||(()=>doors(()=>enterCar(c,{again:true})));
  buttons([[["Challenge a friend","Same ride, beat your score"],"wide pal",b=>dare(c,r.seed,sc,b,o.share)],["Train","",()=>doors(()=>carriages(CARS.indexOf(c)))],["Again","go",again]],2);
 }
 /* a link that carries the exact ride and the score to beat. Nothing is sent anywhere until they share it */
@@ -173,7 +182,7 @@ function startCarNet(N){
  duel={mode:"net",car:c.id,id:N.key.slice(0,8)+"."+N.g,log:[],rounds:S.rounds,turn:0,rival:o.f,P:[{n:"You",f:S.p[N.role].f},{n:o.n,f:o.f,id:o.id}]};for(const p of duel.P)blank(p);
  Object.assign(N,{want:0,over:false,sigSeen:N.sigSeen||0});$("top").dataset.m="car";$("line").classList.remove("on");
  const read=e=>{try{return c.versus.clean(JSON.parse(e.d))}catch{return null}};
- link={N,role:N.role,g:N.g,rounds:S.rounds,names:["You",o.n],faces:[S.p[N.role].f,o.f],seed:N.key.slice(0,6)+N.g,
+ link={N,role:N.role,g:N.g,calm:!!S.sl,rounds:S.rounds,names:["You",o.n],faces:[S.p[N.role].f,o.f],seed:N.key.slice(0,6)+N.g,
   /* every move so far, oldest first: {r:role,d:data} */
   get moves(){return N.log.slice(1).map(e=>({r:e.r,d:read(e)})).filter(m=>m.d)},
   send(d){if(net!==N)return;N.log.push(clean({k:"x",r:N.role,d:JSON.stringify(d)}));keep(N);share(N);c.versus.sync(link)},

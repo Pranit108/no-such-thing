@@ -2,13 +2,15 @@
 /* Seven quick questions, six answers each. Both players choose at the same time, in secret.
    Online, each question is three moves, so that nobody can copy: the host locks an answer (c, a hash), the guest answers (p), the host opens theirs (o) */
 {(()=>{
-const{PTS,LONG,SECS,NOTE}=Crowd,NONE=-1,ID='#game[data-car="crowd"] ';
+const{PTS,LONG,SECS,OLD,NOTE}=Crowd,NONE=-1,ID='#game[data-car="crowd"] ';
 css([`.qn{font-size:15px;opacity:.85}`,`.bar{margin-top:12px}`,`#acts .tile{font-size:17px;min-height:54px}`,`#acts .tile.mine_{background:var(--ink);color:#fff}`,
  `.cbr{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}`,`.cbr li{display:flex;align-items:center;gap:9px;min-height:32px;padding:2px 10px 2px 4px;border-radius:10px;background:var(--paper2);font-size:16px;line-height:1.15}`,`.cbr li.on{box-shadow:inset 0 0 0 2px var(--ink)}`,`.cbr li>b{flex:none;width:26px;height:26px;border-radius:8px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}`,`.cbr li>span{flex:1}`,`.cbr em{font-style:normal;font-weight:700;font-size:14px;border-radius:8px;padding:2px 8px;color:#fff;background:var(--teal);max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`,`.cbr em.r{background:var(--tomato)}`,`.cbr i{font-style:normal;font-weight:700;font-size:14px;min-width:20px;text-align:right}`,
  `.cs{display:flex;align-items:center;gap:7px;background:#141a45e6;border-radius:24px;padding:4px 12px 4px 4px;font:400 20px/1 "Bowlby One",Impact,sans-serif;color:#fff}`,`.cs.r{flex-direction:row-reverse;padding:4px 4px 4px 12px}`,`.cs canvas{width:36px;height:36px;border-radius:50%}`,`.cm{font:700 14px/1.15 Barlow,sans-serif;color:#fff;background:#141a45e6;border-radius:12px;padding:8px 10px;white-space:nowrap}`].map(x=>ID+x).join("\n"));
 
 /* S: qs the questions, i the one on screen, stage "ask" "wait" "show" "end", picks[i]=[mine,theirs] with each [answer number or NONE, milliseconds], L the online link */
 let S=null,A=null;
+/* how long a player has. If the other phone still runs an older version, both get the old, shorter time */
+const secs=()=>S.L&&!S.L.calm?OLD:SECS;
 const live=()=>S&&car?.id=="crowd"&&!S.L?.N.left;
 const deal=(R,from=0)=>{const n=Crowd.Q.length,L=R.shuf([...Array(n).keys()]);return Array.from({length:LONG},(_,k)=>Crowd.Q[L[(from+k)%n]])};
 const cast_=(f,g)=>{const mk=(c,L)=>actor(L?worn(c,L):c,{mood:"idle",rest:"idle"});A=[mk(CH[f],myLook()),mk(CH[g],S.L?peerLook():null)]};
@@ -20,12 +22,12 @@ function bar_(n){const s=total(n),mk=(k,r)=>el("div","cs"+r,"",mug(A[k].ch,k?"#f
 
 function ask(){
  if(S.i>=LONG)return end();const q=S.qs[S.i],i=S.i;S.stage="ask";S.at=t;S.pts=null;bar_(i);mood_("think");
- view(["p","qn",i==LONG-1?"Last question. Double points!":"What will most people say?"],["h2","",q.q]);clock(SECS,()=>choose(NONE));
+ view(["p","qn",i==LONG-1?"Last question. Double points!":"What will most people say?"],["h2","",q.q]);clock(secs(),()=>choose(NONE));
  /* the same mixed-up order on both phones */
  const order=seeded("tiles"+q.q).shuf([0,1,2,3,4,5]);buttons(order.map(k=>[q.a[k],"tile",()=>choose(k)]),2);$("live").textContent=q.q;
 }
 function choose(k){
- if(!live()||S.stage!="ask")return;timer=null;const ms=min(SECS*1000,round((t-S.at)*1000));S.stage="wait";S.mine=[k,ms];A[0].mood="wait";
+ if(!live()||S.stage!="ask")return;timer=null;const ms=min(secs()*1000,round((t-S.at)*1000));S.stage="wait";S.mine=[k,ms];A[0].mood="wait";
  view(["p","qn","What will most people say?"],["h2","",S.qs[S.i].q],["p","",k==NONE?"Time's up. You gave no answer.":"You chose: "+S.qs[S.i].a[k]+".",{style:"margin-top:8px"}]);
  if(S.L){$("body").append(el("p","note",S.L.names[1]+" is choosing...",));fit();lock(k,ms)}
  else{const b=S.bot(S.i),left=b[1]/1000-(t-S.at);$("body").append(el("p","note",S.n+" is choosing..."));fit();later(max(.5,left),()=>{S.picks[S.i]=[S.mine,b];show()})}
@@ -38,7 +40,7 @@ function show(){
  $("body").append(el("ol","cbr","",...q.a.map((s,k)=>{const l=el("li",k==a[0]||k==b[0]?"on":"","",el("b","",String(k+1)),el("span","",s));if(k==a[0])l.append(el("em","","You"));if(k==b[0])l.append(el("em","r",n));l.append(el("i","","+"+PTS[k]*x));return l})));
  if(!i)$("body").append(el("p","note",NOTE));$("live").textContent=`${h} The top answer is ${q.a[0]}. You get ${v[0]}, ${n} gets ${v[1]}.`;
  v[0]>=v[1]?[523,784].forEach((f,k)=>tone(f,.16,.12,"triangle",k*.1)):tone(196,.3,.12,"triangle");if(v[0]>v[1])burst({x:-HW*.46,y:-H*.55,n:16,shape:"star"});
- let gone=false;const go=()=>{if(gone||!live())return;gone=true;S.i++;ask();if(S.L)sync()};buttons([[i==LONG-1?"See who won":"Next question","go",go]]);if(S.L)later(i?8:11,go);
+ let gone=false;const go=()=>{if(gone||!live())return;gone=true;S.i++;ask();if(S.L)sync()};buttons([[i==LONG-1?"See who won":"Next question","go",go]]);if(S.L)later(i?12:15,go);
 }
 function end(){
  S.stage="end";S.pts=null;const[a,b]=total(LONG),n=S.n,head=a>b?"You know the crowd!":a<b?`${n} knows the crowd!`:"It's a draw!",text=`You ${a}, ${n} ${b}.`;S.i=LONG-1;bar_(LONG);a==b?mood_("glad"):a>b?mood_("won","caught"):mood_("caught","won");
@@ -73,7 +75,7 @@ async function startNet_(L){
 
 /* --- against the computer --- */
 function start(r){
- r.safe=true;const f=ME.f,R=r.R,g=R.pick([0,1,2,3,4,5].filter(k=>k!==f)),qs=deal(R),B=qs.map(()=>{const x=R();return[[.34,.58,.74,.86,.94,1].findIndex(p=>x<p),round(2000+R()*5000)]});
+ r.safe=true;const f=ME.f,R=r.R,g=R.pick([0,1,2,3,4,5].filter(k=>k!==f)),qs=deal(R),B=qs.map(()=>{const x=R();return[[.34,.58,.74,.86,.94,1].findIndex(p=>x<p),round(4000+R()*7500)]});
  S={L:null,n:CH[g].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],i:0,stage:"ask",picks:[],at:t,qs,bot:i=>B[i]};cast_(f,g);r.safe=false;ask();
 }
 
@@ -93,10 +95,10 @@ function frame_(g,dt){
  [0,1].forEach(k=>{const X=k?x:-x,ready=S.stage=="wait"?!k||S.L&&S.theirs===S.i:S.stage=="ask"&&k&&S.L&&S.theirs===S.i;let s=ready?"READY":"";if(S.stage=="show"&&S.pts)s="+"+S.pts[k];if(s)word(g,s,X,-26,s=="READY"?24:36,"#fff",{line:"#141a45",sx:S.stage=="show"&&!calm?1+.5*exp(-(t-S.at)*6):1})});bits(g,dt);
 }
 let pa=null;
-carriage({id:"crowd",no:6,name:"Crowd Brain",genre:"Quick quiz for two",line:"Easy questions. Guess the answer most people would say. You don't need to know anything.",
+carriage({id:"crowd",ready:[LONG+" questions",SECS,OLD],no:6,name:"Crowd Brain",genre:"Quick quiz for two",line:"Easy questions. Guess the answer most people would say. You don't need to know anything.",
  theme:{paper:"#fff0c2",paper2:"#fffaf0",ink:"#1d2350",hot:"#d3294c",cool:"#0d7672",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[7],{mood:"think"}),actor(CH[10],{mood:"glad"})];set(g);players(g,dt,pa,min(.95,H/360));word(g,"?",0,-H*.5,90,"#ffe14a",{line:"#141a45",r:calm?0:sin(t*2)*.12})},
- frame:frame_,start,end(){S=null},
+ frame:frame_,music:Crowd.music,start,end(){S=null},
  versus:{dare:"Easy questions, no knowledge needed. Can you guess what most people say? Play me at Crowd Brain:",rounds:false,clean:clean_,start(L){startNet_(L).catch(e=>console.error(e))},sync,signal(d){if(S&&d&&Number.isInteger(d.q))S.theirs=d.q}}
 });
 Crowd.peek=()=>S;

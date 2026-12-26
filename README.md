@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://nosuchthing.vercel.app/
 
-Current version: 4.13. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.16. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -79,7 +79,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `guests.js` | The six younger characters. Only people play them, never the computer |
 | `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |
-| `tune-menu.js` | The main menu music, Full Steam |
+| `tune-menu.js` | The main menu music, Full Steam and Midnight to Mumbai |
 | `tune-ride.js` | The ticking-clock music for No Such Thing matches |
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
@@ -93,7 +93,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `coins.js` | Coins, the shop, hats and glasses, and the monthly postcard |
 | `liars.js` | Three Liars, the daily puzzle, and its streak |
 | `cut.js` | The scene before a match |
-| `join.js` | The 10-second how-to-play scene for somebody who opens a link |
+| `join.js` | The 10-second how-to-play scene for somebody who opens a link, and the 5-second scene before a new mode starts |
 | `party.js` | Party mode: the room, the turns, the votes, the group scene and the group chat |
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |

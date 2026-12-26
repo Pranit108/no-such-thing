@@ -1,7 +1,7 @@
 /* ---------- Crowd Brain: the questions ---------- */
 /* One question a line: the question, then six answers with the most common first.
    We wrote the order ourselves. It is NOT survey data, so the game must never show percentages or say "people said" */
-const Crowd={PTS:[10,7,5,3,2,1],LONG:7,SECS:12,NOTE:"The order is our own guess of what most people would say. It is not a real survey."};
+const Crowd={PTS:[10,7,5,3,2,1],LONG:7,SECS:20,OLD:12,NOTE:"The order is our own guess of what most people would say. It is not a real survey."};
 Crowd.Q=`Name something people keep in a fridge.|Milk|Water|Vegetables|Eggs|Butter|Ice cream
 What do people say when they are late?|I'm on the way|Traffic|Five minutes more|Sorry|My alarm didn't ring|The bus was late
 Name a reason people miss school.|Fever|Rain|A wedding|Homework not done|Woke up late|A family trip
