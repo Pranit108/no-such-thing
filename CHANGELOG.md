@@ -2,6 +2,15 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.18: Change the game after a match
+
+2026-12-26
+
+- Every end screen has a new Change game button, so you can play a different game without going back to the menu
+- With a friend by link, you stay together. Choose a game and your friend is asked. When they tap Play, you both move to it, with no new link
+- A game you have not played together yet starts with its how-to-play pictures
+- It also works with a stranger, against the computer, in the solo games and on one phone. In a party, the host can change between Original mode and Pro mode
+
 ## 4.17: A longer how-to-play scene
 
 2026-12-26

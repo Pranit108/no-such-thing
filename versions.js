@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.18",
+"2026-12-26",
+"Change the game after a match",
+[
+"Every end screen has a new Change game button, so you can play a different game without going back to the menu",
+"With a friend by link, you stay together. Choose a game and your friend is asked. When they tap Play, you both move to it, with no new link",
+"A game you have not played together yet starts with its how-to-play pictures",
+"It also works with a stranger, against the computer, in the solo games and on one phone. In a party, the host can change between Original mode and Pro mode"
+]
+],
+[
 "4.17",
 "2026-12-26",
 "A longer how-to-play scene",

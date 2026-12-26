@@ -314,7 +314,7 @@ function result(){
  view(["h2","",head],["p","",w.pts+" to "+l.pts+"."+(D.extra?" It took a decider.":"")+(best?" "+best:""),{style:"margin-top:8px;font-size:18px"}]);$("body").prepend(orig());$("live").textContent=head+", "+w.pts+" to "+l.pts;
  if(!tie&&(!ai||w===a))[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
  const txt="No Such Thing ("+(D.pro?"pro":"original")+" mode), 1v1\n"+a.n+" "+a.pts+" - "+b.pts+" "+b.n+(best?"\n"+best:"");
- buttons([["Share","",x=>shareIt(x,txt+"\nCan you tell when I'm lying?",SITE)],["Menu","",home],["Rematch","go",x=>{if(!N)return startDuel(D.mode,true);N.want=N.g+1;x.textContent="Asked";x.disabled=true;beat(N);rematch(N)}]]);
+ buttons([["Share","",x=>shareIt(x,txt+"\nCan you tell when I'm lying?",SITE)],["Menu","",home],["Change game","change_",()=>N?changeNet(N):changeGame(gameOf("",D.pro),D.mode=="human")],["Rematch","go wide again_",()=>N?askNext(N):startDuel(D.mode,true)]],3);
  aftermath();fit();
  if(N){const p=document.createElement("p");p.id="rm";p.className="note";$("body").append(p);lull();fit()}
 }

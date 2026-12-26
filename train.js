@@ -467,8 +467,8 @@ function finish(){
  const r=$("body").lastChild;r.setAttribute("aria-label",n+" of 5 right");r.innerHTML=ride.res.map(x=>`<i class="${x?"y":"n"}"></i>`).join("");$("live").textContent=T+", "+n+" out of 5";
  if(ride.beat){const d=n-ride.beat.score;$("body").append(el("p","note",d>0?`You beat ${ride.beat.n}, who got ${ride.beat.score}.`:d<0?`${ride.beat.n} got ${ride.beat.score}. Still ahead of you.`:`Level with ${ride.beat.n}.`))}
  {const c=pay(n*2+(n==5?10:0));if(c)$("body").append(paid(c,n==5?"with a bonus for all five":"for your right calls"))}
- const go=[["Menu","",home],["Ride again","go",()=>board()]];
+ const go=[["Menu","",home],["Change game","",()=>changeGame("solo")],["Ride again","go",()=>board()]];
  $("body").prepend(orig());
- const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 in No Such Thing (original mode${topicOf(rideTopic(S.seed))?", "+topicOf(rideTopic(S.seed)).n:""}) ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],2);
+ const S=ride;buttons([[["Challenge a friend","Same five strangers"],"wide pal",b=>shareIt(b,`I got ${n}/5 in No Such Thing (original mode${topicOf(rideTopic(S.seed))?", "+topicOf(rideTopic(S.seed)).n:""}) ${S.res.map(x=>x?"🟢":"🔴").join("")}\nSame five strangers. Beat me:`,SITE+`#ride-solo-${S.seed}-${n}-${encodeURIComponent(ME.n||"A friend")}`)],...go],3);
 }
 

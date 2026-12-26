@@ -156,7 +156,7 @@ function finale(o){
  if(r.beat){const d=sc-r.beat.score;$("body").append(el("p","note",d>0?`You beat ${r.beat.n} by ${d.toLocaleString()}.`:d<0?`${r.beat.n} is still ahead by ${(-d).toLocaleString()}.`:`Dead level with ${r.beat.n}.`))}
  $("live").textContent=`${o.head}. ${o.text} ${sc} points.`;if(o.win)[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
  const again=o.again||(()=>doors(()=>enterCar(c,{again:true})));
- buttons([[["Challenge a friend","Same ride, beat your score"],"wide pal",b=>dare(c,r.seed,sc,b,o.share)],["Train","",()=>doors(()=>carriages(CARS.indexOf(c)))],["Again","go",again]],2);
+ buttons([[["Challenge a friend","Same ride, beat your score"],"wide pal",b=>dare(c,r.seed,sc,b,o.share)],["Train","",()=>doors(()=>carriages(CARS.indexOf(c)))],["Change game","",()=>changeGame(c.id)],["Again","go",again]],3);
 }
 /* a link that carries the exact ride and the score to beat. Nothing is sent anywhere until they share it */
 function dare(c,seed,sc,b,share){
@@ -192,9 +192,8 @@ function startCarNet(N){
   signal(d){N.sig={i:max(now(),(N.sig?.i||0)+1),d:JSON.stringify(d).slice(0,600)};beat(N)},
   commit:async v=>{const salt=code();return{salt,h:hex(await digest(salt+"|"+JSON.stringify(v))).slice(0,32)}},
   check:async(h,salt,v)=>hex(await digest(salt+"|"+JSON.stringify(v))).slice(0,32)===h,
-  /* call once when the match is decided. Saves it on the card and allows a rematch */
+  /* call once when the match is decided. Saves it on the card and allows the next match */
   finish(mine,theirs){duel.P[0].pts=mine;duel.P[1].pts=theirs;duel.over=true;N.over=true;run.over=true;record();lull()},
-  rematch(b){N.want=N.g+1;if(b){b.textContent="Asked";b.disabled=true}beat(N);rematch(N)},
   get away(){const P=N.peer;return!P||P.bye||now()-P.at>14000}};
  car=c;$("game").dataset.car=c.id;run={seed:link.seed,beat:null,over:false,versus:true};run.R=seeded(c.id+":"+run.seed);$("acts").style.gridTemplateColumns="";
  scene=stage((g,dt)=>c.frame(g,dt));doorK=calm?0:1;musicSwap(c.music||null);$("body").innerHTML="";$("acts").innerHTML="";tools();welcomeBack();c.versus.start(link);c.versus.sync(link);lull();
@@ -202,7 +201,7 @@ function startCarNet(N){
 /* the standard end of an online match */
 function finaleNet(o){
  const[a,b]=duel.P;view(["h2","",o.head],["p","",o.text,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=o.head+". "+o.text;$("body").append(...(o.extra||[]));
- buttons([["Menu","",home],["Rematch","go",x=>link.rematch(x)]]);aftermath();const p=el("p","note");p.id="rm";$("body").append(p);if(a.pts>b.pts)[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));lull();fit();
+ const N=net;buttons([["Menu","",home],["Change game","change_",()=>changeNet(N)],["Rematch","go wide again_",()=>askNext(N)]],2);aftermath();const p=el("p","note");p.id="rm";$("body").append(p);if(a.pts>b.pts)[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));lull();fit();
 }
 
 /* --- the first carriage is the original game --- */

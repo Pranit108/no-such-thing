@@ -42,7 +42,7 @@ function cutFrame(C,g,dt){
   if(k==1){say2(C,"Walk quietly.","Someone is already on the train.");muffle(true);sweep(55,82,4.3,.2,"triangle")}
   if(k==2){doorK=1;doorTo=0;hiss(.6,.14,1300,.8,"bandpass",0,300);sweep(110,60,.2,.24,"triangle");say2(C,"This is your seat.","But you are not alone.")}
   if(k==3){doorK=doorTo=0;muffle(false);tone(1900,.05,.16,"square");hiss(.3,.1,3000,.7);say2(C,"You meet "+o.you.n+".",(MEETS[o.mode||""]||MEETS[""])(o.you.n))}
-  if(k==4){jarK=calm?0:9;const T=topicOf(o.topic);say2(C,"",(o.pro?"Pro mode. ":T?"Topic: "+T.n+". ":o.short?"Again? ":"")+"Catch every lie.");C.big.append(el("b","",o.me.n),el("i","","vs"),el("b","",o.you.n));[196,294].forEach((f,i)=>tone(f,.4,.17,"triangle",i*.03));sweep(700,90,.35,.12,"sawtooth")}
+  if(k==4){jarK=calm?0:9;const T=topicOf(o.topic);say2(C,"",o.next?"Next game: "+o.next+".":(o.pro?"Pro mode. ":T?"Topic: "+T.n+". ":o.short?"Again? ":"")+"Catch every lie.");C.big.append(el("b","",o.me.n),el("i","","vs"),el("b","",o.you.n));[196,294].forEach((f,i)=>tone(f,.4,.17,"triangle",i*.03));sweep(700,90,.35,.12,"sawtooth")}
  }
  if(a>CUTS[4]){C.end();return}
  all_(g,"#160820");g.save();

@@ -268,8 +268,10 @@ const pScreens={
   const bl=R.map(u=>S.pl[u]).filter(p=>p.best).sort((a,b)=>b.best.k-a.best.k)[0];
   add("Best liar",best("fool"),bl?`"${bl.best.n}" fooled ${bl.best.k}.`:"");add("Lie detector",best("hit",2),"Most right guesses.");add("Believes anything",best("gull"),"Fell for the most lies.");if(A.children.length)B.append(A);
   if(P.paid!==S.g&&S.order.includes(P.u)){P.paid=S.g;P.got_=pay(10+(won?15:0)+3*min(10,S.pl[P.u].fool));pKeep(P)}if(P.got_)B.append(paid(P.got_,won?"for the win":"for playing"));
+  /* back to the lobby with everybody, for the same game or the other one */
+  const again=o=>{Object.assign(S,{ph:"lobby",T:S.T+1},o);pPub(P)};
   const txt="🚂 No Such Thing, party mode"+(S.pro?" (pro)":"")+"\n"+R.slice(0,8).map((u,i)=>(["🥇","🥈","🥉"][i]||"▫️")+" "+S.pl[u].n+" "+S.pl[u].pts).join("\n")+(bl?`\nBest lie: "${bl.best.n}"`:"");
-  buttons([["Share","",b=>shareIt(b,txt,SITE)],pHost(P)?["Play again","go",()=>{Object.assign(S,{ph:"lobby",T:S.T+1});pPub(P)}]:["Leave","",home]]);
+  buttons([["Share","",b=>shareIt(b,txt,SITE)],...(pHost(P)?[[["Change game",S.pro?"To Original mode":"To Pro mode"],"",()=>again({pro:!S.pro})],["Play again","go wide",()=>again()]]:[["Leave","",home]])],2);
  }
 };
 const pBuild=(P,S,ph)=>{musicSwap(ph=="lobby"?null:RIDE_TUNE);$("game").classList.toggle("group",!pTurn(S));$("game").classList.toggle("reveal",ph=="show");if(pTurn(S)){scene=null;who=CH[S.pl[S.teller]?.f||0];P.lk=S.pl[S.teller]?.lk;nerve="calm";blindTo=0;darkTo=0;speaker=null}pScreens[ph](P,S)};
