@@ -95,7 +95,7 @@ function frame_(g,dt){
  [0,1].forEach(k=>{const X=k?x:-x,ready=S.stage=="wait"?!k||S.L&&S.theirs===S.i:S.stage=="ask"&&k&&S.L&&S.theirs===S.i;let s=ready?"READY":"";if(S.stage=="show"&&S.pts)s="+"+S.pts[k];if(s)word(g,s,X,-26,s=="READY"?24:36,"#fff",{line:"#141a45",sx:S.stage=="show"&&!calm?1+.5*exp(-(t-S.at)*6):1})});bits(g,dt);
 }
 let pa=null;
-carriage({id:"crowd",no:6,name:"Crowd Brain",genre:"Quick quiz for two",line:"Easy questions. Guess the answer most people would say. You don't need to know anything.",
+carriage({id:"crowd",ready:[LONG+" questions",SECS,OLD],no:6,name:"Crowd Brain",genre:"Quick quiz for two",line:"Easy questions. Guess the answer most people would say. You don't need to know anything.",
  theme:{paper:"#fff0c2",paper2:"#fffaf0",ink:"#1d2350",hot:"#d3294c",cool:"#0d7672",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[7],{mood:"think"}),actor(CH[10],{mood:"glad"})];set(g);players(g,dt,pa,min(.95,H/360));word(g,"?",0,-H*.5,90,"#ffe14a",{line:"#141a45",r:calm?0:sin(t*2)*.12})},
  frame:frame_,start,end(){S=null},

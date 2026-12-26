@@ -154,7 +154,7 @@ function frame_(g,dt){
   if(shown&&!k&&boomed!==S.pts){boomed=S.pts;if(r>1)burst({x:X,y:-110*s,n:r>2?34:16,shape:r>2?"star":"dot",c:[COL[r],"#fff"]})}});bits(g,dt);
 }
 let pa=null;
-carriage({id:"rare",no:7,name:"Rare Find",genre:"Quiz of rare answers",line:"Give a correct answer that few people would think of. The rarer it is, the more points you get.",
+carriage({id:"rare",ready:[LONG+" questions",SECS,OLD],no:7,name:"Rare Find",genre:"Quiz of rare answers",line:"Give a correct answer that few people would think of. The rarer it is, the more points you get.",
  theme:{paper:"#fdf0d3",paper2:"#fffaf0",ink:"#0f2c38",hot:"#bf4322",cool:"#0f6a78",good:"#8ff0cb"},
  poster(g,dt){pa=pa||actor(CH[8],{mood:"glad"});pa.step(dt);room(g);lamp(g);pa.draw(g,-min(HW*.4,150),-26,min(.95,H/360));counter(g);box(g,min(HW*.36,130),-24,min(1.15,H/330),1,3)},
  frame:frame_,start,end(){clearInterval(watch);S=null;bar=null},

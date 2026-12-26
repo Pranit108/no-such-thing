@@ -136,7 +136,13 @@ function enterCar(c,o={}){
  scene=stage((g,dt)=>{c.frame(g,dt)});musicSwap(c.music||null);$("body").innerHTML="";$("acts").innerHTML="";
  /* a mode with an opening scene shows it before the first question, but not when you play again */
  const r=run,go=()=>{if(car===c&&run===r){scene=stage((g,dt)=>c.frame(g,dt));c.start(r)}};
- o.again||!JOIN_.has(c.id+"_go")||c.intro&&!c.intro(r)?c.start(r):JOIN_.play(c.id+"_go",{},go);
+ o.again||!JOIN_.has(c.id+"_go")||c.intro&&!c.intro(r)?c.start(r):JOIN_.play(c.id+"_go",{},()=>{if(car===c&&run===r)readyPage(c,true,go)});
+}
+/* the last stop before a new mode starts: nothing runs until the player says so. slow: the longer time to answer */
+function readyPage(c,slow,go){
+ scene=stage((g,dt)=>c.poster(g,dt));const[n,s,old]=c.ready;
+ view(["h2","","Are you ready?"],["p","",`${c.name}: ${n}. You have ${slow?s:old} seconds for each one.`,{style:"margin-top:8px",id:"rdy"}]);
+ buttons([["Menu","",home],["I'm ready","go",()=>{audio();go()}]]);$("acts").style.gridTemplateColumns="minmax(0,1fr) minmax(0,2fr)";$("live").textContent="Are you ready? "+$("rdy").textContent;fit();
 }
 
 /* --- the end of a ride --- */

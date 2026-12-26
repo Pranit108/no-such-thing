@@ -7,6 +7,7 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 2026-12-26
 
 - Crowd Brain, Rare Find and He Said "K" now show a 5-second scene of how the game is played, before a game starts. Tap to skip it
+- After the scene there is an "I'm ready" button. With a friend, the match starts when you have both tapped it
 - You have more time to answer: 20 seconds in Crowd Brain and He Said "K", and 45 seconds in Rare Find
 - The answers stay on the screen longer before the next question
 - The computer player takes more time to answer

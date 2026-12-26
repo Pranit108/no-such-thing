@@ -111,7 +111,7 @@ function frame_(g,dt){
  [0,1].forEach(k=>{const X=k?x:-x,r=ready(k);let s=r?"READY":"";if(S.stage=="show"&&S.pts)s="+"+S.pts[k];if(s)word(g,s,X,-26,r?24:36,"#fff",{line:"#2a1147",sx:S.stage=="show"&&!calm?1+.5*exp(-(t-S.at)*6):1})});bits(g,dt);
 }
 let pa=null;
-carriage({id:"texts",no:8,name:'He Said "K"',genre:"Text quiz for two",line:"You see a text message, in Hindi or English. Choose what it really means, faster than the other player.",
+carriage({id:"texts",ready:[LONG+" texts",SECS,OLD],no:8,name:'He Said "K"',genre:"Text quiz for two",line:"You see a text message, in Hindi or English. Choose what it really means, faster than the other player.",
  theme:{paper:"#fde6f1",paper2:"#fff7fb",ink:"#2a1147",hot:"#b3246c",cool:"#5a3bb8",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[9],{mood:"glad"}),actor(CH[6],{mood:"think"})];set(g);players(g,dt,pa,min(.95,H/360));chatB(g,"K",0,-H*.52+(calm?0:sin(t*2)*5),64,"#fff","#2a1147",true)},
  frame:frame_,start,end(){S=null},
