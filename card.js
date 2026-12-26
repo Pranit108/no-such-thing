@@ -60,7 +60,7 @@ function render(id){
  const ids=[...new Set(games.map(g=>g.o.id).reverse())];
  if(!ids.length)B.append(el("p","","Nobody yet. Finish a 1v1 and it shows up here, with every story you told each other."));
  for(const i of ids){const L=against(i),o=L.at(-1).o,r=tale(L),b=el("button","opp","",face_(o.f),el("span","","",el("b","",o.n),el("small","",`Played ${times(L.length)}, last on ${day(L.at(-1).at)}`)),el("strong",r.w>r.l?"up":r.w<r.l?"down":"",`${r.w}-${r.l}`));b.setAttribute("aria-label",`${o.n}, ${r.w} won, ${r.l} lost`);b.onclick=()=>openBook(i);B.append(b)}
- const D0=el("details","move","",el("summary","","Move your card to another phone")),note=el("p","","Your card lives in this browser only. Copy this code, send it to yourself, then paste it in the game on the other phone. It's also your backup."),cp=el("button","go","Copy my code"),inp=el("input","f"),rs=el("button","","Restore from code");
+ const D0=el("details","move","",el("summary","","Move your card to another phone")),note=el("p","","Your card lives in this browser only. Copy this code, send it to yourself, then paste it in the game on the other phone. It's also your backup. Your friends come with it, so don't show this code to anyone."),cp=el("button","go","Copy my code"),inp=el("input","f"),rs=el("button","","Restore from code");
  Object.assign(inp,{placeholder:"Paste a code here",autocomplete:"off",id:"cardC"});inp.setAttribute("aria-label","Card code");
  cp.onclick=async()=>{const c=await pack();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>cp.textContent="Copied",()=>{inp.value=c;inp.select();cp.textContent="Copy it from the box below"})};
  rs.onclick=async()=>{const ok=await unpack(inp.value);if(ok)openBook();else{note.textContent="That code doesn't look right. Copy the whole thing and try again."}};
@@ -80,7 +80,7 @@ function person_(B,x,id,L,o){
 
 /* --- carrying the card to another phone --- */
 const pipe=async(b,S)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S)).arrayBuffer());
-async function pack(){let b=enc.encode(JSON.stringify({me:ME,games,cars:BOOK_(),bank,liars:store("nst-3l")})),z=0;if(self.CompressionStream)try{b=await pipe(b,new CompressionStream("deflate-raw"));z=1}catch{}let s="";for(const x of b)s+=String.fromCharCode(x);return"nst"+z+"."+btoa(s)}
+async function pack(){let b=enc.encode(JSON.stringify({me:ME,games,cars:BOOK_(),bank,liars:store("nst-3l"),fr:frPack()})),z=0;if(self.CompressionStream)try{b=await pipe(b,new CompressionStream("deflate-raw"));z=1}catch{}let s="";for(const x of b)s+=String.fromCharCode(x);return"nst"+z+"."+btoa(s)}
 async function unpack(c){
  try{const m=c.trim().match(/^nst([01])\.(\S+)$/);let b=Uint8Array.from(atob(m[2]),x=>x.charCodeAt(0));if(m[1]=="1")b=await pipe(b,new DecompressionStream("deflate-raw"));const o=JSON.parse(dec.decode(b));if(!/^[a-z2-9]{16}$/.test(o.me.id)||!Array.isArray(o.games))return false;
   Object.assign(ME,{id:o.me.id,n:tidy(o.me.n,12),f:cl(o.me.f|0,0,CH.length-1),at:+o.me.at||now()});
@@ -88,7 +88,7 @@ async function unpack(c){
   if(o.bank&&typeof o.bank=="object"){const b=o.bank,own=(Array.isArray(b.own)?b.own:[]).filter(x=>typeof x=="string"&&x.length<30);Object.assign(bank,{c:max(bank.c,floor(+b.c||0)),own:[...new Set([...bank.own,...own])].slice(0,99),save:max(bank.save,cl(b.save|0,0,2)),bet:bank.bet||(b.bet&&typeof b.bet=="object"?{k:cl(b.bet.k|0,0,6)}:null)});for(const k of["hat","eyes","view","stamp"])if(!bank[k]&&typeof b[k]=="string")bank[k]=b[k];saveBank();coinButton();pinView();stampStyle()}
   if(o.liars&&Array.isArray(o.liars.tries)){const a=liarsDay(),b=o.liars;if((b.last|0)>a.last||(b.last|0)==a.last&&(b.streak|0)>a.streak){const S={...a.stars};for(const k in b.stars||{})S[k]=max(S[k]|0,b.stars[k]|0);store("nst-3l",{...a,...(b.n===a.n?{tries:b.tries.slice(0,4),done:b.done?1:0,win:b.win?1:0}:{}),last:b.last|0,streak:b.streak|0,best:max(a.best|0,b.best|0),plays:max(a.plays|0,b.plays|0),wins:max(a.wins|0,b.wins|0),stars:S})}}
   const L=o.games.filter(g=>g&&g.o&&Array.isArray(g.t)).map(g=>({...(carOf(g.m)?{m:g.m}:{}),id:tidy(g.id,20),at:+g.at||0,o:{id:tidy(g.o.id,40),n:tidy(g.o.n,20)||"Someone",f:cl(g.o.f|0,0,CH.length-1)},a:g.a|0,b:g.b|0,t:g.t.slice(0,20).map(x=>[x[0]?1:0,tidy(x[1],30),x[2]?1:0,x[3]?1:0,x[4]|0,x[5]?1:0])}));
-  games=[...L,...games.filter(g=>!L.some(q=>q.id===g.id))].sort((a,b)=>a.at-b.at).slice(-150);store("nst-games",games);saveMe();meButton();return true}catch{return false}
+  games=[...L,...games.filter(g=>!L.some(q=>q.id===g.id))].sort((a,b)=>a.at-b.at).slice(-150);store("nst-games",games);saveMe();meButton();await frUnpack(o.fr);return true}catch{return false}
 }
 function meButton(){const b=$("meB");b.replaceChildren(face_(ME.f,"",myLook()),el("span","",ME.n||"Your card"));b.setAttribute("aria-label","Your player card and past games")}
 $("meB").onclick=()=>openBook();$("book").addEventListener("click",e=>{if(e.target===$("book"))$("book").close()});

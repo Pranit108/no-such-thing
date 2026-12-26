@@ -1,6 +1,19 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.20",
+"2026-12-26",
+"Friends",
+[
+"After an online match, tap Add as a friend. If the other player accepts, you are friends. You can also decline",
+"The new Friends button on the main menu shows your friends and who is online",
+"Invite an online friend to a game with one tap. No link needed",
+"Chat with a friend at any time. If they are away, they get the message when they open the game",
+"You can remove or block anyone",
+"The code on your player card now takes your friends to a new phone too"
+]
+],
+[
 "4.18",
 "2026-12-26",
 "Change the game after a match",
