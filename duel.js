@@ -30,7 +30,7 @@ const noun=k=>k.replace(/^an? /,"");
 
 /* the short menu. all: every game */
 function home(all){
- tutOff();pro=false;hintAt=null;if(net)leaveNet();leaveParty();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
+ tutOff();pro=false;frFor=null;hintAt=null;if(net)leaveNet();leaveParty();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;meOn=!!set0.me.n||wearing(myLook());who=CH[meOn?set0.me.f:1];mood="idle";
  view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," Strangers on the night train love to talk, and some of what they tell you is real."));
  {const b=el("button","howto",all===true?"Back":"How to play");b.onclick=()=>all===true?home():tut(home);$("body").append(b)}

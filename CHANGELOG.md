@@ -2,7 +2,7 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
-## 4.19: Chat in the main window
+## 4.21: Chat in the main window
 
 2026-12-26
 
@@ -12,6 +12,17 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 - When you are in the game, a new message shows for a few seconds, with a red number on the Chat tab
 - After each story, a button takes you to the chat to talk about it
 - Against a stranger there is still no chat, only the ready-made lines
+
+## 4.20: Friends
+
+2026-12-26
+
+- After an online match, tap Add as a friend. If the other player accepts, you are friends. You can also decline
+- The new Friends button on the main menu shows your friends and who is online
+- Invite an online friend to a game with one tap. No link needed
+- Chat with a friend at any time. If they are away, they get the message when they open the game
+- You can remove or block anyone
+- The code on your player card now takes your friends to a new phone too
 
 ## 4.18: Change the game after a match
 

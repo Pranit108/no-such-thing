@@ -50,7 +50,7 @@ function dealNext(N,w){
 /* keeps the end screen true: who wants what, and what the main button says */
 function endScreen(N){
  const P=N.peer,n=duel.P[1].n,b=$("acts").querySelector(".again_"),c=$("acts").querySelector(".change_"),r=$("rm"),a=myWish(N),o=theirWish(N),was=nowOn(N),same=w=>w===was;
- if(!r)return;const k=N.g+o;if(o&&N.told_!==k&&!P.bye){tone(740,.1,.1);toast(same(o)?n+" wants a rematch.":`${n} wants to play ${gameName(o)}.`,5)}N.told_=k;
+ frRow();if(!r)return;const k=N.g+o;if(o&&N.told_!==k&&!P.bye){tone(740,.1,.1);toast(same(o)?n+" wants a rematch.":`${n} wants to play ${gameName(o)}.`,5)}N.told_=k;
  const mine=a&&(same(a)?"You asked for a rematch.":`You asked to play ${gameName(a)}.`),his=o&&(same(o)?n+" wants a rematch.":`${n} wants to play ${gameName(o)}.`);
  r.textContent=P?.bye?n+" has left.":mine&&his?`${mine} ${his}`:mine?`${mine} Waiting for ${n}.`:his;
  /* above the small links, where it is seen even if the ticket has to scroll */

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="move.js?v=5a19d3b2"></script>
+<script src="move.js?v=6b21e4c7"></script>
 <title>No Such Thing</title>
 <meta name="description" content="A bluffing game on a night train. Lie to a friend, solve a mystery, survive the sleeper car, win at dice, date something strange.">
 <meta property="og:title" content="Can you tell when I'm lying?">
@@ -167,6 +167,7 @@ button.look{display:block;padding:8px 0;font-weight:600;text-decoration:underlin
 <div id="top">
 <button id="meB"></button>
 <button id="coinB"></button>
+<button id="friB" aria-label="Friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 19.500c.6-4 3-6 6.500-6s5.900 2 6.500 6M15.500 5.300a3.500 3.500 0 0 1 0 6.400M18 14.200c2 .8 3.100 2.600 3.500 5.300"/></svg><i hidden></i><b hidden></b></button>
 <button id="quit" aria-label="Leave the match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 <div id="hud"><div class="chip" id="h0"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div><div id="rnd"></div><div class="chip r" id="h1"><canvas width="108" height="108"></canvas><span><small></small><b>0</b></span><em></em></div></div>
 <div id="chud"></div>
@@ -314,6 +315,16 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 /* Pro mode */
 #acts .go.kay{background:#8a2f8f;color:#fff;font-size:18px}@media(hover:hover){#acts .go.kay:hover{background:#a03ca5}}#acts .go.brain{background:#1b7f4b;color:#fff;font-size:18px}@media(hover:hover){#acts .go.brain:hover{background:#22935a}}#acts .go.pro{background:#1f63c4;color:#fff}@media(hover:hover){#acts .go.pro:hover{background:#2f74d8}}.orig b.pro_{background:#1f63c4;color:#fff}
 #body textarea.own_{height:auto;min-height:92px;padding:10px 14px;line-height:1.3;resize:none;display:block}@media(max-height:700px){#body textarea.own_{min-height:0;padding:7px 14px}}#game.side #body textarea.own_{min-height:0}.left_{display:block;text-align:right;font-size:14px;margin-top:3px;color:color-mix(in srgb,var(--ink) 74%,var(--paper))}
+/* friends */
+#friB{display:none;position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:#2a0f2ee6;color:#ffd6de;place-items:center;box-shadow:inset 0 0 0 2px #ffffff26}#top[data-m=""] #friB{display:grid}#friB svg{width:24px;height:24px}#friB i,#friB b{position:absolute;min-width:20px;height:20px;padding:0 5px;border-radius:10px;font:700 13px/20px Barlow,sans-serif;text-align:center}#friB i{right:-4px;top:-5px;background:var(--tomato);color:#fff}#friB b{right:-4px;bottom:-4px;background:var(--mint);color:var(--ink)}
+#fcard{position:absolute;z-index:6;left:8px;right:8px;top:calc(62px + env(safe-area-inset-top,0px));max-width:440px;margin:auto;display:grid;grid-template-columns:46px 1fr 1fr;align-items:center;gap:9px;padding:12px;border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 8px 28px #0008;animation:pop .3s both}#fcard[hidden]{display:none}#fcard canvas{width:46px;height:46px;border-radius:50%}#fcard p{margin:0;grid-column:2/-1;font-size:18px;line-height:1.2;overflow-wrap:anywhere}#fcard button{grid-column:span 1}#fcard button:nth-of-type(1){grid-column:1/3}
+#fcard button,#frow button,.fr_ button:not(.frm){min-height:46px;padding:4px 12px;border-radius:12px;background:var(--paper2);box-shadow:inset 0 0 0 2px var(--ink);font-size:16px}#fcard .yes,#frow .yes,.fr_ button.yes{background:var(--teal)!important;color:#fff;box-shadow:none!important}.fr_ button:disabled,#frow button:disabled{opacity:.55;cursor:default}
+#frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}#frow span{flex:1 1 100%;font-weight:700}
+#frlist{display:grid;gap:8px}.frq{display:flex;align-items:center;gap:7px;background:#fff;border-radius:16px;padding:7px 9px 7px 7px}.frq>canvas,.frm canvas{flex:none;width:46px;height:46px;border-radius:50%}.frq>span,.frm span{flex:1;overflow:hidden;text-overflow:ellipsis;font-size:17px}.fr_ .frq button:not(.frm){flex:none;min-height:44px;padding:4px 11px;font-size:15px}.frm{flex:1;display:flex;align-items:center;gap:11px;text-align:left;min-height:48px}.frm canvas.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #22a06b}.frm b{display:block;font-size:18px}.frm small{font-weight:600;font-size:14px;color:#6d2f60}.frm small.on{color:#0b6b45}.frm i{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--tomato);color:#fff;font:700 14px/24px Barlow,sans-serif;text-align:center}.fr_ .move .frq{margin-top:6px}
+.frback{min-height:40px;padding:0 13px;border-radius:12px;background:#ffffff1f;font-size:16px}#frst{display:block;font:600 14px/1.2 Barlow,sans-serif;color:var(--mint)}
+#sheet:has(.frchat){height:min(var(--vh,100dvh),860px);max-height:var(--vh,100dvh);margin-top:0;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}@media(min-width:520px) and (min-height:870px){#sheet:has(.frchat){margin-top:auto}}#sheet>.frchat{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}.frbar{display:flex;gap:8px}.frbar button{flex:1}
+#frmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:4px 0;font-size:17px;line-height:1.3}#frmsgs p{flex:none;margin:0;align-self:flex-start;max-width:82%;padding:7px 13px 8px;border-radius:15px 15px 15px 4px;background:#fff;color:var(--ink);overflow-wrap:anywhere}#frmsgs p.me{align-self:flex-end;border-radius:15px 15px 4px 15px;background:var(--ink);color:#fff}#frmsgs p.sys_{align-self:center;max-width:none;padding:0 6px;background:none;font-size:14px;color:#6d2f60;text-align:center}#frmsgs p.sys_.me{align-self:flex-end}#frmsgs p:nth-child(2){margin-top:auto}
+.frsay{display:flex;align-items:center;gap:8px}.frsay .f{margin:0;flex:1;height:48px;border-radius:24px}.fr_ .frsay button.yes{flex:none;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--tomato)!important}.frsay svg{width:22px;height:22px}
 /* the scene before a match */
 #cine{position:absolute;inset:0;z-index:6;cursor:pointer}#cine[hidden]{display:none}#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;height:6.5vh;background:#000;animation:barT .4s both}#cine::before{top:0}#cine::after{bottom:0;animation-name:barB}@keyframes barT{from{transform:translateY(-100%)}}@keyframes barB{from{transform:translateY(100%)}}
 .words{position:absolute;left:18px;right:18px;bottom:calc(6.5vh + 58px);text-align:center;color:#ffe8ec;text-shadow:0 2px 0 #160820,0 0 18px #160820}.words h1{font:400 clamp(30px,9vw,56px)/1.04 "Bowlby One",Impact,sans-serif;margin:0;animation:cinein .32s cubic-bezier(.2,1.4,.4,1) both;overflow-wrap:anywhere}.words p{font-size:clamp(18px,5vw,25px);line-height:1.25;margin:10px auto 0;max-width:26ch;color:#f8e27c;animation:cinein .32s .16s cubic-bezier(.2,1.4,.4,1) both}@keyframes cinein{from{transform:translateY(16px) scale(.94);opacity:0}}
@@ -375,6 +386,7 @@ body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.part
 <div id="acts"></div>
 </section>
 <p class="sr" id="live" aria-live="polite"></p>
+<div id="fcard" role="alertdialog" aria-label="Message from a friend" hidden></div>
 <div id="cine" hidden></div>
 <div id="seats" aria-label="Players"></div><div id="ptime" hidden><i></i></div><p id="pnet" role="status" hidden></p><div id="feed" aria-hidden="true"></div>
 <dialog id="book" aria-label="Player card"></dialog>
@@ -388,63 +400,64 @@ body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.part
 </aside>
 
 <script>const SITE="https://nosuchthing.vercel.app/";</script>
-<script src="stories.js?v=5a19d3b2"></script>
-<script src="train.js?v=5a19d3b2"></script>
-<script src="guests.js?v=5a19d3b2"></script>
-<script src="scenery.js?v=5a19d3b2"></script>
-<script src="music.js?v=5a19d3b2"></script>
-<script src="tune-menu.js?v=5a19d3b2"></script>
-<script src="tune-ride.js?v=5a19d3b2"></script>
-<script src="duel.js?v=5a19d3b2"></script>
-<script src="pro.js?v=5a19d3b2"></script>
-<script src="net.js?v=5a19d3b2"></script>
-<script src="next.js?v=5a19d3b2"></script>
-<script src="card.js?v=5a19d3b2"></script>
-<script src="emo-sound.js?v=5a19d3b2"></script>
-<script src="chat.js?v=5a19d3b2"></script>
-<script src="lobby.js?v=5a19d3b2"></script>
-<script src="cars.js?v=5a19d3b2"></script>
-<script src="how.js?v=5a19d3b2"></script>
-<script src="tut.js?v=5a19d3b2"></script>
-<script src="coins.js?v=5a19d3b2"></script>
-<script src="liars.js?v=5a19d3b2"></script>
-<script src="cut.js?v=5a19d3b2"></script>
-<script src="join.js?v=5a19d3b2"></script>
-<script src="party.js?v=5a19d3b2"></script>
-<script src="versions.js?v=5a19d3b2"></script>
-<script src="cars/cabaret/data.js?v=5a19d3b2"></script>
-<script src="cars/cabaret/rules.js?v=5a19d3b2"></script>
-<script src="cars/cabaret/art.js?v=5a19d3b2"></script>
-<script src="cars/cabaret/sound.js?v=5a19d3b2"></script>
-<script src="cars/cabaret/play.js?v=5a19d3b2"></script>
-<script src="cars/dates/data.js?v=5a19d3b2"></script>
-<script src="cars/dates/rules.js?v=5a19d3b2"></script>
-<script src="cars/dates/art.js?v=5a19d3b2"></script>
-<script src="cars/dates/sound.js?v=5a19d3b2"></script>
-<script src="cars/dates/play.js?v=5a19d3b2"></script>
-<script src="cars/saloon/data.js?v=5a19d3b2"></script>
-<script src="cars/saloon/rules.js?v=5a19d3b2"></script>
-<script src="cars/saloon/art.js?v=5a19d3b2"></script>
-<script src="cars/saloon/sound.js?v=5a19d3b2"></script>
-<script src="cars/saloon/play.js?v=5a19d3b2"></script>
-<script src="cars/sleeper/data.js?v=5a19d3b2"></script>
-<script src="cars/sleeper/rules.js?v=5a19d3b2"></script>
-<script src="cars/sleeper/art.js?v=5a19d3b2"></script>
-<script src="cars/sleeper/sound.js?v=5a19d3b2"></script>
-<script src="cars/sleeper/play.js?v=5a19d3b2"></script>
-<script src="cars/supper/data.js?v=5a19d3b2"></script>
-<script src="cars/supper/rules.js?v=5a19d3b2"></script>
-<script src="cars/supper/art.js?v=5a19d3b2"></script>
-<script src="cars/supper/sound.js?v=5a19d3b2"></script>
-<script src="cars/supper/play.js?v=5a19d3b2"></script>
-<script src="cars/crowd/data.js?v=5a19d3b2"></script>
-<script src="cars/crowd/sound.js?v=5a19d3b2"></script>
-<script src="cars/crowd/play.js?v=5a19d3b2"></script>
-<script src="cars/rare/data.js?v=5a19d3b2"></script>
-<script src="cars/rare/rules.js?v=5a19d3b2"></script>
-<script src="cars/rare/play.js?v=5a19d3b2"></script>
-<script src="cars/texts/data.js?v=5a19d3b2"></script>
-<script src="cars/texts/play.js?v=5a19d3b2"></script>
-<script src="start.js?v=5a19d3b2"></script>
+<script src="stories.js?v=6b21e4c7"></script>
+<script src="train.js?v=6b21e4c7"></script>
+<script src="guests.js?v=6b21e4c7"></script>
+<script src="scenery.js?v=6b21e4c7"></script>
+<script src="music.js?v=6b21e4c7"></script>
+<script src="tune-menu.js?v=6b21e4c7"></script>
+<script src="tune-ride.js?v=6b21e4c7"></script>
+<script src="duel.js?v=6b21e4c7"></script>
+<script src="pro.js?v=6b21e4c7"></script>
+<script src="net.js?v=6b21e4c7"></script>
+<script src="next.js?v=6b21e4c7"></script>
+<script src="card.js?v=6b21e4c7"></script>
+<script src="emo-sound.js?v=6b21e4c7"></script>
+<script src="chat.js?v=6b21e4c7"></script>
+<script src="lobby.js?v=6b21e4c7"></script>
+<script src="cars.js?v=6b21e4c7"></script>
+<script src="how.js?v=6b21e4c7"></script>
+<script src="tut.js?v=6b21e4c7"></script>
+<script src="coins.js?v=6b21e4c7"></script>
+<script src="liars.js?v=6b21e4c7"></script>
+<script src="cut.js?v=6b21e4c7"></script>
+<script src="join.js?v=6b21e4c7"></script>
+<script src="party.js?v=6b21e4c7"></script>
+<script src="friends.js?v=6b21e4c7"></script>
+<script src="versions.js?v=6b21e4c7"></script>
+<script src="cars/cabaret/data.js?v=6b21e4c7"></script>
+<script src="cars/cabaret/rules.js?v=6b21e4c7"></script>
+<script src="cars/cabaret/art.js?v=6b21e4c7"></script>
+<script src="cars/cabaret/sound.js?v=6b21e4c7"></script>
+<script src="cars/cabaret/play.js?v=6b21e4c7"></script>
+<script src="cars/dates/data.js?v=6b21e4c7"></script>
+<script src="cars/dates/rules.js?v=6b21e4c7"></script>
+<script src="cars/dates/art.js?v=6b21e4c7"></script>
+<script src="cars/dates/sound.js?v=6b21e4c7"></script>
+<script src="cars/dates/play.js?v=6b21e4c7"></script>
+<script src="cars/saloon/data.js?v=6b21e4c7"></script>
+<script src="cars/saloon/rules.js?v=6b21e4c7"></script>
+<script src="cars/saloon/art.js?v=6b21e4c7"></script>
+<script src="cars/saloon/sound.js?v=6b21e4c7"></script>
+<script src="cars/saloon/play.js?v=6b21e4c7"></script>
+<script src="cars/sleeper/data.js?v=6b21e4c7"></script>
+<script src="cars/sleeper/rules.js?v=6b21e4c7"></script>
+<script src="cars/sleeper/art.js?v=6b21e4c7"></script>
+<script src="cars/sleeper/sound.js?v=6b21e4c7"></script>
+<script src="cars/sleeper/play.js?v=6b21e4c7"></script>
+<script src="cars/supper/data.js?v=6b21e4c7"></script>
+<script src="cars/supper/rules.js?v=6b21e4c7"></script>
+<script src="cars/supper/art.js?v=6b21e4c7"></script>
+<script src="cars/supper/sound.js?v=6b21e4c7"></script>
+<script src="cars/supper/play.js?v=6b21e4c7"></script>
+<script src="cars/crowd/data.js?v=6b21e4c7"></script>
+<script src="cars/crowd/sound.js?v=6b21e4c7"></script>
+<script src="cars/crowd/play.js?v=6b21e4c7"></script>
+<script src="cars/rare/data.js?v=6b21e4c7"></script>
+<script src="cars/rare/rules.js?v=6b21e4c7"></script>
+<script src="cars/rare/play.js?v=6b21e4c7"></script>
+<script src="cars/texts/data.js?v=6b21e4c7"></script>
+<script src="cars/texts/play.js?v=6b21e4c7"></script>
+<script src="start.js?v=6b21e4c7"></script>
 </body>
 </html>

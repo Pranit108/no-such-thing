@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://nosuchthing.vercel.app/
 
-Current version: 4.19. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.21. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
