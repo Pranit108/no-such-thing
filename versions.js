@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.14",
+"2026-12-26",
+"More music",
+[
+"The main menu has a second tune, Midnight to Mumbai, with strings, sitar and dhol. It takes turns with Full Steam",
+"Crowd Brain has its own music, Hands Up: a game show tune with a disco beat, brass and claps",
+"It doesn't play flat out all the time. The band drops, goes quiet and claps its way back in"
+]
+],
+[
 "4.13",
 "2026-12-26",
 "Ticking clock takes a breath",

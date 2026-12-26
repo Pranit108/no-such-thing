@@ -96,7 +96,7 @@ let pa=null;
 carriage({id:"crowd",no:6,name:"Crowd Brain",genre:"Quick quiz for two",line:"Easy questions. Guess the answer most people would say. You don't need to know anything.",
  theme:{paper:"#fff0c2",paper2:"#fffaf0",ink:"#1d2350",hot:"#d3294c",cool:"#0d7672",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[7],{mood:"think"}),actor(CH[10],{mood:"glad"})];set(g);players(g,dt,pa,min(.95,H/360));word(g,"?",0,-H*.5,90,"#ffe14a",{line:"#141a45",r:calm?0:sin(t*2)*.12})},
- frame:frame_,start,end(){S=null},
+ frame:frame_,music:Crowd.music,start,end(){S=null},
  versus:{dare:"Easy questions, no knowledge needed. Can you guess what most people say? Play me at Crowd Brain:",rounds:false,clean:clean_,start(L){startNet_(L).catch(e=>console.error(e))},sync,signal(d){if(S&&d&&Number.isInteger(d.q))S.theirs=d.q}}
 });
 Crowd.peek=()=>S;

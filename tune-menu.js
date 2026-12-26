@@ -1,4 +1,7 @@
-/* ---------- the main menu tune: Full Steam ----------
+/* ---------- the main menu tunes ----------
+   Two of them, taking turns. The other one plays each time you come back to the menu from a game, or open the page again.
+
+   Full Steam
    Electro swing, played live by the browser: stomping drums, plucked chords, muted brass and a tune to hum.
    Four bars of drums, then 32 bars round and round. Two beats are one clack of the rails, and it is in D minor like the house band. */
 const STEAM=(()=>{
@@ -32,4 +35,28 @@ function steam(C,dest){const K=more(C,dest,.72),B=.435;
   if(sec==2)for(const[b,n,d]of HB[q]){K.blow(n,at(b),d*B,.055,{ty:"square",cut:1500,vib:18,scoop:-90,bite:1.1});K.pad([n-12],at(b),d*B*.8,.012,1500)}
   else for(const[b,n,d]of HK[q]){K.blow(n,at(b),d*B*.85,.075,{cut:2300,scoop:b?-40:-120});if(sec!=0)K.blow(n-(q==2||q==6?3:5),at(b),d*B*.8,.035,{cut:1700})}
   if(sec==1||sec==3)if(q%2)for(const[b,n]of[[3,ns[3]+12],[3.33,ns[2]+12],[3.66,ns[1]+12]])K.lead.vibes(N_(n-12),at(b),.2,.05)}}}
-return steam})();
+/* the extra players, for other tunes to use */
+steam.more=more;return steam})();
+
+/* Midnight to Mumbai: film-song strings, sitar and dhol. Four bars of drums, then the sitar, then strings, then both */
+const MUMBAI=(()=>{
+/* chords: bass note, then the notes above it */
+const MC=[[38,[62,65,69]],[38,[62,65,69]],[43,[62,67,70]],[38,[62,65,69]],[34,[62,65,70]],[36,[60,64,67]],[33,[61,64,69]],[33,[61,64,67]]];
+/* the tune, a bar at a time: beat, note, length in beats */
+const MT=[[[0,74,.6],[.66,76,.3],[1,77,.6],[1.66,76,.3],[2,74,.6],[2.66,73,.3],[3,74,.9]],[[0,81,1],[1,79,.6],[1.66,77,.3],[2,76,.6],[2.66,77,1.2]],[[0,79,.6],[.66,77,.3],[1,79,.6],[1.66,82,.3],[2,81,.6],[2.66,79,.3],[3,77,.9]],[[0,76,.6],[.66,77,.3],[1,74,2.5]],[[0,82,1],[1,81,.6],[1.66,79,.3],[2,77,.6],[2.66,79,.3],[3,77,.9]],[[0,79,1],[1,77,.6],[1.66,76,.3],[2,72,.6],[2.66,76,.3],[3,79,.9]],[[0,76,.6],[.66,77,.3],[1,76,.6],[1.66,73,.3],[2,76,.6],[2.66,79,.3],[3,77,.9]],[[0,76,.6],[.66,73,.3],[1,69,.6],[2,73,.4],[2.66,76,1.2]]];
+const drum=(K,t,v)=>{const g=K.amp(K.bus,K.wet);K.env(g,.002,v,.04,t,.02);K.osc("sine",430,t,.1,g)};
+function mumbai(C,dest){const K=STEAM.more(C,dest,.82),B=.435;
+ return{lp:K.lp,len:B*4,stop:K.stop,bar(i,t0){const intro=i<4,k=intro?i%2:(i-4)%8,sec=intro?-1:floor((i-4)/8)%3,at=b=>t0+b*B,[r,ns]=MC[k];
+  for(const[b,v]of[[0,.42],[1.66,.26],[3,.32]])K.kick(at(b),v,170);for(const[b,v]of[[.66,.07],[1,.12],[2,.12],[2.66,.07],[3.66,.1]]){K.hit(at(b),v,2600,1.4,.035,"bandpass");drum(K,at(b),v*.6)}
+  for(let b=0;b<4;b+=.5)K.hit(at(b),b%1?.02:.03,8500,.5,.03);
+  K.bass(r,at(0),.5,.36);K.bass(r+12,at(1.66),.15,.18);K.bass(r+7,at(2.66),.4,.26);
+  if(i%2==0||k>2)K.pad([50,57],t0,B*3.7,.012,500);if(intro){if(i>1)[62,69,74,69].forEach((n,j)=>K.lead.oud(N_(n),at(j),.3,.06));return}
+  for(const b of[1,2.66])ns.forEach((n,j)=>K.pizz(n+12,at(b)+j*.005,.04));
+  for(const[b,n,d]of MT[k]){if(sec!=1){K.lead.koto(N_(n-12),at(b),d*B,.13);if(d>.8)K.lead.koto(N_(n-12),at(b+.33),.1,.045)}
+   if(sec>0)K.blow(n,at(b),d*B,.036,{cut:2600,vib:16,scoop:-70});if(sec==1)K.blow(n-12,at(b),d*B,.03,{cut:1500,vib:14,scoop:-50})}
+  if(sec==0&&k%4==3)[81,79,77,76].forEach((n,j)=>K.blow(n,at(2+j*.5),.2,.025,{cut:2400}))}}}
+return mumbai})();
+
+/* whichever tune wasn't played last time */
+const MENU_TUNES=[STEAM,MUMBAI];
+function menuTune(C,dest){const n=((store_("nst-tune")|0)+1)%MENU_TUNES.length;store_("nst-tune",n);return MENU_TUNES[n](C,dest)}

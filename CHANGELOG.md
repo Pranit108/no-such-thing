@@ -2,6 +2,14 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.14: More music
+
+2026-12-26
+
+- The main menu has a second tune, Midnight to Mumbai, with strings, sitar and dhol. It takes turns with Full Steam
+- Crowd Brain has its own music, Hands Up: a game show tune with a disco beat, brass and claps
+- It doesn't play flat out all the time. The band drops, goes quiet and claps its way back in
+
 ## 4.13: Ticking clock takes a breath
 
 2026-12-26
