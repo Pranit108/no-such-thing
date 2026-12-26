@@ -2,6 +2,17 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.23: Next Station
+
+2026-12-27
+
+- A new game: Next Station. You start on one page and race to another, using only the links in the text
+- You play three races against the computer. Each race is up to 2 minutes
+- The dots at the top tell you if you are cold, warm or hot
+- After each race you see your way, the computer's way and one of the shortest ways
+- The pages are short texts from Wikipedia. We made them shorter, and every page links to the full article
+- Find it under More games, or walk the train
+
 ## 4.22: AI strangers
 
 2026-12-26

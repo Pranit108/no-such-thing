@@ -1,6 +1,19 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.23",
+"2026-12-27",
+"Next Station",
+[
+"A new game: Next Station. You start on one page and race to another, using only the links in the text",
+"You play three races against the computer. Each race is up to 2 minutes",
+"The dots at the top tell you if you are cold, warm or hot",
+"After each race you see your way, the computer's way and one of the shortest ways",
+"The pages are short texts from Wikipedia. We made them shorter, and every page links to the full article",
+"Find it under More games, or walk the train"
+]
+],
+[
 "4.22",
 "2026-12-26",
 "AI strangers",
