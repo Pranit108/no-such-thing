@@ -156,12 +156,12 @@ function frFill(){
 function frChat(k){
  const x=frOf(k);if(!x)return frList();frPage=k;x.un=0;frSave();frButton();
  const S=sheet(x.n),st=Object.assign(el("small","",frState(x)),{id:"frst"}),back=el("button","frback","Back");back.onclick=()=>frList();S.querySelector("header").prepend(back);S.querySelector("h2").append(st);
- const play=el("button","yes","Invite to play"),more=el("button","","Remove or block"),f=el("form","frsay"),i=el("input","f"),go=el("button","yes","Send"),M=Object.assign(el("div"),{id:"frmsgs"});
+ const play=el("button","yes","Invite to play"),more=el("button","","Remove or block"),f=el("form","frsay"),i=el("input","f"),go=el("button","yes"),M=Object.assign(el("div"),{id:"frmsgs"});
  play.id="frplay";play.disabled=!frUp(k);play.onclick=()=>frInvite(k);more.onclick=()=>{
   const b=(t,g)=>{const q=el("button","",t);q.onclick=g;return q},bar=S.querySelector(".frbar");
   bar.replaceChildren(b("Cancel",()=>frChat(k)),b("Remove",()=>frDrop(k)),b("Block",()=>frDrop(k,true)));M.replaceChildren(el("p","sys_",`Remove: ${x.n} is no longer your friend, and this chat is deleted here. Block: ${x.n} also can't send you friend requests.`))};
  Object.assign(i,{maxLength:200,placeholder:"Write a message",autocomplete:"off",enterKeyHint:"send"});i.setAttribute("aria-label","Message to "+x.n);M.setAttribute("aria-live","polite");
- f.append(i,go);f.onsubmit=e=>{e.preventDefault();const y=frOf(k),m=tidy(i.value,200);if(!m||!y)return;
+ go.setAttribute("aria-label","Send");go.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg>';f.append(i,go);f.onsubmit=e=>{e.preventDefault();const y=frOf(k),m=tidy(i.value,200);if(!m||!y)return;
   if((y.out||[]).length>=FHOLD){const p=el("p","sys_",`${y.n} has ${FHOLD} messages waiting. You can send more when they have seen them.`);M.append(p);M.scrollTop=M.scrollHeight;return}
   i.value="";tone(700,.05,.08);const at=max(now(),((y.talk||[]).at(-1)?.i||0)+1);y.out=[...(y.out||[]),{i:at,m}];y.talk=[...(y.talk||[]),{me:1,m,i:at,at:now()}].slice(-100);frSave();frSend(k,{},true);frTalk(y)};
  S.append(el("div","fr_ frchat","",el("div","frbar","",play,more),M,f));frTalk(x);

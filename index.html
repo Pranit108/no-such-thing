@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="move.js?v=cb079b4b"></script>
+<script src="move.js?v=7c50bfc8"></script>
 <title>No Such Thing</title>
 <meta name="description" content="A bluffing game on a night train. Lie to a friend, solve a mystery, survive the sleeper car, win at dice, date something strange.">
 <meta property="og:title" content="Can you tell when I'm lying?">
@@ -320,8 +320,8 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 #frlist{display:grid;gap:8px}.frq{display:flex;align-items:center;gap:7px;background:#fff;border-radius:16px;padding:7px 9px 7px 7px}.frq>canvas,.frm canvas{flex:none;width:46px;height:46px;border-radius:50%}.frq>span,.frm span{flex:1;overflow:hidden;text-overflow:ellipsis;font-size:17px}.fr_ .frq button:not(.frm){flex:none;min-height:44px;padding:4px 11px;font-size:15px}.frm{flex:1;display:flex;align-items:center;gap:11px;text-align:left;min-height:48px}.frm canvas.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #22a06b}.frm b{display:block;font-size:18px}.frm small{font-weight:600;font-size:14px;color:#6d2f60}.frm small.on{color:#0b6b45}.frm i{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--tomato);color:#fff;font:700 14px/24px Barlow,sans-serif;text-align:center}.fr_ .move .frq{margin-top:6px}
 .frback{min-height:40px;padding:0 13px;border-radius:12px;background:#ffffff1f;font-size:16px}#frst{display:block;font:600 14px/1.2 Barlow,sans-serif;color:var(--mint)}
 #sheet:has(.frchat){height:min(var(--vh,100dvh),860px);max-height:var(--vh,100dvh);margin-top:0;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}@media(min-width:520px) and (min-height:870px){#sheet:has(.frchat){margin-top:auto}}#sheet>.frchat{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}.frbar{display:flex;gap:8px}.frbar button{flex:1}
-#frmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:6px 6px 16px 6px;padding:10px 12px;background:#ffefaf;color:#a02047;font:400 19px/1.3 "Patrick Hand","Comic Sans MS",cursive;box-shadow:0 1px 0 #fff inset}#frmsgs p{margin:0 18% 7px 0;overflow-wrap:anywhere}#frmsgs p.me{margin:0 0 7px 18%;text-align:right;color:#125f8a}#frmsgs p.sys_{margin:0 0 8px;font:600 14px/1.3 Barlow,sans-serif;color:#6b5a3f;text-align:center}#frmsgs p.sys_.me{text-align:right}
-.frsay{display:flex;gap:8px}.frsay .f{margin:0;flex:1}
+#frmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:4px 0;font-size:17px;line-height:1.3}#frmsgs p{flex:none;margin:0;align-self:flex-start;max-width:82%;padding:7px 13px 8px;border-radius:15px 15px 15px 4px;background:#fff;color:var(--ink);overflow-wrap:anywhere}#frmsgs p.me{align-self:flex-end;border-radius:15px 15px 4px 15px;background:var(--ink);color:#fff}#frmsgs p.sys_{align-self:center;max-width:none;padding:0 6px;background:none;font-size:14px;color:#6d2f60;text-align:center}#frmsgs p.sys_.me{align-self:flex-end}#frmsgs p:nth-child(2){margin-top:auto}
+.frsay{display:flex;align-items:center;gap:8px}.frsay .f{margin:0;flex:1;height:48px;border-radius:24px}.fr_ .frsay button.yes{flex:none;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--tomato)!important}.frsay svg{width:22px;height:22px}
 /* the scene before a match */
 #cine{position:absolute;inset:0;z-index:6;cursor:pointer}#cine[hidden]{display:none}#cine::before,#cine::after{content:"";position:absolute;left:0;right:0;height:6.5vh;background:#000;animation:barT .4s both}#cine::before{top:0}#cine::after{bottom:0;animation-name:barB}@keyframes barT{from{transform:translateY(-100%)}}@keyframes barB{from{transform:translateY(100%)}}
 .words{position:absolute;left:18px;right:18px;bottom:calc(6.5vh + 58px);text-align:center;color:#ffe8ec;text-shadow:0 2px 0 #160820,0 0 18px #160820}.words h1{font:400 clamp(30px,9vw,56px)/1.04 "Bowlby One",Impact,sans-serif;margin:0;animation:cinein .32s cubic-bezier(.2,1.4,.4,1) both;overflow-wrap:anywhere}.words p{font-size:clamp(18px,5vw,25px);line-height:1.25;margin:10px auto 0;max-width:26ch;color:#f8e27c;animation:cinein .32s .16s cubic-bezier(.2,1.4,.4,1) both}@keyframes cinein{from{transform:translateY(16px) scale(.94);opacity:0}}
@@ -391,64 +391,64 @@ body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.part
 </aside>
 
 <script>const SITE="https://nosuchthing.vercel.app/";</script>
-<script src="stories.js?v=cb079b4b"></script>
-<script src="train.js?v=cb079b4b"></script>
-<script src="guests.js?v=cb079b4b"></script>
-<script src="scenery.js?v=cb079b4b"></script>
-<script src="music.js?v=cb079b4b"></script>
-<script src="tune-menu.js?v=cb079b4b"></script>
-<script src="tune-ride.js?v=cb079b4b"></script>
-<script src="duel.js?v=cb079b4b"></script>
-<script src="pro.js?v=cb079b4b"></script>
-<script src="net.js?v=cb079b4b"></script>
-<script src="next.js?v=cb079b4b"></script>
-<script src="card.js?v=cb079b4b"></script>
-<script src="emo-sound.js?v=cb079b4b"></script>
-<script src="chat.js?v=cb079b4b"></script>
-<script src="lobby.js?v=cb079b4b"></script>
-<script src="cars.js?v=cb079b4b"></script>
-<script src="how.js?v=cb079b4b"></script>
-<script src="tut.js?v=cb079b4b"></script>
-<script src="coins.js?v=cb079b4b"></script>
-<script src="liars.js?v=cb079b4b"></script>
-<script src="cut.js?v=cb079b4b"></script>
-<script src="join.js?v=cb079b4b"></script>
-<script src="party.js?v=cb079b4b"></script>
-<script src="friends.js?v=cb079b4b"></script>
-<script src="versions.js?v=cb079b4b"></script>
-<script src="cars/cabaret/data.js?v=cb079b4b"></script>
-<script src="cars/cabaret/rules.js?v=cb079b4b"></script>
-<script src="cars/cabaret/art.js?v=cb079b4b"></script>
-<script src="cars/cabaret/sound.js?v=cb079b4b"></script>
-<script src="cars/cabaret/play.js?v=cb079b4b"></script>
-<script src="cars/dates/data.js?v=cb079b4b"></script>
-<script src="cars/dates/rules.js?v=cb079b4b"></script>
-<script src="cars/dates/art.js?v=cb079b4b"></script>
-<script src="cars/dates/sound.js?v=cb079b4b"></script>
-<script src="cars/dates/play.js?v=cb079b4b"></script>
-<script src="cars/saloon/data.js?v=cb079b4b"></script>
-<script src="cars/saloon/rules.js?v=cb079b4b"></script>
-<script src="cars/saloon/art.js?v=cb079b4b"></script>
-<script src="cars/saloon/sound.js?v=cb079b4b"></script>
-<script src="cars/saloon/play.js?v=cb079b4b"></script>
-<script src="cars/sleeper/data.js?v=cb079b4b"></script>
-<script src="cars/sleeper/rules.js?v=cb079b4b"></script>
-<script src="cars/sleeper/art.js?v=cb079b4b"></script>
-<script src="cars/sleeper/sound.js?v=cb079b4b"></script>
-<script src="cars/sleeper/play.js?v=cb079b4b"></script>
-<script src="cars/supper/data.js?v=cb079b4b"></script>
-<script src="cars/supper/rules.js?v=cb079b4b"></script>
-<script src="cars/supper/art.js?v=cb079b4b"></script>
-<script src="cars/supper/sound.js?v=cb079b4b"></script>
-<script src="cars/supper/play.js?v=cb079b4b"></script>
-<script src="cars/crowd/data.js?v=cb079b4b"></script>
-<script src="cars/crowd/sound.js?v=cb079b4b"></script>
-<script src="cars/crowd/play.js?v=cb079b4b"></script>
-<script src="cars/rare/data.js?v=cb079b4b"></script>
-<script src="cars/rare/rules.js?v=cb079b4b"></script>
-<script src="cars/rare/play.js?v=cb079b4b"></script>
-<script src="cars/texts/data.js?v=cb079b4b"></script>
-<script src="cars/texts/play.js?v=cb079b4b"></script>
-<script src="start.js?v=cb079b4b"></script>
+<script src="stories.js?v=7c50bfc8"></script>
+<script src="train.js?v=7c50bfc8"></script>
+<script src="guests.js?v=7c50bfc8"></script>
+<script src="scenery.js?v=7c50bfc8"></script>
+<script src="music.js?v=7c50bfc8"></script>
+<script src="tune-menu.js?v=7c50bfc8"></script>
+<script src="tune-ride.js?v=7c50bfc8"></script>
+<script src="duel.js?v=7c50bfc8"></script>
+<script src="pro.js?v=7c50bfc8"></script>
+<script src="net.js?v=7c50bfc8"></script>
+<script src="next.js?v=7c50bfc8"></script>
+<script src="card.js?v=7c50bfc8"></script>
+<script src="emo-sound.js?v=7c50bfc8"></script>
+<script src="chat.js?v=7c50bfc8"></script>
+<script src="lobby.js?v=7c50bfc8"></script>
+<script src="cars.js?v=7c50bfc8"></script>
+<script src="how.js?v=7c50bfc8"></script>
+<script src="tut.js?v=7c50bfc8"></script>
+<script src="coins.js?v=7c50bfc8"></script>
+<script src="liars.js?v=7c50bfc8"></script>
+<script src="cut.js?v=7c50bfc8"></script>
+<script src="join.js?v=7c50bfc8"></script>
+<script src="party.js?v=7c50bfc8"></script>
+<script src="friends.js?v=7c50bfc8"></script>
+<script src="versions.js?v=7c50bfc8"></script>
+<script src="cars/cabaret/data.js?v=7c50bfc8"></script>
+<script src="cars/cabaret/rules.js?v=7c50bfc8"></script>
+<script src="cars/cabaret/art.js?v=7c50bfc8"></script>
+<script src="cars/cabaret/sound.js?v=7c50bfc8"></script>
+<script src="cars/cabaret/play.js?v=7c50bfc8"></script>
+<script src="cars/dates/data.js?v=7c50bfc8"></script>
+<script src="cars/dates/rules.js?v=7c50bfc8"></script>
+<script src="cars/dates/art.js?v=7c50bfc8"></script>
+<script src="cars/dates/sound.js?v=7c50bfc8"></script>
+<script src="cars/dates/play.js?v=7c50bfc8"></script>
+<script src="cars/saloon/data.js?v=7c50bfc8"></script>
+<script src="cars/saloon/rules.js?v=7c50bfc8"></script>
+<script src="cars/saloon/art.js?v=7c50bfc8"></script>
+<script src="cars/saloon/sound.js?v=7c50bfc8"></script>
+<script src="cars/saloon/play.js?v=7c50bfc8"></script>
+<script src="cars/sleeper/data.js?v=7c50bfc8"></script>
+<script src="cars/sleeper/rules.js?v=7c50bfc8"></script>
+<script src="cars/sleeper/art.js?v=7c50bfc8"></script>
+<script src="cars/sleeper/sound.js?v=7c50bfc8"></script>
+<script src="cars/sleeper/play.js?v=7c50bfc8"></script>
+<script src="cars/supper/data.js?v=7c50bfc8"></script>
+<script src="cars/supper/rules.js?v=7c50bfc8"></script>
+<script src="cars/supper/art.js?v=7c50bfc8"></script>
+<script src="cars/supper/sound.js?v=7c50bfc8"></script>
+<script src="cars/supper/play.js?v=7c50bfc8"></script>
+<script src="cars/crowd/data.js?v=7c50bfc8"></script>
+<script src="cars/crowd/sound.js?v=7c50bfc8"></script>
+<script src="cars/crowd/play.js?v=7c50bfc8"></script>
+<script src="cars/rare/data.js?v=7c50bfc8"></script>
+<script src="cars/rare/rules.js?v=7c50bfc8"></script>
+<script src="cars/rare/play.js?v=7c50bfc8"></script>
+<script src="cars/texts/data.js?v=7c50bfc8"></script>
+<script src="cars/texts/play.js?v=7c50bfc8"></script>
+<script src="start.js?v=7c50bfc8"></script>
 </body>
 </html>
