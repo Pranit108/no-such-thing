@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.22",
+"2026-12-26",
+"AI strangers",
+[
+"When you look for a stranger and no real person comes in 12 seconds, an AI player joins, so you don't wait for long",
+"There are eight AI players. Each one has its own name, look and skill, and they play all five online stranger games",
+"You always know who is an AI player. The name ends with (AI)",
+"Real people still come first. If a real person is waiting, the game tries to connect you to them",
+"Don't want AI players? Turn on \"Real people only, no AI players\" before you search or while you wait"
+]
+],
+[
 "4.21",
 "2026-12-26",
 "Chat in the main window",

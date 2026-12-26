@@ -23,6 +23,7 @@ function lobTick(L){
  if(n-L.last>20000){L.last=n;tell_(L,{k:"p",f:L.id})}
  /* nobody turned up in the private room: back in the queue */
  if(net&&net.rnd&&!net.log.length&&n-net.born>13000){const w=net.wants;if(net.mate)skipped.set(net.mate,n);leaveNet();queueUp(w)}
+ if(L.q&&!net&&!L.q.pend&&aiLeft(L,L.q)===0)aiJoin(L,L.q);
  const q=L.q;if(q&&q.pk){
   if(n-q.sent>3000){q.sent=n;tell_(L,{k:"q",f:L.id,m:q.want,s:q.since})}
   if(q.pend&&n-q.pend.at>4500){skipped.set(q.pend.to,n-60000);q.pend=null}
@@ -62,16 +63,16 @@ async function meetUp(L,q,mate,pk,mode,role){
 /* --- screens --- */
 function strangers(want="any"){
  blindTo=0;if(net)leaveNet();lobbyOn();mood="wait";const L=CARS.filter(c=>c.versus),opts=[{id:"any",name:"Any game"},...L];
- view(["h2","","Play a stranger"],["p","","You can see each other's characters, but not names. You cannot type messages. You can only send faces and ready-made lines.",{style:"margin-top:6px"}]);
+ view(["h2","","Play a stranger"],["p","","You cannot see names or type messages. You can send faces and ready-made lines.",{style:"margin-top:6px"}]);
  const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",opts[i].id===want));
  for(const c of opts){const b=el("button","",c.name);b.setAttribute("role","radio");b.onclick=()=>{want=c.id;tone(560,.06,.1);mark()};d.append(b)}mark();
- const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));{const p=orig("small_");p.append(el("i","","needs typing, so it's for friends only"));$("body").append(p)}swap(ME.f);meOn=true;
+ const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));{const p=orig("small_");p.append(el("i","","friends only"));$("body").append(p)}$("body").append(aiSwitch());swap(ME.f);meOn=true;
  buttons([["Back","",home],["Find someone","go",()=>{audio();brief(want=="any"?"any":want+"_net",()=>queueUp(want),()=>strangers(want))}]]);crowd();fit();
 }
 async function queueUp(want){
  lobbyOn();const L=lob;if(!L)return home();const q=L.q={want,since:now(),sent:0,pk:"",keys:null,pend:null,live:true};L.done=null;who=CH[ME.f];meOn=true;mood="idle";
- view(["h2","","Looking for someone"],["p","","",{id:"say",style:"margin-top:8px"}],["p","note","",{id:"crowd2"}]);
- buttons([["Stop","",home],["Send a friend a link","go",()=>{const m=want=="any"?"":want;home();invite(m)}]]);crowd();
+ view(["h2","","Looking for someone"],["p","","",{id:"say",style:"margin-top:8px"}],["p","note","",{id:"crowd2"}]);$("body").append(aiSwitch());
+ buttons([["Stop","",home],["Send a friend a link","go",()=>{const m=want=="any"?"":want;home();invite(m)}]]);crowd();fit();
  try{q.keys=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);q.pk=b64(new Uint8Array(await crypto.subtle.exportKey("raw",q.keys.publicKey)))}catch{if(L.q===q){L.q=null;const s=$("say");if(s)s.textContent="This browser can't do it. Try sending a friend a link."}}
 }
 function unqueue(){if(lob&&lob.q){lob.q.live=false;lob.q=null;}}
@@ -80,7 +81,7 @@ function crowd(){
  const n=lob?lob.seen.size:0,up=isUp(),a=$("crowd"),b=$("crowd2"),q=lob&&lob.q,there=!up?"Checking who's on...":n?`${n} other${n==1?"":"s"} on the train`:"Nobody else on right now";
  if(a&&a.textContent!==there)a.textContent=there;
  if(b){const w=q?[...lob.line].filter(([i,w])=>agree(q.want,w.m)).length:0,m=up?there+(q&&w?`, ${w} waiting too`:"")+".":there;if(b.textContent!==m)b.textContent=m}
- if(q&&$("say")){const s=floor((now()-q.since)/1000),m=!up&&s>15?"Can't connect on this network. Try mobile data or a different Wi-Fi.":s<25?`Waiting ${s} s`:`Waiting ${s} s. Quiet night. A friend with a link is faster.`;if($("say").textContent!==m)$("say").textContent=m}
+ if(q&&$("say")){const s=floor((now()-q.since)/1000),a=aiLeft(lob,q),m=a!=null?`Waiting ${s} s. If nobody comes, an AI player joins in ${a} s.`:!up&&s>15?"Can't connect on this network. Try mobile data or a different Wi-Fi.":s<25?`Waiting ${s} s`:`Waiting ${s} s. Quiet night. A friend with a link is faster.`;if($("say").textContent!==m){const was=$("say").offsetHeight;$("say").textContent=m;if($("say").offsetHeight!==was)fit()}}
 }
 /* ready-made lines sit under the faces when you play a stranger */
 function quickLines(T){for(const m of QUICK){const b=el("button","line_",m);b.onclick=()=>{shut();if(net&&t-lastEmo>.8){lastEmo=t;sendLine(m);toast("You: "+m,1.600)}};T.append(b)}}

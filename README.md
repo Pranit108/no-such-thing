@@ -89,6 +89,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `emo-sound.js` | The sound of each emote, made by the browser. No audio files |
 | `chat.js` | Emotes, the Game and Chat tabs, the ready-made lines, and how the computer rivals answer back |
 | `lobby.js` | The live count and the queue for playing a stranger |
+| `bots.js` | The AI strangers who join when no real person comes, and how they play each game |
 | `how.js` | The instruction card for every game |
 | `tut.js` | The practice round for new players, and the sign that points at the window |
 | `coins.js` | Coins, the shop, hats and glasses, and the monthly postcard |
