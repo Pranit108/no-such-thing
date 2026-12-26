@@ -2,7 +2,7 @@
 
 A bluffing game on a night train, for two people or a party of eight. Tell a true story or make one up, and catch your friends' lies.
 
-Play: https://pranit108.github.io/no-such-thing/
+Play: https://nosuchthing.vercel.app/
 
 Current version: 4.13. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 

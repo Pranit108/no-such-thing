@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="move.js?v=a4c0d71e"></script>
 <title>No Such Thing</title>
 <meta name="description" content="A bluffing game on a night train. Lie to a friend, solve a mystery, survive the sleeper car, win at dice, date something strange.">
 <meta property="og:title" content="Can you tell when I'm lying?">
 <meta property="og:description" content="No Such Thing: a bluffing game on a night train. Tap to play.">
-<meta property="og:image" content="https://pranit108.github.io/no-such-thing/card.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://nosuchthing.vercel.app/card.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2a0f2e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d3294c'/%3E%3Ccircle cx='11' cy='14' r='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='14' r='4' fill='%23fff'/%3E%3Ccircle cx='12.500' cy='14' r='2' fill='%232a0f2e'/%3E%3Ccircle cx='22.500' cy='14' r='2' fill='%232a0f2e'/%3E%3Cpath d='M10 23q7 4 12-1' stroke='%23fff' stroke-width='2.500' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
@@ -376,62 +377,62 @@ body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.part
 <form id="gcf"><button type="button" id="gcb" aria-label="Show the whole group chat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg><i id="gcn" hidden></i></button><input id="gci" maxlength="140" placeholder="Message everyone" aria-label="Message everyone" autocomplete="off" enterkeyhint="send"><button type="button" id="gce" aria-label="Pull a face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.500 8 0M9 9.500v.01M15 9.500v.01"/></svg></button><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></form>
 </aside>
 
-<script>const SITE="https://pranit108.github.io/no-such-thing/";</script>
-<script src="stories.js?v=9f5b4c28"></script>
-<script src="train.js?v=9f5b4c28"></script>
-<script src="guests.js?v=9f5b4c28"></script>
-<script src="scenery.js?v=9f5b4c28"></script>
-<script src="music.js?v=9f5b4c28"></script>
-<script src="tune-menu.js?v=9f5b4c28"></script>
-<script src="tune-ride.js?v=9f5b4c28"></script>
-<script src="duel.js?v=9f5b4c28"></script>
-<script src="pro.js?v=9f5b4c28"></script>
-<script src="net.js?v=9f5b4c28"></script>
-<script src="card.js?v=9f5b4c28"></script>
-<script src="emo-sound.js?v=9f5b4c28"></script>
-<script src="chat.js?v=9f5b4c28"></script>
-<script src="lobby.js?v=9f5b4c28"></script>
-<script src="cars.js?v=9f5b4c28"></script>
-<script src="how.js?v=9f5b4c28"></script>
-<script src="tut.js?v=9f5b4c28"></script>
-<script src="coins.js?v=9f5b4c28"></script>
-<script src="liars.js?v=9f5b4c28"></script>
-<script src="cut.js?v=9f5b4c28"></script>
-<script src="join.js?v=9f5b4c28"></script>
-<script src="party.js?v=9f5b4c28"></script>
-<script src="versions.js?v=9f5b4c28"></script>
-<script src="cars/cabaret/data.js?v=9f5b4c28"></script>
-<script src="cars/cabaret/rules.js?v=9f5b4c28"></script>
-<script src="cars/cabaret/art.js?v=9f5b4c28"></script>
-<script src="cars/cabaret/sound.js?v=9f5b4c28"></script>
-<script src="cars/cabaret/play.js?v=9f5b4c28"></script>
-<script src="cars/dates/data.js?v=9f5b4c28"></script>
-<script src="cars/dates/rules.js?v=9f5b4c28"></script>
-<script src="cars/dates/art.js?v=9f5b4c28"></script>
-<script src="cars/dates/sound.js?v=9f5b4c28"></script>
-<script src="cars/dates/play.js?v=9f5b4c28"></script>
-<script src="cars/saloon/data.js?v=9f5b4c28"></script>
-<script src="cars/saloon/rules.js?v=9f5b4c28"></script>
-<script src="cars/saloon/art.js?v=9f5b4c28"></script>
-<script src="cars/saloon/sound.js?v=9f5b4c28"></script>
-<script src="cars/saloon/play.js?v=9f5b4c28"></script>
-<script src="cars/sleeper/data.js?v=9f5b4c28"></script>
-<script src="cars/sleeper/rules.js?v=9f5b4c28"></script>
-<script src="cars/sleeper/art.js?v=9f5b4c28"></script>
-<script src="cars/sleeper/sound.js?v=9f5b4c28"></script>
-<script src="cars/sleeper/play.js?v=9f5b4c28"></script>
-<script src="cars/supper/data.js?v=9f5b4c28"></script>
-<script src="cars/supper/rules.js?v=9f5b4c28"></script>
-<script src="cars/supper/art.js?v=9f5b4c28"></script>
-<script src="cars/supper/sound.js?v=9f5b4c28"></script>
-<script src="cars/supper/play.js?v=9f5b4c28"></script>
-<script src="cars/crowd/data.js?v=9f5b4c28"></script>
-<script src="cars/crowd/play.js?v=9f5b4c28"></script>
-<script src="cars/rare/data.js?v=9f5b4c28"></script>
-<script src="cars/rare/rules.js?v=9f5b4c28"></script>
-<script src="cars/rare/play.js?v=9f5b4c28"></script>
-<script src="cars/texts/data.js?v=9f5b4c28"></script>
-<script src="cars/texts/play.js?v=9f5b4c28"></script>
-<script src="start.js?v=9f5b4c28"></script>
+<script>const SITE="https://nosuchthing.vercel.app/";</script>
+<script src="stories.js?v=a4c0d71e"></script>
+<script src="train.js?v=a4c0d71e"></script>
+<script src="guests.js?v=a4c0d71e"></script>
+<script src="scenery.js?v=a4c0d71e"></script>
+<script src="music.js?v=a4c0d71e"></script>
+<script src="tune-menu.js?v=a4c0d71e"></script>
+<script src="tune-ride.js?v=a4c0d71e"></script>
+<script src="duel.js?v=a4c0d71e"></script>
+<script src="pro.js?v=a4c0d71e"></script>
+<script src="net.js?v=a4c0d71e"></script>
+<script src="card.js?v=a4c0d71e"></script>
+<script src="emo-sound.js?v=a4c0d71e"></script>
+<script src="chat.js?v=a4c0d71e"></script>
+<script src="lobby.js?v=a4c0d71e"></script>
+<script src="cars.js?v=a4c0d71e"></script>
+<script src="how.js?v=a4c0d71e"></script>
+<script src="tut.js?v=a4c0d71e"></script>
+<script src="coins.js?v=a4c0d71e"></script>
+<script src="liars.js?v=a4c0d71e"></script>
+<script src="cut.js?v=a4c0d71e"></script>
+<script src="join.js?v=a4c0d71e"></script>
+<script src="party.js?v=a4c0d71e"></script>
+<script src="versions.js?v=a4c0d71e"></script>
+<script src="cars/cabaret/data.js?v=a4c0d71e"></script>
+<script src="cars/cabaret/rules.js?v=a4c0d71e"></script>
+<script src="cars/cabaret/art.js?v=a4c0d71e"></script>
+<script src="cars/cabaret/sound.js?v=a4c0d71e"></script>
+<script src="cars/cabaret/play.js?v=a4c0d71e"></script>
+<script src="cars/dates/data.js?v=a4c0d71e"></script>
+<script src="cars/dates/rules.js?v=a4c0d71e"></script>
+<script src="cars/dates/art.js?v=a4c0d71e"></script>
+<script src="cars/dates/sound.js?v=a4c0d71e"></script>
+<script src="cars/dates/play.js?v=a4c0d71e"></script>
+<script src="cars/saloon/data.js?v=a4c0d71e"></script>
+<script src="cars/saloon/rules.js?v=a4c0d71e"></script>
+<script src="cars/saloon/art.js?v=a4c0d71e"></script>
+<script src="cars/saloon/sound.js?v=a4c0d71e"></script>
+<script src="cars/saloon/play.js?v=a4c0d71e"></script>
+<script src="cars/sleeper/data.js?v=a4c0d71e"></script>
+<script src="cars/sleeper/rules.js?v=a4c0d71e"></script>
+<script src="cars/sleeper/art.js?v=a4c0d71e"></script>
+<script src="cars/sleeper/sound.js?v=a4c0d71e"></script>
+<script src="cars/sleeper/play.js?v=a4c0d71e"></script>
+<script src="cars/supper/data.js?v=a4c0d71e"></script>
+<script src="cars/supper/rules.js?v=a4c0d71e"></script>
+<script src="cars/supper/art.js?v=a4c0d71e"></script>
+<script src="cars/supper/sound.js?v=a4c0d71e"></script>
+<script src="cars/supper/play.js?v=a4c0d71e"></script>
+<script src="cars/crowd/data.js?v=a4c0d71e"></script>
+<script src="cars/crowd/play.js?v=a4c0d71e"></script>
+<script src="cars/rare/data.js?v=a4c0d71e"></script>
+<script src="cars/rare/rules.js?v=a4c0d71e"></script>
+<script src="cars/rare/play.js?v=a4c0d71e"></script>
+<script src="cars/texts/data.js?v=a4c0d71e"></script>
+<script src="cars/texts/play.js?v=a4c0d71e"></script>
+<script src="start.js?v=a4c0d71e"></script>
 </body>
 </html>
