@@ -164,7 +164,7 @@ function pDoorNews(){
 }
 /* puts the party furniture around the game: seats, clock and group chat */
 function pEnter(){
- document.body.classList.add("party");$("top").dataset.m="party";$("game").classList.add("pty");duel=null;ride=null;meOn=false;$("notes").hidden=true;$("tools").hidden=true;pChatDraw();pKeep(pty);size();
+ document.body.classList.add("party");$("top").dataset.m="party";$("game").classList.add("pty");duel=null;ride=null;meOn=false;notes(false);tabs(false);$("tools").hidden=true;pChatDraw();pKeep(pty);size();
 }
 function leaveParty(){
  const P=pty;if(!P)return;pty=null;clearInterval(P.tick);pBeat(P,true);if(P.S&&!P.S.list.some(u=>u!==P.u&&pAlive(P,u)))for(const r of P.relays)r.send("s",new Uint8Array(0),true);

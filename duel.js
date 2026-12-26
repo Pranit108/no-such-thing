@@ -111,7 +111,7 @@ function dispute(win,n,by,it,next){
  view(["h2","",by.n=="You"?"You disputed it":by.n+" disputed it"],["p","",x,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=x;tone(262,.25,.13);undo=JSON.stringify(D);
  buttons([[more(JSON.parse(undo))?"Next turn":"See who won","go",next]]);
 }
-function wipe(){tok++;hintAt=null;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
+function wipe(){tok++;told_=false;hintAt=null;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
 function startDuel(mode,again){
  ride=null;meOn=false;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
  duel={mode,pro:pro&&mode=="human",topic:pro?"":set0.topic,id:code().slice(0,12),log:[],rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),
@@ -301,6 +301,7 @@ function settle(s,saysReal,next=turn){
   view(["h2","",head],["p","",txt+" "+pl,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=head+". "+txt+" "+pl;
   D.turn++;undo=JSON.stringify(D);const last=D.turn>=D.rounds*2&&(D.P[0].pts!=D.P[1].pts||D.extra);
   if(!s.lie&&!own1(s.item))lookUp(s.item);
+  told_=true;if(ai)talkButton(win===D.P[0]?`You won this one. Tease ${D.P[1].n} in the chat`:`${D.P[1].n} won this one. Answer back in the chat`);
   /* only a doubted, self-written true story can be disputed, by the person who doubted it */
   const can=s.mine&&!s.lie&&!ok&&!b.dis&&(!ai||live&&D.tell),L=[[last?"See who won":"Next turn","go",()=>{if(can&&live)move(net,{k:"ok"});next()}]];
   if(can)L.unshift([["That's not real","Dispute it, once a match"],"",()=>{if(live){move(net,{k:"ok",d:true});next()}else dispute(win,n,b,s.item,next)}]);

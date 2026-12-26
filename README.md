@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://nosuchthing.vercel.app/
 
-Current version: 4.18. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.19. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -59,7 +59,7 @@ A queue that pairs you with whoever is waiting, for Dead Man's Dice or Face the 
 
 On your turn you can tell the true story you're dealt, tell your own true one, or make one up. If your friend doubts your own true story, they can look it up and dispute it once per match.
 
-In 1v1 against the computer or a friend online, emotes make your character act out a face on the other player's screen, and there is a notepad on the table for passing notes.
+In 1v1 against the computer or a friend online, emotes make your character act out a face on the other player's screen, and the Game and Chat tabs change the main window between the game and a chat. The chat has ready-made lines for teasing each other about the stories.
 
 How to play on the menu opens a practice round of about a minute with Nana Pell. Before every game a short card explains how it works, and an online match or a match against the computer opens with a 16-second scene, with a storm and a dark corridor, in which the two players meet on the train. A tap skips it.
 
@@ -87,7 +87,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `next.js` | The Change game button on the end screens, and how two players online agree on the next game |
 | `card.js` | The player card, past games and moving them to another phone |
 | `emo-sound.js` | The sound of each emote, made by the browser. No audio files |
-| `chat.js` | Emotes, the notepad, and how the computer rivals answer back |
+| `chat.js` | Emotes, the Game and Chat tabs, the ready-made lines, and how the computer rivals answer back |
 | `lobby.js` | The live count and the queue for playing a stranger |
 | `how.js` | The instruction card for every game |
 | `tut.js` | The practice round for new players, and the sign that points at the window |

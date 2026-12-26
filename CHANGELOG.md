@@ -2,6 +2,17 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.19: Chat in the main window
+
+2026-12-26
+
+- The chat is now in the main window, not behind a separate button. Tap Game or Chat to change between them
+- The chat has ready-made lines to tease each other about the stories. One tap sends them, or you can type your own
+- When you are in the chat, the Game tab tells you when it is your turn and how many seconds you have left
+- When you are in the game, a new message shows for a few seconds, with a red number on the Chat tab
+- After each story, a button takes you to the chat to talk about it
+- Against a stranger there is still no chat, only the ready-made lines
+
 ## 4.18: Change the game after a match
 
 2026-12-26

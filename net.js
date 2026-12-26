@@ -184,7 +184,7 @@ function present(N,e,ph,go){
 }
 function waiting(N,ph){
  const n=duel.P[1].n;N.lull=[n+" is picking a story",n+" is thinking of a question",n+" is working on an answer",n+" is making up their mind","The truth is on its way",n+" is checking it"][ph];mood=ph==3?"judge":ph==0?"idle":"listen";
- view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+(own1(N.secret.item)?N.secret.item[0]:The(N.secret.item)+N.secret.item[0]+"."):ph==2?"You asked: "+N.log[N.log.length-1].q:""]);fit();lull();
+ view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+(own1(N.secret.item)?N.secret.item[0]:The(N.secret.item)+N.secret.item[0]+"."):ph==2?"You asked: "+N.log[N.log.length-1].q:""]);talkButton(ph==0?`Tease ${n} in the chat`:ph==1||ph==3?`Defend your story in the chat`:`Ask ${n} more in the chat`);fit();lull();
 }
 const D_car=()=>!!(duel&&duel.car);
 /* keeps every waiting screen honest about whether the other person is there */

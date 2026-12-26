@@ -5,16 +5,56 @@ let lines=[],unread=0,mineAt=-9,mineK="",lastEmo=-9;
 const chatty=()=>!!duel&&duel.mode!="human",myFace=()=>duel.P[0].f;
 
 function tools(){
- const on=chatty();$("tools").hidden=!on;shut();notes(on&&!hintDue());if(!on)return;
+ const on=chatty();$("tools").hidden=!on;shut();notes(false);tabs(on&&!stranger());if(!on)return;
  const T0=$("tray");T0.innerHTML="";
  [...EMOS,...MORE_EMOS.filter(x=>has("emo-"+x[0]))].forEach(([k,n])=>{const b=document.createElement("button"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,myFace(),{},k,.9,myLook());b.append(c);b.setAttribute("aria-label",n);b.title=n;b.onclick=()=>emote(k);T0.append(b)});
- /* with a stranger there is no notepad, only ready-made lines */
- const st=!!(duel.mode=="net"&&net&&net.rnd);$("chatB").hidden=st;if(st){notes(false);quickLines(T0)}
- $("chatN").textContent=duel.mode=="ai"?CH[duel.rival].n:duel.P[1].n;draw();
+ /* with a stranger there is no chat, only ready-made lines */
+ if(stranger())quickLines(T0);
+ bantK="";$("msg").placeholder="Say something to "+duel.P[1].n;draw();
 }
 const shut=()=>{$("tray").hidden=true;$("emoB").setAttribute("aria-expanded",false)};
-/* the notepad on the table. Open from the start of a match, except in the first ones, when it would be in the way; folding it away starts counting unread notes */
-function notes(open){$("notes").hidden=!open;$("game").classList.toggle("noted",open);$("chatB").setAttribute("aria-expanded",open);if(open){unread=0;if(duel)draw()}}
+const stranger=()=>!!(duel&&duel.mode=="net"&&net&&net.rnd);
+/* The Game and Chat tabs. The chat covers the ticket and the game goes on underneath, so changing tabs never changes the game */
+function tabs(on){$("ctabs").hidden=!on;$("game").classList.toggle("tabbed",on);if(!on){$("bub").hidden=true;$("dot").hidden=true}}
+function notes(open){
+ $("notes").hidden=!open;$("game").classList.toggle("noted",open);$("gameT").setAttribute("aria-selected",!open);$("chatT").setAttribute("aria-selected",open);
+ turnK="";$("gameT").className="";$("gameT").textContent="Game";if(open){unread=0;$("bub").hidden=true;if(duel){draw();watchGame(true)}}
+}
+function openChat(){if($("ctabs").hidden||!$("notes").hidden)return;notes(true);if(!phone)$("msg").focus()}
+function openGame(){if($("notes").hidden)return;$("msg").blur();notes(false);const i=$("body").querySelector("input.f,textarea.f");if(i&&!i.disabled&&!i.readOnly)i.focus()}
+/* While the chat is open, the Game tab says when the game needs you and how long you have, and one line on top shows what the game says now */
+let turnK="",turnAt=0;
+function watchGame(first){
+ if($("notes").hidden||!duel||!first&&t-turnAt<.2&&t>=turnAt)return;turnAt=t;
+ const B=$("body"),G=$("gameT"),over=duel.over||net&&net.over,need=!typing&&(!!$("acts").querySelector("button:not(:disabled)")||!!B.querySelector("input.f:not(:disabled),textarea.f")),left=timer?timer.secs-(t-timer.at):car&&car.left?car.left():null,s=need&&!over&&left!=null?max(0,Math.ceil(left)):null,
+  k=over?"over":need?"turn":"",txt=over?"Match over":need?"Your turn"+(s!=null?" "+s:""):"Game";
+ if(G.textContent!==txt)G.textContent=txt;G.className=k=="turn"?"turn"+(s!=null&&s<=10?" hot":""):"";
+ if(k!==turnK){if(k=="turn"&&!first){tone(880,.1,.1);tone(1175,.14,.1,"triangle",.1);$("live").textContent="It's your turn in the game."}turnK=k}
+ const w=$("who"),x=$("say")||B.querySelector(".tx")||B.querySelector("h2"),p=$("peek"),m=x?(x.className=="tx"?x.firstChild:x).textContent.trim()+(told_&&x.tagName=="H2"&&x.nextSibling?". "+x.nextSibling.textContent:""):"";p.hidden=!m;if(p.dataset.m!==m){p.dataset.m=m;p.replaceChildren(...(w&&x&&x.id=="say"&&w.textContent&&!m.startsWith(w.textContent)?[el("b","",w.textContent+":")]:[]),m)}
+ banter();
+}
+/* Ready-made teasing, one tap to send. The lines follow the game. The storyteller gets the same lines for a true story and a lie, so they give nothing away */
+const BANTER={
+ wait:["Take your time. I have all day.","I can already smell a lie.","Make it a good one!","Are you writing a whole movie?","Hurry up, my tea is getting cold."],
+ pick:["Get ready. This one is wild.","You will never believe this.","I have a good one for you.","Don't laugh when you hear this."],
+ hear:["Who told you this? Your uncle?","Nice story. Which movie is it from?","Say that again without laughing.","Even my grandmother won't believe this.","You are smiling. I know it.","What happened next? Quick, no thinking!","Swear on your phone battery."],
+ tell:["Would I ever lie to you?","Look at my innocent face.","Why so slow? Are you scared?","Trust me. Or don't. Your loss.","Your guess will be wrong. I can feel it.","Ask me anything. I'm ready."],
+ won:["Too easy! Next, please.","I know you too well.","I wish I could see your face right now.","Do you want a hint next time?","Should I go easy on you?"],
+ lost:["I let you win that one.","You got lucky. Only this time.","I'm never trusting you again.","How did you even think of that?","Okay, that was a good one.","Wait. Tell me more about this story."],
+ play:["Too slow!","That was pure luck.","I know how you think.","Why are you so quiet? Are you scared?","Did you even look at the screen?","Watch and learn."]};
+let bantK="",bantAt="",told_=false;
+function bantNow(){
+ const D=duel;if(D.over||net&&net.over)return D.P[0].pts>D.P[1].pts?"won":D.P[0].pts<D.P[1].pts?"lost":"play";
+ if(D.car)return"play";if(told_)return D.last&&D.last[0]?"lost":"won";
+ if(D.mode=="net"&&net&&!((net.seen-1)%6))return D.tell?"wait":"pick";return D.tell?"hear":"tell";
+}
+function banter(){
+ const k=bantNow(),id=k+duel.turn;if(id===bantAt&&bantK)return;bantAt=id;bantK=k;const B=$("banter");
+ B.replaceChildren(...shuf(BANTER[k]).map(m=>{const b=el("button","",m);b.type="button";b.onclick=()=>{if(t-lastSay_<.6&&t>=lastSay_)return;lastSay_=t;b.remove();post_(m);if(!B.children.length)bantK=""};return b}));B.scrollLeft=0;
+}
+let lastSay_=-9;
+/* a button in the game text that opens the chat at a good moment to talk about the story */
+function talkButton(m){if(!chatty()||stranger())return;const b=el("button","talk_",m);b.onclick=openChat;$("body").append(b)}
 function tray(){const was=!$("tray").hidden;shut();if(!was){$("tray").hidden=false;$("emoB").setAttribute("aria-expanded",true)}}
 
 function emote(k){
@@ -28,18 +68,22 @@ function mineFrame(){if(mineAt<0)return;const a=t-mineAt,c=$("h0").children[0];i
 
 function draw(){
  const L=duel&&duel.mode=="net"&&net?net.talk:lines,M=$("msgs");M.innerHTML="";
- if(!L.length){const p=document.createElement("p");p.className="none";p.textContent="Distract them. Bluff. Beg.";M.append(p)}
+ if(!L.length){const p=document.createElement("p");p.className="none";p.textContent=duel.car?`Tease ${duel.P[1].n} while you play.`:`Talk about the stories here. Ask questions, tease ${duel.P[1].n}, and catch a lie.`;M.append(p)}
  for(const x of L){const p=document.createElement("p");p.className=x.me?"me":"";p.textContent=x.m;M.append(p)}
  M.scrollTop=M.scrollHeight;const d=$("dot");d.hidden=!unread;d.textContent=unread>9?"9+":unread;
 }
-/* a note arrives: on the pad if it's open, otherwise as a red number on the button */
+/* a message arrives: in the chat if it's open, otherwise in a bubble over the tabs, with a red number on the Chat tab */
+let bubAt=-9;
 function heard(m){
- if(net&&net.rnd)toast(duel.P[1].n+": "+m,3);else if($("notes").hidden){unread++;$("live").textContent=duel.P[1].n+" passed you a note: "+m}draw();
+ if(net&&net.rnd)toast(duel.P[1].n+": "+m,3);else if($("notes").hidden){unread++;$("live").textContent=duel.P[1].n+" says: "+m;if(!$("ctabs").hidden){const b=$("bub");b.replaceChildren(el("b","",duel.P[1].n),m);b.hidden=true;void b.offsetWidth;b.hidden=false;bubAt=t}}draw();
  chat_=t+min(1.800,.5+m.length*.03);const V=duel.car?CH[duel.rival]:who;tone(V.pitch*1.500,.07,.1);tone(V.pitch*1.900,.07,.1,"triangle",.08);
 }
 function sendLine(m){const N=net;N.talk.push({me:1,m});N.talk=N.talk.slice(-60);N.sent.push({i:max(now(),(N.sent.at(-1)?.i||0)+1),m});N.sent=N.sent.slice(-30);keep(N);share(N)}
 function sendChat(e){
- e.preventDefault();const i=$("msg"),m=tidy(i.value,120);if(!m||!chatty())return;i.value="";tone(700,.05,.08);
+ e.preventDefault();const i=$("msg"),m=tidy(i.value,120);if(!m||!chatty())return;i.value="";post_(m);
+}
+function post_(m){
+ tone(700,.05,.08);
  if(duel.mode=="net")sendLine(m);
  else{lines.push({me:1,m});lines=lines.slice(-60);rivalChats()}
  draw();
@@ -76,6 +120,6 @@ Reply with only JSON: {"say": "your reply", "emote": one of "laugh", "love", "sh
  .then(r=>{const m=tidy(r&&r.say,160);if(duel===D)m?rivalSays(m,r.emote):mine()},()=>{if(duel===D)mine()})
  .then(()=>{asking=false;$("notes").classList.remove("busy");if(lines.at(-1)?.me&&duel===D&&lines.filter(l=>l.me).length>1&&lines.at(-2)?.me)mine()});
 }
-const chatFrame=mineFrame;
-$("emoB").onclick=tray;$("chatB").onclick=()=>{const o=$("notes").hidden;notes(o);if(o)$("msg").focus()};$("chatX").onclick=()=>notes(false);$("say2").onsubmit=sendChat;
-cv.addEventListener("pointerdown",shut);addEventListener("keydown",e=>{if(e.key=="Escape")shut()});
+function chatFrame(){mineFrame();watchGame();if(!$("bub").hidden&&(t-bubAt>4.5||t<bubAt))$("bub").hidden=true}
+$("emoB").onclick=tray;$("gameT").onclick=$("peek").onclick=openGame;$("chatT").onclick=$("bub").onclick=openChat;$("say2").onsubmit=sendChat;$("banter").onpointerdown=e=>{if(document.activeElement===$("msg"))e.preventDefault()};
+cv.addEventListener("pointerdown",shut);addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("dlg").open){shut();if(!cine)openGame()}});

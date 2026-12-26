@@ -11,7 +11,7 @@ function tut(leave){
  const step=(s,f)=>later(s,()=>tutOn===T_&&f()),note=x=>$("body").append(el("p","note",x)),win_=()=>[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.07)),bad=()=>[330,262,196].forEach((f,i)=>tone(f,.2,.13,"triangle",i*.1));
  const stamp=(x,ok)=>{const e=$("stamp");e.textContent=x;e.className="on "+(ok?"y":"n")},tell=(h,p,extra)=>{view(["h2","",h],["p","",p,{style:"margin-top:8px;font-size:18px"}]);if(extra)note(extra);$("live").textContent=[h,p,extra||""].join(" ")};
  const S=el("button","","Skip");S.id="skipT";S.onclick=out;$("game").append(S);
- $("top").dataset.m="tut";$("line").classList.remove("on");$("stamp").className="";$("tools").hidden=true;notes(false);blindTo=0;darkTo=0;setTun(false);swap(NANA);lie=false;habit="";nerve="calm";sign_("grin");
+ $("top").dataset.m="tut";$("line").classList.remove("on");$("stamp").className="";$("tools").hidden=true;notes(false);tabs(false);blindTo=0;darkTo=0;setTun(false);swap(NANA);lie=false;habit="";nerve="calm";sign_("grin");
  const N="Nana Pell";
  tell("Some stories are true. Some are lies.","Can you tell which is which? Try one round with Nana.");buttons([["Let's try","go",story]]);
 
