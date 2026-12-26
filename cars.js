@@ -136,9 +136,9 @@ function enterCar(c,o={}){
  scene=stage((g,dt)=>{c.frame(g,dt)});musicSwap(c.music||null);$("body").innerHTML="";$("acts").innerHTML="";
  /* a mode with an opening scene shows it before the first question, but not when you play again */
  const r=run,go=()=>{if(car===c&&run===r){scene=stage((g,dt)=>c.frame(g,dt));c.start(r)}};
- o.again||!JOIN_.has(c.id+"_go")||c.intro&&!c.intro(r)?c.start(r):JOIN_.play(c.id+"_go",{},()=>{if(car===c&&run===r)readyPage(c,true,go)});
+ o.again||!JOIN_.has(c.id+"_go")||c.intro&&!c.intro(r)?c.start(r):JOIN_.play(c.id+"_go",{ready:true,me:{n:"You",f:ME.f,lk:myLook()},you:{n:"Computer",f:(ME.f+3)%6}},go);
 }
-/* the last stop before a new mode starts: nothing runs until the player says so. slow: the longer time to answer */
+/* the last stop before an online match in a new mode, for a player who has just watched how it works: nothing runs until they say so. slow: the longer time to answer */
 function readyPage(c,slow,go){
  scene=stage((g,dt)=>c.poster(g,dt));const[n,s,old]=c.ready;
  view(["h2","","Are you ready?"],["p","",`${c.name}: ${n}. You have ${slow?s:old} seconds for each one.`,{style:"margin-top:8px",id:"rdy"}]);

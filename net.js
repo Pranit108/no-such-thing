@@ -123,28 +123,30 @@ function arrived(N){[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.09
  /* a guest who has just watched how to play is spared the long scene, and so is the host, so they start together */
  arrive_(N,S,m,y,N.g>1||!!(N.hw||N.peer?.hw))}
 function arrive_(N,S,m,y,short){cut({me:{n:m.n,f:m.f,lk:myLook()},you:{n:y.n,f:y.f,lk:peerLook()},mode:S.mode,topic:S.tp,pro:S.pro,short},()=>{
- if(net!==N)return;const id=S.mode+"_go",go=()=>{if(net===N)startNet(N)};
- /* new modes show five seconds of play first, unless this player has just seen how it works or has played it in this match */
- N.g>1||N.hw||N.sw||!JOIN_.has(id)?go():JOIN_.play(id,{},go)})}
-/* the player who sent the link watches the short scene while the guest watches the long one, so they are ready together */
-function hostWatch(N){if(N.role||N.log.length||N.sw||cine||!N.peer?.hs||!$("url")||$("dlg").open||!JOIN_.has(N.mode+"_go"))return;const was=scene;N.sw=1;JOIN_.play(N.mode+"_go",{},()=>{scene=was;lull()},()=>N.sw=0)}
+ if(net===N)startNet(N)})}
+/* the player who sent the link sees the pictures while the guest watches them, so they are ready at about the same time */
+function hostWatch(N){if(N.role||N.log.length||N.sw||cine||!N.peer?.hs||!$("url")||$("dlg").open||!JOIN_.has(N.mode+"_vs"))return;const was=scene,seen=s=>N.sw=s>7?2:0;N.sw=1;JOIN_.play(N.mode+"_net",{me:{n:"You",f:N.f,lk:myLook()},you:{n:N.peer.n,f:N.peer.f,lk:N.peer.lk}},s=>{seen(s);if(!N.sw)N.sw=1;scene=was;lull()},seen)}
 
 /* --- the match --- */
 /* A new mode waits until both players have tapped I'm ready. rd: 1 ready, 2 playing.
-   A player on an older version has no such button, so only this one counts. After 20 seconds the player who is ready can start without the other */
+   A player on an older version has no such button, so only this one counts. After 25 seconds the player who is ready can start without the other */
 function readyNet(N){
- const c=carOf(N.log[0].mode),L=N.log[0];if(N.g>1||N.rd==2||N.log.length>1||!JOIN_.has(c.id+"_go"))return false;
+ const c=carOf(N.log[0].mode),L=N.log[0];if(N.g>1||N.rd==2||N.log.length>1||!JOIN_.has(c.id+"_vs"))return false;
  leaveCar();$("game").dataset.car=c.id;N.wait={c,key:""};N.rd=0;
- readyPage(c,L.sl,()=>{N.rd=1;N.wait.at=now();beat(N);ready_(N)});ready_(N);return true;
+ const me=()=>{if(net!==N||!N.wait)return;N.rd=1;N.wait.at=now();N.wait.key="";beat(N);ready_(N)},p=L.p[1-N.role];
+ /* the scene carries the button, unless this player has just watched the same pictures: then it is a plain page */
+ N.hw||N.sw==2?readyPage(c,L.sl,me):JOIN_.play(c.id+"_vs",{ready:true,me:{n:"You",f:L.p[N.role].f,lk:myLook()},you:{...plain_({n:p.n,f:p.f}),lk:peerLook()}},me);
+ ready_(N);return true;
 }
 /* keeps that page up to date, and starts the match when it can */
 function ready_(N){
  const W=N.wait,P=N.peer,n=N.log[0].p[1-N.role].n,name=plain_({n,f:N.log[0].p[1-N.role].f}).n;
- const go=()=>{N.wait=null;N.rd=2;beat(N);startCarNet(N)};
- if(P?.bye){if(W.key!="bye"){W.key="bye";view(["h2","",name+" left the match"],["p","","Send a new link to play again.",{style:"margin-top:8px"}]);buttons([["Menu","go",home]]);fit()}return}
+ const shut=()=>{if(cine)cine.end(true)},go=()=>{N.wait=null;shut();N.rd=2;beat(N);startCarNet(N)};
+ if(P?.bye){if(W.key!="bye"){W.key="bye";shut();view(["h2","",name+" left the match"],["p","","Send a new link to play again.",{style:"margin-top:8px"}]);buttons([["Menu","go",home]]);fit()}return}
  if(N.log.length>1||P?.rd==2||N.rd&&P&&(P.rd||!P.sl))return go();
- const away=!P||now()-P.at>14000,late=now()-W.at>20000,key=N.rd?`w${away}${late}`:"r"+(P?.rd||0);if(key===W.key)return;W.key=key;
+ const away=!P||now()-P.at>14000,late=now()-W.at>25000,key=N.rd?`w${away}${late}`:"r"+(P?.rd||0);if(key===W.key)return;W.key=key;
  if(N.rd){view(["h2","","You are ready!"],["p","",away?`${name} is away. Waiting for them to come back.`:`Waiting for ${name} to tap I'm ready.`,{style:"margin-top:8px"}]);buttons([["Menu","",home],...(late?[["Start now","go",go]]:[])]);fit()}
+ else if(P?.rd&&cine){const q=$("cine").querySelector(".jnote");if(q)q.textContent=name+" is ready and is waiting for you.";tone(740,.1,.1)}
  else if(P?.rd){$("body").querySelector(".note")?.remove();$("body").append(el("p","note",name+" is ready and is waiting for you."));tone(740,.1,.1);fit()}
 }
 function startNet(N){

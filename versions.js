@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.17",
+"2026-12-26",
+"A longer how-to-play scene",
+[
+"The scene before Crowd Brain, Rare Find and He Said \"K\" now takes 15 seconds and has three pictures, one for each step",
+"The \"I'm ready\" button is on the scene. Tap it any time to end the scene and start the game",
+"If you don't tap it, the scene plays again until you are ready",
+"With a friend, the game starts when you have both tapped it. If you are ready first, you see who you are waiting for"
+]
+],
+[
 "4.16",
 "2026-12-26",
 "A new, shorter link",
