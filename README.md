@@ -100,7 +100,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `liars.js` | Three Liars, the daily puzzle, and its streak |
 | `cut.js` | The scene before a match |
 | `join.js` | The 10-second how-to-play scene for somebody who opens a link, and the 15-second scene with an I'm ready button before a new mode starts |
-| `party.js` | Party mode: the room, the turns, the votes, the group scene and the group chat |
+| `party.js` | Party mode: the room, the turns, the votes, the group scene, the 10-second how-to-play scene before the first game, and the group chat |
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |

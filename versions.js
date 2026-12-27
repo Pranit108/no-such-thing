@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.26",
+"2026-12-27",
+"How to play a party",
+[
+"The first game of a party now opens with a 10-second scene that shows how to play",
+"Your own party acts in it: one person tells a story, one asks a question, everyone votes, and then you see the truth",
+"Tap to skip it. When everyone has finished or skipped, the game starts at once",
+"The next games in the same party open with the short scene, as before"
+]
+],
+[
 "4.25",
 "2026-12-27",
 "Play inside Discord",
