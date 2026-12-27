@@ -106,8 +106,10 @@ const topbar=(...k)=>$("chud").replaceChildren(...k);
 
 /* --- choosing a carriage --- */
 let at_=0,slide_=0,drag=null;
+/* leaving a game leads back to where it was opened: the list of games or the train */
+const outOfCar=()=>fromMenu?home(true):carriages(CARS.indexOf(car));
 function carriages(i=at_){
- if(net)leaveNet();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;emo=null;blindTo=0;darkTo=0;setTun(false);$("stamp").className="";$("line").classList.remove("on");$("toast").hidden=true;
+ fromMenu=false; if(net)leaveNet();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;emo=null;blindTo=0;darkTo=0;setTun(false);$("stamp").className="";$("line").classList.remove("on");$("toast").hidden=true;
  if(!CARS.length)return home();at_=cl(i,0,CARS.length-1);slide_=at_;$("top").dataset.m="car";tools();
  scene=stage(posters);doorK=calm?0:1;showCar();
 }
@@ -156,7 +158,7 @@ function finale(o){
  if(r.beat){const d=sc-r.beat.score;$("body").append(el("p","note",d>0?`You beat ${r.beat.n} by ${d.toLocaleString()}.`:d<0?`${r.beat.n} is still ahead by ${(-d).toLocaleString()}.`:`Dead level with ${r.beat.n}.`))}
  $("live").textContent=`${o.head}. ${o.text} ${sc} points.`;if(o.win)[523,659,784,1046].forEach((f,i)=>tone(f,.22,.13,"triangle",i*.1));
  const again=o.again||(()=>doors(()=>enterCar(c,{again:true})));
- buttons([[["Challenge a friend","Same ride, beat your score"],"wide pal",b=>dare(c,r.seed,sc,b,o.share)],["Train","",()=>doors(()=>carriages(CARS.indexOf(c)))],["Change game","",()=>changeGame(c.id)],["Again","go",again]],3);
+ buttons([[["Challenge a friend","Same ride, beat your score"],"wide pal",b=>dare(c,r.seed,sc,b,o.share)],[fromMenu?"All games":"Train","",()=>doors(outOfCar)],["Change game","",()=>changeGame(c.id)],["Again","go",again]],3);
 }
 /* a link that carries the exact ride and the score to beat. Nothing is sent anywhere until they share it */
 function dare(c,seed,sc,b,share){

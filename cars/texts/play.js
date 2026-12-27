@@ -119,9 +119,3 @@ carriage({id:"texts",ready:[LONG+" texts",SECS,OLD],no:8,name:'He Said "K"',genr
 });
 Texts.peek=()=>S;
 })()}
-/* its own menu, under More games */
-function textsPage(){
- home();$("line").classList.remove("on");swap(9);const c=carOf("texts");$("game").dataset.car="texts";
- view(["h2","",c.name],["p","",c.line,{style:"margin-top:6px;font-size:18px"}]);
- buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite("texts")}:SITE],[["1v1","vs computer"],"go half",()=>{audio();brief("texts",()=>enterCar(c),textsPage)}],["Back","full",()=>home(true)]],12);
-}

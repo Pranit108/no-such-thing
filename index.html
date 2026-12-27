@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="move.js?v=globe434"></script>
-<script src="discord.js?v=globe434"></script>
+<script src="move.js?v=menu436"></script>
+<script src="discord.js?v=menu436"></script>
 <title>No Such Thing</title>
 <meta name="description" content="A bluffing game on a night train. Lie to a friend, solve a mystery, survive the sleeper car, win at dice, date something strange.">
 <meta property="og:title" content="Can you tell when I'm lying?">
@@ -22,6 +22,14 @@ button{font:700 17px/1.15 Barlow,system-ui,sans-serif;color:inherit;border:0;bac
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* the list of games, and the folded settings */
+.mtabs{position:sticky;top:-20px;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px -4px 0;padding:4px;border-radius:14px;background:var(--ink);box-shadow:0 0 0 6px var(--paper)}.mtabs button{min-height:44px;padding:4px 2px;border-radius:11px;color:var(--paper);font-size:16px}.mtabs [aria-selected=true]{background:#ffc94d;color:#35123a}
+.glist{display:grid;gap:8px}#body .glist .note{margin:12px 0 0!important}.glist #crowd2{margin-top:-4px!important}.glist h3{font:400 17px/1.1 "Bowlby One",Impact,sans-serif;margin:10px 0 0}
+.grow_{scroll-margin:64px 0 90px;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 12px 8px 8px;border-radius:14px;background:#fff;color:inherit;text-align:left;text-decoration:none;box-shadow:inset 0 0 0 2px #35123a22;transition:transform .12s}.grow_:active{transform:scale(.985)}@media(hover:hover){.grow_:hover{box-shadow:inset 0 0 0 2px var(--ink)}}
+.grow_ i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;color:#fff}.grow_ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.grow_ span{flex:1;min-width:0}.grow_ b{font-size:18px;line-height:1.15}.grow_ small{display:block;font-weight:600;font-size:15px;line-height:1.25;color:color-mix(in srgb,var(--ink) 80%,#fff)}.grow_ em{display:inline-block;margin-left:8px;padding:2px 8px 3px;border-radius:9px;background:#ffc94d;color:#35123a;font:700 13px/1.1 Barlow,system-ui,sans-serif;vertical-align:2px}.grow_ em.off{background:#35123a14}
+#panel:has(.glist) #acts,#panel:has(.opts) #acts{position:sticky;bottom:0;background:var(--paper);box-shadow:0 -6px 0 var(--paper),0 26px 0 var(--paper);z-index:1}
+.gpick .f{font-weight:700}#body .gpick .note{margin-top:4px!important}.opts{margin-top:10px}.opts summary{min-height:40px;align-content:center;cursor:pointer;font-weight:700;font-size:16px}
+#acts .coderow{grid-column:1/-1}#acts .codebox button{min-height:46px;font-size:16px;padding:4px 12px}#acts .codebox .cgo{background:var(--teal);box-shadow:none}.coderow .codebox{margin-top:4px}
 /* join codes: the box on the menu, and the code on the waiting page */
 #body .codebox .f{margin:0}.codebox{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;margin-top:8px}.codebox .f{margin:0;height:46px;padding:0 10px;text-transform:uppercase}.codebox .f::placeholder{text-transform:none}
 .codebox button,.codecard button{min-height:46px;padding:4px 12px;border-radius:12px;font-weight:700;font-size:16px;background:var(--paper2);box-shadow:inset 0 0 0 2px var(--ink)}.codebox .cgo{background:var(--teal);color:#fff;box-shadow:none}.codebox button:disabled{opacity:.6}
@@ -317,8 +325,8 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 #stamp[data-st=comic],.stampic[data-st=comic] span{background:#ffe14a!important;color:#d3294c!important;border:0!important;border-radius:0!important;padding:1em 1.35em!important;clip-path:polygon(50% 0,59% 16%,74% 4%,77% 21%,97% 18%,87% 36%,100% 50%,87% 63%,96% 82%,77% 78%,73% 96%,59% 83%,50% 100%,41% 83%,27% 96%,23% 78%,4% 82%,13% 63%,0 50%,13% 36%,3% 18%,23% 21%,26% 4%,41% 16%)}#stamp[data-st=comic].y{color:#0d7672!important}
 /* the practice round, and the line over the two answers */
 #skipT{position:absolute;right:max(12px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:5;min-height:44px;padding:0 18px;border-radius:22px;background:#24102be6;color:#ffe8ec;font-size:16px;font-weight:700;box-shadow:inset 0 0 0 2px #ffffff40}
-#top[data-m=tut] #line,#top[data-m=tut] #mute{display:none}#game.side #skipT{right:calc(var(--pw) + 14px)}@media(max-height:700px){#body .howto{margin-top:0!important;min-height:30px;padding:3px 0}}#game.side #body .howto{margin-top:0;min-height:24px;padding:0;font-size:15px}#isit{font-weight:800;font-size:19px;margin-top:8px!important}#acts .big_{min-height:76px;font-size:24px}
-.howto{align-self:start;display:block;margin-top:6px;padding:6px 0;min-height:36px;background:none;color:var(--tomato);font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+#top[data-m=tut] #line,#top[data-m=tut] #mute{display:none}#game.side #skipT{right:calc(var(--pw) + 14px)}@media(max-height:700px){#body .howto{margin-top:4px!important;min-height:36px;padding-block:2px}}#game.side #body .howto{margin-top:4px;min-height:32px;padding-block:1px;font-size:15px}#isit{font-weight:800;font-size:19px;margin-top:8px!important}#acts .big_{min-height:76px;font-size:24px}
+.howto{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:5px 15px 5px 6px;min-height:40px;border-radius:20px;background:#fff;color:var(--ink);font-weight:700;font-size:16px;box-shadow:inset 0 0 0 2px var(--ink)}.howto::before{content:"?";display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tomato);color:#fff;font:400 16px/1 "Bowlby One",Impact,sans-serif}
 /* Pro mode */
 #acts .go.kay{background:#8a2f8f;color:#fff;font-size:18px}@media(hover:hover){#acts .go.kay:hover{background:#a03ca5}}#acts .go.brain{background:#1b7f4b;color:#fff;font-size:18px}@media(hover:hover){#acts .go.brain:hover{background:#22935a}}#acts .go.pro{background:#1f63c4;color:#fff}@media(hover:hover){#acts .go.pro:hover{background:#2f74d8}}.orig b.pro_{background:#1f63c4;color:#fff}
 #body textarea.own_{height:auto;min-height:92px;padding:10px 14px;line-height:1.3;resize:none;display:block}@media(max-height:700px){#body textarea.own_{min-height:0;padding:7px 14px}}#game.side #body textarea.own_{min-height:0}.left_{display:block;text-align:right;font-size:14px;margin-top:3px;color:color-mix(in srgb,var(--ink) 74%,var(--paper))}
@@ -415,74 +423,75 @@ body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.part
 </aside>
 
 <script>const SITE="https://nosuchthing.vercel.app/";</script>
-<script src="stories.js?v=globe434"></script>
-<script src="train.js?v=globe434"></script>
-<script src="guests.js?v=globe434"></script>
-<script src="scenery.js?v=globe434"></script>
-<script src="music.js?v=globe434"></script>
-<script src="tune-menu.js?v=globe434"></script>
-<script src="tune-ride.js?v=globe434"></script>
-<script src="duel.js?v=globe434"></script>
-<script src="pro.js?v=globe434"></script>
-<script src="net.js?v=globe434"></script>
-<script src="numbers.js?v=globe434"></script>
-<script src="next.js?v=globe434"></script>
-<script src="card.js?v=globe434"></script>
-<script src="emo-sound.js?v=globe434"></script>
-<script src="chat.js?v=globe434"></script>
-<script src="lobby.js?v=globe434"></script>
-<script src="bots.js?v=globe434"></script>
-<script src="cars.js?v=globe434"></script>
-<script src="how.js?v=globe434"></script>
-<script src="tut.js?v=globe434"></script>
-<script src="coins.js?v=globe434"></script>
-<script src="liars.js?v=globe434"></script>
-<script src="cut.js?v=globe434"></script>
-<script src="join.js?v=globe434"></script>
-<script src="party.js?v=globe434"></script>
-<script src="friends.js?v=globe434"></script>
-<script src="versions.js?v=globe434"></script>
-<script src="cars/cabaret/data.js?v=globe434"></script>
-<script src="cars/cabaret/rules.js?v=globe434"></script>
-<script src="cars/cabaret/art.js?v=globe434"></script>
-<script src="cars/cabaret/sound.js?v=globe434"></script>
-<script src="cars/cabaret/play.js?v=globe434"></script>
-<script src="cars/dates/data.js?v=globe434"></script>
-<script src="cars/dates/rules.js?v=globe434"></script>
-<script src="cars/dates/art.js?v=globe434"></script>
-<script src="cars/dates/sound.js?v=globe434"></script>
-<script src="cars/dates/play.js?v=globe434"></script>
-<script src="cars/saloon/data.js?v=globe434"></script>
-<script src="cars/saloon/rules.js?v=globe434"></script>
-<script src="cars/saloon/art.js?v=globe434"></script>
-<script src="cars/saloon/sound.js?v=globe434"></script>
-<script src="cars/saloon/play.js?v=globe434"></script>
-<script src="cars/sleeper/data.js?v=globe434"></script>
-<script src="cars/sleeper/rules.js?v=globe434"></script>
-<script src="cars/sleeper/art.js?v=globe434"></script>
-<script src="cars/sleeper/sound.js?v=globe434"></script>
-<script src="cars/sleeper/play.js?v=globe434"></script>
-<script src="cars/supper/data.js?v=globe434"></script>
-<script src="cars/supper/rules.js?v=globe434"></script>
-<script src="cars/supper/art.js?v=globe434"></script>
-<script src="cars/supper/sound.js?v=globe434"></script>
-<script src="cars/supper/play.js?v=globe434"></script>
-<script src="cars/crowd/data.js?v=globe434"></script>
-<script src="cars/crowd/sound.js?v=globe434"></script>
-<script src="cars/crowd/play.js?v=globe434"></script>
-<script src="cars/rare/data.js?v=globe434"></script>
-<script src="cars/rare/rules.js?v=globe434"></script>
-<script src="cars/rare/play.js?v=globe434"></script>
-<script src="cars/texts/data.js?v=globe434"></script>
-<script src="cars/texts/play.js?v=globe434"></script>
-<script src="cars/race/rules.js?v=globe434"></script>
-<script src="cars/race/data.js?v=globe434"></script>
-<script src="cars/race/play.js?v=globe434"></script>
-<script src="cars/globe/map.js?v=globe434"></script>
-<script src="cars/globe/rules.js?v=globe434"></script>
-<script src="cars/globe/play.js?v=globe434"></script>
-<script src="codes.js?v=globe434"></script>
-<script src="call.js?v=globe434"></script>
-<script src="start.js?v=globe434"></script>
+<script src="stories.js?v=menu436"></script>
+<script src="train.js?v=menu436"></script>
+<script src="guests.js?v=menu436"></script>
+<script src="scenery.js?v=menu436"></script>
+<script src="music.js?v=menu436"></script>
+<script src="tune-menu.js?v=menu436"></script>
+<script src="tune-ride.js?v=menu436"></script>
+<script src="duel.js?v=menu436"></script>
+<script src="pro.js?v=menu436"></script>
+<script src="net.js?v=menu436"></script>
+<script src="numbers.js?v=menu436"></script>
+<script src="next.js?v=menu436"></script>
+<script src="card.js?v=menu436"></script>
+<script src="emo-sound.js?v=menu436"></script>
+<script src="chat.js?v=menu436"></script>
+<script src="lobby.js?v=menu436"></script>
+<script src="bots.js?v=menu436"></script>
+<script src="cars.js?v=menu436"></script>
+<script src="how.js?v=menu436"></script>
+<script src="tut.js?v=menu436"></script>
+<script src="coins.js?v=menu436"></script>
+<script src="liars.js?v=menu436"></script>
+<script src="cut.js?v=menu436"></script>
+<script src="join.js?v=menu436"></script>
+<script src="party.js?v=menu436"></script>
+<script src="friends.js?v=menu436"></script>
+<script src="versions.js?v=menu436"></script>
+<script src="cars/cabaret/data.js?v=menu436"></script>
+<script src="cars/cabaret/rules.js?v=menu436"></script>
+<script src="cars/cabaret/art.js?v=menu436"></script>
+<script src="cars/cabaret/sound.js?v=menu436"></script>
+<script src="cars/cabaret/play.js?v=menu436"></script>
+<script src="cars/dates/data.js?v=menu436"></script>
+<script src="cars/dates/rules.js?v=menu436"></script>
+<script src="cars/dates/art.js?v=menu436"></script>
+<script src="cars/dates/sound.js?v=menu436"></script>
+<script src="cars/dates/play.js?v=menu436"></script>
+<script src="cars/saloon/data.js?v=menu436"></script>
+<script src="cars/saloon/rules.js?v=menu436"></script>
+<script src="cars/saloon/art.js?v=menu436"></script>
+<script src="cars/saloon/sound.js?v=menu436"></script>
+<script src="cars/saloon/play.js?v=menu436"></script>
+<script src="cars/sleeper/data.js?v=menu436"></script>
+<script src="cars/sleeper/rules.js?v=menu436"></script>
+<script src="cars/sleeper/art.js?v=menu436"></script>
+<script src="cars/sleeper/sound.js?v=menu436"></script>
+<script src="cars/sleeper/play.js?v=menu436"></script>
+<script src="cars/supper/data.js?v=menu436"></script>
+<script src="cars/supper/rules.js?v=menu436"></script>
+<script src="cars/supper/art.js?v=menu436"></script>
+<script src="cars/supper/sound.js?v=menu436"></script>
+<script src="cars/supper/play.js?v=menu436"></script>
+<script src="cars/crowd/data.js?v=menu436"></script>
+<script src="cars/crowd/sound.js?v=menu436"></script>
+<script src="cars/crowd/play.js?v=menu436"></script>
+<script src="cars/rare/data.js?v=menu436"></script>
+<script src="cars/rare/rules.js?v=menu436"></script>
+<script src="cars/rare/play.js?v=menu436"></script>
+<script src="cars/texts/data.js?v=menu436"></script>
+<script src="cars/texts/play.js?v=menu436"></script>
+<script src="cars/race/rules.js?v=menu436"></script>
+<script src="cars/race/data.js?v=menu436"></script>
+<script src="cars/race/play.js?v=menu436"></script>
+<script src="cars/globe/map.js?v=menu436"></script>
+<script src="cars/globe/rules.js?v=menu436"></script>
+<script src="cars/globe/play.js?v=menu436"></script>
+<script src="menu.js?v=menu436"></script>
+<script src="codes.js?v=menu436"></script>
+<script src="call.js?v=menu436"></script>
+<script src="start.js?v=menu436"></script>
 </body>
 </html>

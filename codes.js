@@ -54,6 +54,8 @@ function codeBox(){
  };
  f.append(i,go,mk);return[f,say];
 }
+/* the box goes under the big buttons */
+function codeRow(){if(!ONLINE)return;$("acts").append(el("div","coderow","",...codeBox()));fit()}
 /* looks for the note on every relay. Answers {k,key}, or {off} when there is no connection, or {} when nothing is there */
 async function codeFind(c,still){
  const s=await codeSpot(c);

@@ -40,7 +40,7 @@ if(DISCORD){
  const home1=home,invite1=invite,lobby1=lobby;
  home=function(all){
   home1(all);if(all===true)return;
-  buttons([[["Play 1v1","With someone in your call"],"go wide big_",()=>{audio();invite()}],[["Party","3 to 8 people"],"go half fun",party],[["Pro mode","Your own stories"],"go half pro",proPage],[["More games","Solo, strangers and more"],"full",()=>home(true)]],12);
+  buttons([[["Play 1v1","With someone in your call"],"go wide big_",()=>{audio();invite()}],[["Party","3 to 8 people"],"go half fun",party],[["Pro mode","Your own stories"],"go half pro",proPage],[["More games","Alone, strangers and more"],"full",()=>home(true)]],12);codeRow();
   $("body").append(slot());draw(true);
  };
  invite=function(mode){invite1(mode);if(!frOf(frFor)){$("body").querySelector("h2").textContent="Play someone in your call";$("a1").firstChild.textContent="Start"}};

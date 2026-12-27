@@ -154,7 +154,7 @@ function pAuto(P){
 function partyPage(){
  view(["h2","","Throw a party"],["p","","3 to 8 players, each on their own phone. One tells a story, everyone else votes. If you are too few, you can add AI players.",{style:"margin-top:6px"}]);$("body").append(frStrip(true),...meRow());asMe(set0.me.f);
  if(pro)$("body").prepend(orig());
- buttons([["Back","",pro?proPage:home],["Make the party","go",()=>{audio();store("nst-set",set0);const key=code(),n=nick();history.replaceState(null,"","#party-"+key);const u=code();pFree(u);const S=freshState({u},!pro&&topicOf(set0.topic)?set0.topic:"",cl(set0.pr||2,1,3),pro);pConnect({key,u,n,f:ME.f,in:true,S});pEnter();pDrive(pty);frOpen()}]]);
+ buttons([["Back","",fromMenu?upMenu:pro?proPage:home],["Make the party","go",()=>{audio();store("nst-set",set0);const key=code(),n=nick();history.replaceState(null,"","#party-"+key);const u=code();pFree(u);const S=freshState({u},!pro&&topicOf(set0.topic)?set0.topic:"",cl(set0.pr||2,1,3),pro);pConnect({key,u,n,f:ME.f,in:true,S});pEnter();pDrive(pty);frOpen()}]]);
 }
 /* the page behind an invite link */
 function pDoor(){

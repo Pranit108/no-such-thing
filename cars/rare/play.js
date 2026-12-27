@@ -166,7 +166,7 @@ Rare.peek=()=>S;
 })()}
 /* its own menu, under More games */
 function rarePage(){
- home();$("line").classList.remove("on");swap(8);const c=carOf("rare"),D=Rare.dayDone();$("game").dataset.car="rare";
+ home();fromMenu=true;$("line").classList.remove("on");swap(8);const c=carOf("rare"),D=Rare.dayDone();$("game").dataset.car="rare";
  view(["h2","","Rare Find"],["p","",c.line,{style:"margin-top:6px;font-size:18px"}]);
  buttons([[["Today's five",Rare.dayLine()],"go full gold"+(D?"":" today_"),Rare.daily],[["Play a friend","1v1, send one link"],"go half hot",ONLINE?()=>{audio();invite("rare")}:SITE],[["Practice","5 random questions"],"go half",()=>{audio();brief("rare",()=>enterCar(c),rarePage)}],["Back","full",()=>home(true)]],12);
 }
