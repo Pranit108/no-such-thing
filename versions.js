@@ -1,6 +1,20 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.37",
+"2026-12-27",
+"Party chat",
+[
+"Party mode is now about talking. After each story, everyone asks questions in the chat for 45 seconds, and the storyteller answers there",
+"The chat is always open below the game on a phone. Messages also pop up next to the faces",
+"One-tap lines like \"Proof?\" and \"No way\", for people who don't want to type",
+"Tap a message to react to it",
+"The chat shows the story, the time, the votes, the result and who is in the lead, in colours",
+"AI players chat too. They ask, answer, tease and react",
+"You get a few seconds to laugh about the result before the next story"
+]
+],
+[
 "4.36",
 "2026-12-27",
 "Menus that are easier to use",
