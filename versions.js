@@ -1,6 +1,15 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.30",
+"2026-12-27",
+"A player counter",
+[
+"The game now counts how many people visit and play, so its maker knows if anyone is enjoying it",
+"It counts only totals. Names, stories and chats are never sent to the counter"
+]
+],
+[
 "4.29",
 "2026-12-27",
 "Next Station, easier and longer",

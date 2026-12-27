@@ -2,6 +2,13 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.30: A player counter
+
+2026-12-27
+
+- The game now counts how many people visit and play, so its maker knows if anyone is enjoying it
+- It counts only totals. Names, stories and chats are never sent to the counter
+
 ## 4.29: Next Station, easier and longer
 
 2026-12-27

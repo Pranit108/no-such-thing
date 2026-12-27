@@ -118,7 +118,7 @@ function startDuel(mode,again){
   P:mode=="ai"?[{n:"You",f:set0.me.f===set0.rival?(set0.rival+1)%6:set0.me.f},{n:CH[set0.rival].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0],f:set0.rival}]:[0,1].map(i=>({n:set0.names[i]||"Player "+(i+1),f:set0.faces[i]}))};
  if(mode=="human"&&duel.P[0].n==duel.P[1].n)duel.P[1].n+=" 2";
  for(const p of duel.P)blank(p);
- lines=[];unread=0;const D=duel,ai=mode=="ai";
+ lines=[];unread=0;const D=duel,ai=mode=="ai";played(ai?"computer":D.pro?"pro":"onephone",{friends:!ai});
  cut({me:{n:ai?nick():D.P[0].n,f:D.P[0].f,lk:ai?myLook():null},you:{n:D.P[1].n,f:D.P[1].f},topic:D.topic,pro:D.pro,short:again,two:!ai},()=>{if(duel===D)enter()});
 }
 function enter(){

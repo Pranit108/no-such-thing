@@ -424,7 +424,7 @@ function shareIt(b,txt,url,host){
 }
 function board(o={}){
  audio();duel=null;habit="";blindTo=0;$("top").dataset.m="ride";const seed=o.seed||newRide(set0.topic);
- musicSwap(RIDE_TUNE);ride={i:-1,res:[],seen:false,seed,beat:o.beat||null,stops:rideOf(seed)};
+ musicSwap(RIDE_TUNE);ride={i:-1,res:[],seen:false,seed,beat:o.beat||null,stops:rideOf(seed)};played("solo");
  for(const[k,l]of[["nst-f",1],["nst-r",0]])store(k,[...new Set([...recall(k),...ride.stops.filter(s=>s.lie==l).map(s=>s.item[0])])]);
  $("line").innerHTML=ride.stops.map(()=>"<li><i></i></li>").join("");$("line").classList.add("on");next();
 }
