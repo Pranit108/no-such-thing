@@ -38,6 +38,10 @@ A question with many correct answers, like "Name a river that flows in India". Y
 
 A text quiz for two. Both players see who sent a message, what happened before, and the message, like "ok fine do whatever" or "Haan theek hai, tum jao". They tap what it really means, and if both are right, the faster player gets more points. Seven texts, Hindi and English in turn, with English below the Hindi. By link, with a stranger, or against the computer. We decided the meanings; they are only our opinion. The texts are in `cars/texts/data.js`.
 
+### Next Station
+
+A race by links against the computer. You start on one page and get to another by tapping the links in the text. Three races of up to two minutes. The first to arrive wins, or the player who is closer when time ends. The pages are short pieces of English Wikipedia articles, chosen by us and kept in `cars/race/pages.js`, so the game never contacts Wikipedia. That file, and only that file, is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The races are in `cars/race/data.js`.
+
 ### Three Liars
 
 A new puzzle every day, the same for everyone. Six passengers, three are lying, and you have four tries to name all three. Solving it earns stars, coins and a longer streak, and the stars fill in a monthly postcard.

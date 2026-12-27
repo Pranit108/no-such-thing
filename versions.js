@@ -1,13 +1,26 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
-"4.23",
+"4.24",
 "2026-12-27",
 "Play inside Discord",
 [
 "The game can now run inside Discord. Friends in the same call open it together, on phone or computer",
 "Start a 1v1 or a party, and the others in your call see a Join button. Nobody has to send a link",
 "A friend who is not on Discord can still join with the normal link"
+]
+],
+[
+"4.23",
+"2026-12-27",
+"Next Station",
+[
+"A new game: Next Station. You start on one page and race to another, using only the links in the text",
+"You play three races against the computer. Each race is up to 2 minutes",
+"The dots at the top tell you if you are cold, warm or hot",
+"After each race you see your way, the computer's way and one of the shortest ways",
+"The pages are short texts from Wikipedia. We made them shorter, and every page links to the full article",
+"Find it under More games, or walk the train"
 ]
 ],
 [
