@@ -142,7 +142,7 @@ function frRow(){
 /* --- the small card at the top: a request or an invite --- */
 function frCard(){$("fcard").hidden=true;$("fcard").dataset.k=""}
 function frAsk(){
- frClose();const at=pIn()&&pty.in?pty.key:"";if(at!==frAt){if(frAt!==null)for(const x of F.list)if(frUp(x.k))frSend(x.k);frAt=at}
+ frClose();const at=pIn()&&pty.in?pty.key:"";if(at!==frAt){if(frAt!==null)for(const x of F.list)if(frUp(x.k))frSend(x.k);frAt=at;frParty().then(frDraw)}
  const C=$("fcard");let on=null;
  for(const x of F.list){const v=frUp(x.k)&&!frHere(x.k)&&frSeen.get(x.k).inv;if(v&&!frShown.has(v.key)){on={k:v.key,x,t:`${x.n} invites you to ${frWhat(v)}.`,yes:["Join",()=>frJoin(x.k)],no:["Not now",()=>frShown.add(v.key)]};break}}
  if(!on){const r=F.reqs.find(r=>!frShown.has(r.tk)&&!(net&&net.over&&net.peer?.id===r.id));if(r)on={k:r.tk,x:r,t:`${r.n} wants to be your friend.`,yes:["Accept",()=>{frShown.add(r.tk);frAccept(r)}],no:["Decline",()=>{frShown.add(r.tk);frNo(r)}]}}
