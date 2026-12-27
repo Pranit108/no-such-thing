@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="move.js?v=globe434"></script>
-<script src="discord.js?v=globe434"></script>
+<script src="move.js?v=voice435"></script>
+<script src="discord.js?v=voice435"></script>
 <title>No Such Thing</title>
 <meta name="description" content="A bluffing game on a night train. Lie to a friend, solve a mystery, survive the sleeper car, win at dice, date something strange.">
 <meta property="og:title" content="Can you tell when I'm lying?">
@@ -180,6 +180,7 @@ button.look{display:block;padding:8px 0;font-weight:600;text-decoration:underlin
 <div id="pchip"><b id="pround"></b><span id="ptopic"></span></div>
 <ol id="line" aria-label="Stops"></ol>
 <button id="mute" aria-label="Sound" data-l="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="n" d="M9 18V6l10-2v11.500"/><g class="n" fill="currentColor"><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/></g><path class="s" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+<button id="vocB" data-v="off" aria-label="Turn on voice chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg><i hidden></i></button>
 <div id="tools" hidden>
 <button id="emoB" aria-label="Emotes" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 4 8 0M9 9.200v.6M15 9.200v.6"/></svg></button>
 </div>
@@ -334,6 +335,13 @@ select.f{appearance:none;padding-right:30px;background:#fff url("data:image/svg+
 .frsay{display:flex;align-items:center;gap:8px}.frsay .f{margin:0;flex:1;height:48px;border-radius:24px}.fr_ .frsay button.yes{flex:none;width:48px;height:48px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--tomato)!important}.frsay svg{width:22px;height:22px}
 /* the row of friends where a link is made */
 #panel:has(#frpick:not([hidden])) #acts{position:sticky;bottom:0;background:var(--paper);box-shadow:0 -6px 0 var(--paper),0 26px 0 var(--paper);z-index:1}#frpick{margin-top:10px;font-size:15px;font-weight:700}#frpick[hidden]{display:none}.frgo{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:5px -18px 0 0;padding:2px 18px 2px 2px}.frgo::-webkit-scrollbar{display:none}.frgo button{flex:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 5px 4px 5px;border-radius:24px;background:#fff;font-size:16px}.frgo canvas{width:36px;height:36px;border-radius:50%}.frgo b{padding:8px 13px 9px;border-radius:18px;background:var(--teal);color:#fff;font-size:15px}.frgo [aria-pressed=true] b{background:var(--ink)}.frgo button:disabled{cursor:default}
+/* voice chat. The button stands under the emotes, or in the chat bar of a party */
+#vocB{display:none;position:absolute;right:8px;top:calc(100% + 8px);width:44px;height:44px;border-radius:50%;background:#2a0f2ee6;color:#ffd6de;place-items:center;box-shadow:inset 0 0 0 2px #ffffff26}#game.hasvo #vocB{display:grid}#game.hasvo #top:has(#tools:not([hidden])) #vocB{top:calc(100% + 60px)}#game.hasvo.hasfr #top[data-m] #vocB{top:calc(100% + 60px)}#game.hasvo.hasfr #top:has(#tools:not([hidden])) #vocB{top:calc(100% + 112px)}
+#vocB svg{width:24px;height:24px}[data-v] i{position:absolute;right:-3px;top:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--mint);color:var(--ink);font:700 13px/20px Barlow,sans-serif;text-align:center}[data-v] i[hidden],#gcv[hidden]{display:none!important}[data-v=on] .sl,[data-v=wait] .sl{display:none}
+#game #vocB[data-v=on],#gcf #gcv[data-v=on]{background:var(--mint);color:var(--ink)}#game #vocB[data-v=wait],#gcf #gcv[data-v=wait]{background:#ffc94d;color:var(--ink)}#game #vocB[data-v=mute],#gcf #gcv[data-v=mute]{background:var(--tomato);color:#fff}[data-v].ask{animation:nudge 1.4s ease-in-out infinite;color:var(--mint)!important}[data-v].spk{box-shadow:0 0 0 4px #8ff0cb88!important}
+#hud .chip.spk canvas,.seat.spk canvas{box-shadow:0 0 0 3px var(--mint),0 0 12px 4px #8ff0cb99!important}
+#game:has(#pg) #vocB{position:relative!important;right:auto;top:auto!important;order:1;flex:none}#game.hasvo:has(#pg) #mute{order:2}/* a narrow phone has no room for three round buttons beside the score, so the music button waits until the race ends */@media(max-width:460px){#game.hasvo.hasfr:has(#pg) #mute{display:none}}@media(max-width:389px){#game.hasvo:has(#pg) #top{gap:3px}}
+#vcard{position:absolute;z-index:7;left:8px;right:8px;top:calc(62px + env(safe-area-inset-top,0px));max-width:440px;margin:auto;padding:14px;border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 8px 28px #0008;animation:pop .3s both}#vcard[hidden],#game.cine #vcard{display:none}#vcard p{margin:0;font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}#vcard .sm_{font-size:15px;font-weight:500;line-height:1.35;margin-top:6px}#vcard div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#vcard button{flex:1 1 90px;min-height:46px;padding:4px 10px;border-radius:12px;background:var(--paper2);box-shadow:inset 0 0 0 2px var(--ink);font-size:16px}#vcard .yes{background:var(--teal);color:#fff;box-shadow:none}#vcard .no_{background:var(--tomato);color:#fff;box-shadow:none}
 /* the Friends button and page during a game. The button stands under the emotes, or in the bar where there is room */
 #game.hasfr #top:is([data-m=duel],[data-m=car],[data-m=ride]) #friB{display:grid;position:absolute;right:8px;top:calc(100% + 8px)}#game.hasfr #top[data-m=party] #friB{display:grid;order:1}#game.hasfr #top[data-m=party] #mute{order:2}#game.hasfr #top:has(#tools:not([hidden])) #friB{top:calc(100% + 60px)}
 #game.hasfr:has(#pg) #top #friB{position:relative!important;right:auto;top:auto;order:1}#game.hasfr:has(#pg) #mute{order:2}#game:has(#pg) #friB b{display:none}@media(max-width:389px){#game.hasfr:has(#pg) #top{gap:3px}#game.hasfr:has(#pg) #chud{gap:4px}#game.hasfr:has(#pg) #chud .cs{padding:3px 8px 3px 3px;gap:5px;font-size:17px}#game.hasfr:has(#pg) #chud .cs.r{padding:3px 3px 3px 8px}#game.hasfr:has(#pg) #chud .cs canvas{flex:none;width:28px;height:28px}#game.hasfr:has(#pg) #chud .cm{font-size:13px;white-space:nowrap}}
@@ -402,6 +410,7 @@ body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.part
 </section>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="fcard" role="alertdialog" aria-label="Message from a friend" hidden></div>
+<div id="vcard" role="dialog" aria-label="Voice chat" hidden></div>
 <div id="cine" hidden></div>
 <div id="seats" aria-label="Players"></div><div id="ptime" hidden><i></i></div><p id="pnet" role="status" hidden></p><div id="feed" aria-hidden="true"></div>
 <dialog id="book" aria-label="Player card"></dialog>
@@ -411,78 +420,79 @@ body.party #game{height:calc(100% - 56px)}body.party #gc{display:block}body.part
 <aside id="gc" aria-label="Group chat">
 <div id="gclog" aria-live="off"></div>
 <div id="ptray" hidden></div>
-<form id="gcf"><button type="button" id="gcb" aria-label="Show the whole group chat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg><i id="gcn" hidden></i></button><input id="gci" maxlength="140" placeholder="Message everyone" aria-label="Message everyone" autocomplete="off" enterkeyhint="send"><button type="button" id="gce" aria-label="Pull a face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.500 8 0M9 9.500v.01M15 9.500v.01"/></svg></button><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></form>
+<form id="gcf"><button type="button" id="gcb" aria-label="Show the whole group chat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/></svg><i id="gcn" hidden></i></button><button type="button" id="gcv" data-v="off" aria-label="Turn on voice chat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg><i hidden></i></button><input id="gci" maxlength="140" placeholder="Message everyone" aria-label="Message everyone" autocomplete="off" enterkeyhint="send"><button type="button" id="gce" aria-label="Pull a face"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.500 8 0M9 9.500v.01M15 9.500v.01"/></svg></button><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></form>
 </aside>
 
 <script>const SITE="https://nosuchthing.vercel.app/";</script>
-<script src="stories.js?v=globe434"></script>
-<script src="train.js?v=globe434"></script>
-<script src="guests.js?v=globe434"></script>
-<script src="scenery.js?v=globe434"></script>
-<script src="music.js?v=globe434"></script>
-<script src="tune-menu.js?v=globe434"></script>
-<script src="tune-ride.js?v=globe434"></script>
-<script src="duel.js?v=globe434"></script>
-<script src="pro.js?v=globe434"></script>
-<script src="net.js?v=globe434"></script>
-<script src="numbers.js?v=globe434"></script>
-<script src="next.js?v=globe434"></script>
-<script src="card.js?v=globe434"></script>
-<script src="emo-sound.js?v=globe434"></script>
-<script src="chat.js?v=globe434"></script>
-<script src="lobby.js?v=globe434"></script>
-<script src="bots.js?v=globe434"></script>
-<script src="cars.js?v=globe434"></script>
-<script src="how.js?v=globe434"></script>
-<script src="tut.js?v=globe434"></script>
-<script src="coins.js?v=globe434"></script>
-<script src="liars.js?v=globe434"></script>
-<script src="cut.js?v=globe434"></script>
-<script src="join.js?v=globe434"></script>
-<script src="party.js?v=globe434"></script>
-<script src="friends.js?v=globe434"></script>
-<script src="versions.js?v=globe434"></script>
-<script src="cars/cabaret/data.js?v=globe434"></script>
-<script src="cars/cabaret/rules.js?v=globe434"></script>
-<script src="cars/cabaret/art.js?v=globe434"></script>
-<script src="cars/cabaret/sound.js?v=globe434"></script>
-<script src="cars/cabaret/play.js?v=globe434"></script>
-<script src="cars/dates/data.js?v=globe434"></script>
-<script src="cars/dates/rules.js?v=globe434"></script>
-<script src="cars/dates/art.js?v=globe434"></script>
-<script src="cars/dates/sound.js?v=globe434"></script>
-<script src="cars/dates/play.js?v=globe434"></script>
-<script src="cars/saloon/data.js?v=globe434"></script>
-<script src="cars/saloon/rules.js?v=globe434"></script>
-<script src="cars/saloon/art.js?v=globe434"></script>
-<script src="cars/saloon/sound.js?v=globe434"></script>
-<script src="cars/saloon/play.js?v=globe434"></script>
-<script src="cars/sleeper/data.js?v=globe434"></script>
-<script src="cars/sleeper/rules.js?v=globe434"></script>
-<script src="cars/sleeper/art.js?v=globe434"></script>
-<script src="cars/sleeper/sound.js?v=globe434"></script>
-<script src="cars/sleeper/play.js?v=globe434"></script>
-<script src="cars/supper/data.js?v=globe434"></script>
-<script src="cars/supper/rules.js?v=globe434"></script>
-<script src="cars/supper/art.js?v=globe434"></script>
-<script src="cars/supper/sound.js?v=globe434"></script>
-<script src="cars/supper/play.js?v=globe434"></script>
-<script src="cars/crowd/data.js?v=globe434"></script>
-<script src="cars/crowd/sound.js?v=globe434"></script>
-<script src="cars/crowd/play.js?v=globe434"></script>
-<script src="cars/rare/data.js?v=globe434"></script>
-<script src="cars/rare/rules.js?v=globe434"></script>
-<script src="cars/rare/play.js?v=globe434"></script>
-<script src="cars/texts/data.js?v=globe434"></script>
-<script src="cars/texts/play.js?v=globe434"></script>
-<script src="cars/race/rules.js?v=globe434"></script>
-<script src="cars/race/data.js?v=globe434"></script>
-<script src="cars/race/play.js?v=globe434"></script>
-<script src="cars/globe/map.js?v=globe434"></script>
-<script src="cars/globe/rules.js?v=globe434"></script>
-<script src="cars/globe/play.js?v=globe434"></script>
-<script src="codes.js?v=globe434"></script>
-<script src="call.js?v=globe434"></script>
-<script src="start.js?v=globe434"></script>
+<script src="stories.js?v=voice435"></script>
+<script src="train.js?v=voice435"></script>
+<script src="guests.js?v=voice435"></script>
+<script src="scenery.js?v=voice435"></script>
+<script src="music.js?v=voice435"></script>
+<script src="tune-menu.js?v=voice435"></script>
+<script src="tune-ride.js?v=voice435"></script>
+<script src="duel.js?v=voice435"></script>
+<script src="pro.js?v=voice435"></script>
+<script src="net.js?v=voice435"></script>
+<script src="numbers.js?v=voice435"></script>
+<script src="next.js?v=voice435"></script>
+<script src="card.js?v=voice435"></script>
+<script src="emo-sound.js?v=voice435"></script>
+<script src="chat.js?v=voice435"></script>
+<script src="lobby.js?v=voice435"></script>
+<script src="bots.js?v=voice435"></script>
+<script src="cars.js?v=voice435"></script>
+<script src="how.js?v=voice435"></script>
+<script src="tut.js?v=voice435"></script>
+<script src="coins.js?v=voice435"></script>
+<script src="liars.js?v=voice435"></script>
+<script src="cut.js?v=voice435"></script>
+<script src="join.js?v=voice435"></script>
+<script src="party.js?v=voice435"></script>
+<script src="friends.js?v=voice435"></script>
+<script src="voice.js?v=voice435"></script>
+<script src="versions.js?v=voice435"></script>
+<script src="cars/cabaret/data.js?v=voice435"></script>
+<script src="cars/cabaret/rules.js?v=voice435"></script>
+<script src="cars/cabaret/art.js?v=voice435"></script>
+<script src="cars/cabaret/sound.js?v=voice435"></script>
+<script src="cars/cabaret/play.js?v=voice435"></script>
+<script src="cars/dates/data.js?v=voice435"></script>
+<script src="cars/dates/rules.js?v=voice435"></script>
+<script src="cars/dates/art.js?v=voice435"></script>
+<script src="cars/dates/sound.js?v=voice435"></script>
+<script src="cars/dates/play.js?v=voice435"></script>
+<script src="cars/saloon/data.js?v=voice435"></script>
+<script src="cars/saloon/rules.js?v=voice435"></script>
+<script src="cars/saloon/art.js?v=voice435"></script>
+<script src="cars/saloon/sound.js?v=voice435"></script>
+<script src="cars/saloon/play.js?v=voice435"></script>
+<script src="cars/sleeper/data.js?v=voice435"></script>
+<script src="cars/sleeper/rules.js?v=voice435"></script>
+<script src="cars/sleeper/art.js?v=voice435"></script>
+<script src="cars/sleeper/sound.js?v=voice435"></script>
+<script src="cars/sleeper/play.js?v=voice435"></script>
+<script src="cars/supper/data.js?v=voice435"></script>
+<script src="cars/supper/rules.js?v=voice435"></script>
+<script src="cars/supper/art.js?v=voice435"></script>
+<script src="cars/supper/sound.js?v=voice435"></script>
+<script src="cars/supper/play.js?v=voice435"></script>
+<script src="cars/crowd/data.js?v=voice435"></script>
+<script src="cars/crowd/sound.js?v=voice435"></script>
+<script src="cars/crowd/play.js?v=voice435"></script>
+<script src="cars/rare/data.js?v=voice435"></script>
+<script src="cars/rare/rules.js?v=voice435"></script>
+<script src="cars/rare/play.js?v=voice435"></script>
+<script src="cars/texts/data.js?v=voice435"></script>
+<script src="cars/texts/play.js?v=voice435"></script>
+<script src="cars/race/rules.js?v=voice435"></script>
+<script src="cars/race/data.js?v=voice435"></script>
+<script src="cars/race/play.js?v=voice435"></script>
+<script src="cars/globe/map.js?v=voice435"></script>
+<script src="cars/globe/rules.js?v=voice435"></script>
+<script src="cars/globe/play.js?v=voice435"></script>
+<script src="codes.js?v=voice435"></script>
+<script src="call.js?v=voice435"></script>
+<script src="start.js?v=voice435"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ async function pConnect(o){
  P.relays=RELAYS.map(x=>relay(x,"nsp"+P.u.slice(0,8),topic,(t,p)=>pHear(P,t,p),()=>{if(P.relays.some(r=>r.ok)){pBeat(P);if(pHost(P))pSend(P)}pLull()}));
  P.tick=setInterval(()=>pTick(P),500);
 }
-const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),in:P.in,ty:P.ty,em:P.em,a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),bye:bye?1:0});
+const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),in:P.in,ty:P.ty,em:P.em,vo:voFacts(P.key),a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),bye:bye?1:0});
 const pBeat=(P,bye)=>{if(P.aes)post(P,"p/"+P.u,pMe(P,bye))};
 const pSend=P=>{const S=P.S;S.by=P.u;S.left=max(0,P.dl-now());P.sAt=now();if(P.aes)post(P,"s",S,true)};
 const pStore=(v,x)=>{try{if(v===undefined)return(x=sessionStorage.getItem("nst-party"))?JSON.parse(x):store("nst-party");sessionStorage.setItem("nst-party",JSON.stringify(v))}catch{}return store("nst-party",v)};
@@ -45,8 +45,9 @@ async function pHear(P,t,p){
  if(!p.length)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},P.aes,p.slice(12))))}catch{return}
  if(pty!==P||!o)return;
  if(t=="s"){if(o.by===P.u&&P.S)return;const S=cleanState(o);if(S)pAdopt(P,S);return}
+ if(t[0]=="v")return voHear(P.key,o);
  if(t[0]!="p"||typeof o.u!="string"||o.u===P.u||isAI(o.u)&&(pHost(P)||!P.S?.pl[o.u]))return;const u=tidy(o.u,16),old=P.hear[u],a=o.a&&typeof o.a=="object"?o.a:null;
- P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye};
+ P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye,vo:voRead(o.vo,old?.vo)};
  const k=o.em&&typeof o.em.k=="string"?o.em.k:"",i=+o.em?.i||0;if((old||isAI(u))&&i>(P.got["e"+u]||0)&&k)pEmo(P,u,k);if(i)P.got["e"+u]=i;
  if(Array.isArray(o.c)&&P.in)for(const x of o.c.slice(-14)){const i=+x?.i||0,m=tidy(x?.m,140);if(!m||i<=(P.got[u]||0))continue;P.got[u]=i;pLine(P,{u,m,n:P.S?.pl[u]?.n||tidy(o.n,12),f:P.S?.pl[u]?.f??cl(o.f|0,0,CH.length-1)},now()-i<20000||!!old)}
  if(pHost(P))pDrive(P);if(old?.ty!==P.hear[u].ty)pLull();
@@ -174,7 +175,7 @@ function pEnter(){
  document.body.classList.add("party");$("top").dataset.m="party";$("game").classList.add("pty");duel=null;ride=null;meOn=false;notes(false);tabs(false);$("tools").hidden=true;pChatDraw();pKeep(pty);size();
 }
 function leaveParty(){
- const P=pty;if(!P)return;pty=null;frClose();clearInterval(P.tick);pBeat(P,true);if(P.S&&!pOther(P))for(const r of P.relays)r.send("s",new Uint8Array(0),true);
+ const P=pty;if(!P)return;if(voc?.id===P.key)voStop();pty=null;frClose();clearInterval(P.tick);pBeat(P,true);if(P.S&&!pOther(P))for(const r of P.relays)r.send("s",new Uint8Array(0),true);
  if(codeOut?.key===P.key){if(P.S&&!pOther(P))codeGone();else codeOut=null}
  setTimeout(()=>P.relays.forEach(r=>r.stop()),700);pStore({key:P.key,u:P.u,n:P.n,f:P.f,in:false,paid:P.paid});if(location.hash.startsWith("#party-"))history.replaceState(null,"",location.pathname);
  document.body.classList.remove("party","gco");$("game").classList.remove("pty","group","reveal");$("seats").replaceChildren();$("feed").replaceChildren();$("ptray").hidden=true;scene=null;if(cine)cine.end(true);size();
