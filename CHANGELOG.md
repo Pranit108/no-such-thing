@@ -6,7 +6,7 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 
 2026-12-27
 
-- The first game of a party now opens with a 10-second scene that shows how to play
+- The first game of a party now opens with a 20-second scene that shows how to play, with a voice
 - Your own party acts in it: one person tells a story, one asks a question, everyone votes, and then you see the truth
 - Tap to skip it. When everyone has finished or skipped, the game starts at once
 - The next games in the same party open with the short scene, as before
