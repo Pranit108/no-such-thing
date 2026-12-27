@@ -1,6 +1,6 @@
-/* ---------- the spare line for the game inside Discord ----------
+/* ---------- the line for the game inside Discord ----------
    Inside Discord a page can only talk to addresses that go through Discord's own proxy, and that proxy can't reach
-   relays on unusual ports. The game first uses the /relay address set in the Discord app. If that fails, it uses this.
+   relays on unusual ports. So the game connects through here.
    This only passes bytes to a public relay and back. It never sees what is inside: every match is encrypted.
    It runs only while somebody is connected, and Vercel closes each connection after some minutes. The game reconnects by itself. */
 import http from "node:http";

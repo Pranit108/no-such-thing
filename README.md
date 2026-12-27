@@ -106,7 +106,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |
 | `discord.js`, `call.js` | Only inside Discord: the frame, and playing with the people in your call |
 | `discord/` | Discord's own kit and the fonts, used only there |
-| `api/line.mjs` | The spare line to the relays for Discord, on Vercel |
+| `api/line.mjs` | The line to the relays for Discord, on Vercel |
 | `start.js` | Starts the game |
 | `card.jpg` | The picture shown when the link is shared |
 | `CHANGELOG.md` | What changed in every version |
@@ -126,4 +126,4 @@ Discord shows the game in a frame at `(app id).discordsays.com`, and every addre
 | `/relay` | `mqtt.eclipseprojects.io` |
 | `/` | `nosuchthing.vercel.app` |
 
-No secret, bot or login is needed. If `/relay` fails, the game uses `api/line.mjs` on Vercel, which counts toward the Vercel plan's limits while somebody is connected. Until Discord verifies the app, only its owner, team and invited testers can open it.
+No secret, bot or login is needed. The game connects through `api/line.mjs` on Vercel, which counts toward the Vercel plan's limits while somebody is connected. `/relay` is the backup: it is free, but its relay was down on 2026-12-27. Until Discord verifies the app, only its owner, team and invited testers can open it.
