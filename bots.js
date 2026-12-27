@@ -83,6 +83,23 @@ const AIPLAY={
  rare(B,L){const s=B.a.s;aiQuiz(B,L,Rare.peek(),(q,R)=>{
   if(R()<.12-.1*s)return[-1,17];const l=Rare.book(q).list,x=R(),r=x<.42-.32*s?0:x<.8-.3*s?1:x<.97-.12*s?2:3,of=l.map((a,i)=>i).filter(i=>l[i].r===r);return[of.length?R.pick(of):0,7+R()*9]},k=>({a:"p",k}))},
 
+ /* Next Station: it reads and taps like a person, and its clock starts when the player's does. It gets no look at the player's page */
+ race(B,L){
+  const S=Race.peek();if(!S||S.L!==L||S.k==null||S.stage=="load")return;const k=S.k,s=B.a.s,key=B.g+":"+k,n=L.moves.length;
+  if(B.race?.key!==key)B.race={key,R:seeded(["ai",L.N.key,key].join()),x:[],seen:0};const Q=B.race,end=n===k*2+1&&L.moves[n-1].d;
+  const tell=d=>{d=JSON.stringify({g:L.g,k,...d});if(B.sig?.d!==d){B.sig={i:max(now(),(B.sig?.i||0)+1),d};aiSay(B)}};
+  if(Race.PLAN[k]=="t"){if(end&&aiWait(B,"toss"+k,2))aiMove(B,{a:"t",k:Q.R.int(4)});return}
+  if(S.stage=="ready"){if(aiWait(B,"ready"+k,2))tell({});return}
+  if(S.stage!="run"&&S.stage!="wait"||!S.t0)return;
+  const to=S.pairs[S.i][1],ms=now()-S.t0;if(!Q.L){Q.L=Race.bot(S.pairs[S.i][0],to,Q.R,.38+.32*s,B.a.slow);Q.T=S.i==1?Race.tricks(Q.R):[]}
+  /* the player's tricks, in the order they came */
+  const his=S.used||[];while(Q.seen<his.length)Q.L=Race.delay(Q.L,ms,{fog:5000,flip:7000,back:9000}[his[Q.seen++]]);
+  const cut=min(ms,end?.ms||Race.SECS*1000),W=Q.L.filter(x=>x[1]<=cut),last=W.at(-1),in_=last[0]===to?last[1]:0;
+  if(!in_)while(Q.T.length&&Q.T[0][0]<=ms)Q.x.push(Q.T.shift()[1]);
+  tell({n:W.length-1,h:Race.heat(last[0],to),x:Q.x,...(in_?{ms:in_}:{})});
+  if(end&&(in_||end.ms||ms>=Race.SECS*1000))aiMove(B,{a:"r",ms:in_,n:W.length-1,w:W.map(x=>x[0])});
+ },
+
  /* Dead Man's Dice: the same rules as the player's phone, and it knows only its own dice */
  async saloon(B,L){
   const Q=Saloon.Rules,M=L.moves,at=M.length;if(B.dice?.at===at&&B.dice.g===B.g&&!B.dice.go)return;

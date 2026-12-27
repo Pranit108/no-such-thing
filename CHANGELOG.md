@@ -2,13 +2,24 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
-## 4.24: Play inside Discord
+## 4.25: Play inside Discord
 
 2026-12-27
 
 - The game can now run inside Discord. Friends in the same call open it together, on phone or computer
 - Start a 1v1 or a party, and the others in your call see a Join button. Nobody has to send a link
 - A friend who is not on Discord can still join with the normal link
+
+## 4.24: Next Station 1v1
+
+2026-12-27
+
+- Next Station now has online 1v1. Send a friend a link, or play a stranger. AI players can join too
+- The race now looks like a laptop, with a page to read, blue links, and back and forward arrows
+- Race 2 is a tricks race. Use Fog, Upside down and Send back to slow the other player down
+- In race 3, one player chooses the start page and the other chooses the target page
+- You can see how many links the other player has opened, and if they are cold, warm or hot
+- The end screen shows the time and links of both players for every race
 
 ## 4.23: Next Station
 

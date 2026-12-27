@@ -25,6 +25,8 @@ const crowd_=pro=>[
  {h:"Everyone else votes.",p:"One person asks a question. Then you all vote. A correct vote gets 2 points.",b:C=>stack(row(...[0,3,4].map(f=>{const w=el("div","jw","",face(f));return w})),tiles(["It's real","It's a lie"],"two rl")),at:[[1.2,tap(".jt div","It's a lie")],[2,put(".js",()=>pts("Correct! +2"))]]},
  {h:"Then it is your turn.",p:"Fool your friends. You get 2 points for each person who is wrong.",b:C=>stack(row(face(C.me.f,C.me.lk),said("In Bikaner, camels wear wool socks!"))),at:[[1.1,put(".js",()=>pts("2 friends were wrong! +4"))]]}];
 const dice=(L,k="")=>el("div","jd "+k,"",...L.map(x=>el("i","",x)));
+/* a small page with one link in it, for Next Station */
+const jpage=(h,[a,b,c])=>{const p=el("p","",a);p.append(el("u","",b),c);return el("div","jpg_","",el("b","",h),p)},lnk=()=>{const e=$("jstage").querySelector("u");if(e){e.classList.add("tap");tone_(620,.07,.13,"triangle")}};
 const SKY="Name something you see in the sky.",SIT="Name something you can sit on.";
 const J={
  crowd_net:[
@@ -39,6 +41,10 @@ const J={
   {h:"Read the text.",p:"See who sent it, and what happened before. Some texts are in Hindi, with English below.",b:()=>stack(ask("You are going out with your friends again. Your partner writes:"),said("Haan theek hai, tum jao"))},
   {h:"What does it mean?",p:"Tap what they really mean. You have 20 seconds. A right answer gets 10 points.",b:()=>stack(said("Haan theek hai, tum jao"),tiles(["Have a great time","Please don't go"],"two")),at:[[1.2,tap(".jt div","Please don't go")],[2,put(".js",()=>pts("Right! +10"))]]},
   {h:"Both right? Be faster!",p:"The faster player gets 5 extra points. There are seven texts.",b:C=>duo(C,said("Don't go"),said("Don't go")),at:[[1.1,put(".jw",()=>pts("+15"))],[1.5,put(".jw:last-child",()=>pts("+10","lo"))]]}],
+ race_net:[
+  {h:"Go to the target page.",p:"You start on one page. Tap the blue links to open new pages.",b:()=>{Race.load().catch(()=>{});return stack(chip("Go to: Moon","#ffd24a"),jpage("Himalayas",["The highest mountains on ","Earth","."]))},at:[[1.5,lnk]]},
+  {h:"Cold, warm or hot?",p:"Three dots mean hot: the target is 1 link away. You have 2 minutes.",b:()=>stack(chip("Go to: Moon","#ffd24a"),jpage("Earth",["Our planet. Its only natural satellite is the ","Moon","."])),at:[[.7,put(".js",()=>chip("● ● ●  Hot","#ffb3a6"))],[2,lnk]]},
+  {h:"Get there first!",p:"There are three races. In one of them, you can use tricks to slow the other player down.",b:C=>duo(C,said("Moon"),said("Fog!")),at:[[1.1,put(".jw",()=>pts("You win!"))]]}],
  saloon_net:[
   {h:"Hide your dice.",p:"You each have five dice. You can see only your own.",b:C=>duo(C,dice(["4","2","4","★","6"]),dice(["?","?","?","?","?"],"hid"))},
   {h:"Say a number.",p:"How many dice on the table show a 4? Each time, go higher. A ★ counts as any number.",b:C=>duo(C,el("div"),el("div")),at:[[.6,put(".jw",()=>said("Three 4s"))],[1.6,put(".jw:last-child",()=>said("Five 4s!"))]]},
@@ -50,7 +56,7 @@ const J={
  net:tale(false),proNet:tale(true),party:crowd_(false),proParty:crowd_(true)};
 /* The same pictures, slower, for the fifteen seconds before a new mode starts. _go is one player, _vs is two. Alone in Rare Find there is no other player to match, so the last picture is a different one */
 const slow=L=>L.map(x=>({...x,d:5,at:(x.at||[]).map(([s,f])=>[s*1.4,f])}));
-for(const m of["crowd","rare","texts"])J[m+"_vs"]=J[m+"_go"]=slow(J[m+"_net"]);
+for(const m of["crowd","rare","texts","race"])J[m+"_vs"]=J[m+"_go"]=slow(J[m+"_net"]);
 J.rare_go=[...J.rare_vs.slice(0,2),...slow([{h:"Wrong answer? Try again.",p:"You can try until the time ends. There are five questions.",b:()=>stack(ask(SIT),el("div","ji")),at:[...type_(".ji","Moon",.4),[1.1,put(".js",()=>chip("Not on our list","#ffb3a6"),false)],[1.9,()=>{$("jstage").querySelector(".jc")?.remove()}],...type_(".ji","Swing",2),[2.8,put(".js",()=>chip("Good, 25","#4fb3ff"))]]}])];
 /* the lines are read out one after the other for a screen reader, because a picture changes on its own */
 /* cutOff runs instead of done when something else ends the scene early.
