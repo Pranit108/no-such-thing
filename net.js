@@ -10,15 +10,16 @@ const code=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>"abcdefghi
 const tidy=(s,n)=>String(s??"").replace(/[\u0000-\u001f*]/g," ").trim().slice(0,n);
 let net=null;
 
-/* the smallest useful MQTT 3.1.1 client: connect, subscribe, publish, ping, reconnect */
+/* the smallest useful MQTT 3.1.1 client: connect, subscribe, publish, ping, reconnect.
+   url can be a list: if the first address fails, the next one is tried. After a drop it starts from the first again */
 function relay(url,id,topic,hear,change){
- let ws,ok=false,dead=false,buf=new Uint8Array(0),slow,again,gap=800,heard=0;
+ const U=[].concat(url);let turn=0,ws,ok=false,dead=false,buf=new Uint8Array(0),slow,again,gap=800,heard=0;
  const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
  const pkt=(h,b)=>{const n=[];let l=b.length;do{const d=l%128;l=floor(l/128);n.push(l?d|128:d)}while(l);const p=new Uint8Array(1+n.length+b.length);p[0]=h;p.set(n,1);p.set(b,1+n.length);return p};
  const flip=v=>{if(ok!==v){ok=v;change()}};
  function open(){
   if(dead)return;clearTimeout(again);buf=new Uint8Array(0);
-  const s=ws=new WebSocket(url,"mqtt");s.binaryType="arraybuffer";slow=setTimeout(()=>s.close(),10000);
+  const s=ws=new WebSocket(U[turn%U.length],"mqtt");s.binaryType="arraybuffer";slow=setTimeout(()=>s.close(),10000);
   s.onopen=()=>s.send(pkt(16,[...str("MQTT"),4,2,0,40,...str(id+floor(random()*1e6))]));
   s.onmessage=e=>{
    heard=now();const a=new Uint8Array(e.data),j=new Uint8Array(buf.length+a.length);j.set(buf);j.set(a,buf.length);buf=j;
@@ -30,7 +31,7 @@ function relay(url,id,topic,hear,change){
     if(k==9){clearTimeout(slow);gap=800;flip(true)}
     if(k==3){const n=b[0]<<8|b[1];hear(dec.decode(b.subarray(2,2+n)).slice(topic.length+1),b.slice(2+n))}
    }};
-  s.onclose=()=>{if(s!==ws)return;clearTimeout(slow);flip(false);if(!dead)again=setTimeout(open,gap=min(gap*1.700,12000))};
+  s.onclose=()=>{if(s!==ws)return;clearTimeout(slow);turn=ok?0:turn+1;flip(false);if(!dead)again=setTimeout(open,gap=min(gap*1.700,12000))};
  }
  open();const ping=setInterval(()=>{if(ok)ws.send(pkt(192,[]))},15000);
  return{get ok(){return ok},

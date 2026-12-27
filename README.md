@@ -100,6 +100,9 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |
+| `discord.js`, `call.js` | Only inside Discord: the frame, and playing with the people in your call |
+| `discord/` | Discord's own kit and the fonts, used only there |
+| `api/line.mjs` | The spare line to the relays for Discord, on Vercel |
 | `start.js` | Starts the game |
 | `card.jpg` | The picture shown when the link is shared |
 | `CHANGELOG.md` | What changed in every version |
@@ -109,3 +112,14 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 The two browsers exchange messages through free public MQTT relays. Every message is encrypted with a key made from the part of the invite link after the `#`, which is never sent to any server. The relays are meant for testing and come with no uptime promise, so a busy game should move to its own server: change `RELAYS` in `net.js`.
 
 The live count and the queue use one shared public channel on the same relays. It carries only throwaway ids. Two people who are paired work out a private key between themselves, and never see each other's names or any typed text, only ready-made lines.
+
+## Inside Discord
+
+Discord shows the game in a frame at `(app id).discordsays.com`, and every address goes through Discord's proxy. The Discord app needs two URL mappings, in this order:
+
+| Prefix | Target |
+|---|---|
+| `/relay` | `mqtt.eclipseprojects.io` |
+| `/` | `nosuchthing.vercel.app` |
+
+No secret, bot or login is needed. If `/relay` fails, the game uses `api/line.mjs` on Vercel, which counts toward the Vercel plan's limits while somebody is connected. Until Discord verifies the app, only its owner, team and invited testers can open it.

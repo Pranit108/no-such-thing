@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.23",
+"2026-12-27",
+"Play inside Discord",
+[
+"The game can now run inside Discord. Friends in the same call open it together, on phone or computer",
+"Start a 1v1 or a party, and the others in your call see a Join button. Nobody has to send a link",
+"A friend who is not on Discord can still join with the normal link"
+]
+],
+[
 "4.22",
 "2026-12-26",
 "AI strangers",

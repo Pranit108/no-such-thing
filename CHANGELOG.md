@@ -2,6 +2,14 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.23: Play inside Discord
+
+2026-12-27
+
+- The game can now run inside Discord. Friends in the same call open it together, on phone or computer
+- Start a 1v1 or a party, and the others in your call see a Join button. Nobody has to send a link
+- A friend who is not on Discord can still join with the normal link
+
 ## 4.22: AI strangers
 
 2026-12-26
