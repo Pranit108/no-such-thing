@@ -91,7 +91,7 @@ const AIPLAY={
   if(Race.PLAN[k]=="t"){if(end&&aiWait(B,"toss"+k,2))aiMove(B,{a:"t",k:Q.R.int(4)});return}
   if(S.stage=="ready"){if(aiWait(B,"ready"+k,2))tell({});return}
   if(S.stage!="run"&&S.stage!="wait"||!S.t0)return;
-  const to=S.pairs[S.i][1],ms=now()-S.t0;if(!Q.L){Q.L=Race.bot(S.pairs[S.i][0],to,Q.R,.38+.32*s,B.a.slow);Q.T=S.i==1?Race.tricks(Q.R):[]}
+  const to=S.pairs[S.i][1],ms=now()-S.t0;if(!Q.L){Q.L=Race.bot(S.pairs[S.i][0],to,Q.R,.26+.32*s,B.a.slow);Q.T=Race.KIND[S.i]=="tricks"?Race.tricks(Q.R):[]}
   /* the player's tricks, in the order they came */
   const his=S.used||[];while(Q.seen<his.length)Q.L=Race.delay(Q.L,ms,{fog:5000,flip:7000,back:9000}[his[Q.seen++]]);
   const cut=min(ms,end?.ms||Race.SECS*1000),W=Q.L.filter(x=>x[1]<=cut),last=W.at(-1),in_=last[0]===to?last[1]:0;

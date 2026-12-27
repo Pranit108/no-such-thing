@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.29",
+"2026-12-27",
+"Next Station, easier and longer",
+[
+"Next Station is easier now. The pages are longer, and each page has almost twice as many links to choose from",
+"Every target page has more pages that lead to it, so there are more ways to get there",
+"A match now has five races instead of three, and each race is up to 3 minutes",
+"Races 2 and 4 are tricks races. In races 3 and 5, one player chooses the start page and the other chooses the target page",
+"There are 51 different target pages instead of 23"
+]
+],
+[
 "4.28",
 "2026-12-27",
 "Faster start in Discord",

@@ -1,7 +1,7 @@
 /* ---------- Next Station: race from page to page by the links ---------- */
-/* Three races, two minutes each. The first to open the target page wins. If time ends, the player who is closer wins.
-   Race 1 is a plain race. In race 2 each player has three tricks to slow the other down. In race 3 one player chooses the start and the other chooses the target.
-   A match has four steps (Race.PLAN): race, race, toss, race. Online every step is two moves, first the host's and then the guest's: what they chose (t), or how their race went (r).
+/* Five races, three minutes each. The first to open the target page wins. If time ends, the player who is closer wins.
+   Race 1 is a plain race. In races 2 and 4 each player has three tricks to slow the other down. In races 3 and 5 one player chooses the start and the other chooses the target.
+   A match is a list of steps (Race.PLAN): races, and a toss where the pages are chosen. Online every step is two moves, first the host's and then the guest's: what they chose (t), or how their race went (r).
    Each phone times its own race. While it runs, a passing signal says how far a player is, when they arrived and which tricks they used. A player loses when their own clock passes the other's time, so a slow connection doesn't cost anyone a race */
 {(()=>{
 const{LONG,SECS,PLAN}=Race,ID='#game[data-car="race"] ',ALL=SECS*1000;
@@ -36,7 +36,9 @@ let S=null,A=null,pg=null,watch=0,saw=null;
 const live=()=>S&&car?.id=="race"&&!S.L?.N.left,ti=id=>Race.P[id][0],el_=()=>now()-S.t0;
 const mood_=(a,b=a)=>{A[0].mood=a;A[1].mood=b};
 const wins=()=>[0,1].map(k=>S.won.filter(x=>x===k).length);
-const chaos=()=>S.i==1,mine_=()=>S.L?(S.L.role+S.L.g)%2:S.first;
+const chaos=()=>Race.KIND[S.i]=="tricks";
+/* what I choose in race i: 0 the start, 1 the target. It changes from one such race to the next */
+const mine_=(i=S.i)=>((S.L?S.L.role+S.L.g:S.first)+(i==LONG-1))%2;
 function bar_(){const s=wins(),m=(k,r)=>el("div","cs"+r,"",mug(A[k].ch,k?"#ff8fa0":"#8ff0cb",{},72),el("span","",String(s[k])));topbar(m(0,""),el("div","cm",S.stage=="end"?"Final":`Race ${S.i+1} of ${LONG}`),m(1," r"))}
 const shut=()=>{clearInterval(watch);pg?.remove();pg=null;$("panel").inert=false};
 const time_=ms=>{const s=round(ms/1000);return`${s} second${s==1?"":"s"}`},links_=n=>`${n} link${n==1?"":"s"}`;
@@ -45,7 +47,7 @@ const time_=ms=>{const s=round(ms/1000);return`${s} second${s==1?"":"s"}`},links
 function begin(s,R,then){
  S=s;bar_();
  const get=()=>{view(["h2","","Loading the pages..."],["p","","This takes a few seconds the first time.",{style:"margin-top:8px"}]);fit();
-  Race.load().then(()=>{if(S!==s||!live())return;const used=new Set;s.pairs=Race.deal(R,used);s.pool=Race.toss(R,used);s.R=R;then()},
+  Race.load().then(()=>{if(S!==s||!live())return;const used=new Set;s.pairs=Race.deal(R,used);s.pools=Race.KIND.map(k=>k=="choose"?Race.toss(R,used):null);s.R=R;then()},
    ()=>{if(S!==s||!live())return;view(["h2","","The pages did not load"],["p","","Check your internet, then try again.",{style:"margin-top:8px"}]);buttons([["Menu","",home],["Try again","go",get]])})};
  get();
 }
@@ -55,22 +57,22 @@ function start(r){
  A=[actor(worn(CH[f],myLook()),{mood:"idle",rest:"idle"}),actor(CH[g],{mood:"idle",rest:"idle"})];
  const s=blank_(null,CH[g].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0]);s.first=r.R.int(2);begin(s,r.R,()=>step(0));
 }
-function step(k){S.k=k;if(k>=PLAN.length)return end();S.i=[0,1,2,2][k];PLAN[k]=="t"?toss():ready()}
+function step(k){S.k=k;if(k>=PLAN.length)return end();S.i=Race.of(k);PLAN[k]=="t"?toss():ready()}
 /* what the other phone last told about this step */
 const th=()=>saw&&saw.k===S.k?saw:{};
 function tell(){if(!S.L)return;const d={g:S.L.g,k:S.k};if(S.stage!="ready")Object.assign(d,{n:S.n_,h:Race.heat(S.here,S.pairs[S.i][1]),x:S.used,...(S.mine?.ms?{ms:S.mine.ms}:{})});S.told=now();S.L.signal(d)}
 
-/* --- race 3: one player chooses the start, the other the target --- */
+/* --- races 3 and 5: one player chooses the start, the other the target --- */
 function toss(){
- const w=mine_(),L=S.pool[w];S.stage="toss";S.at=t;bar_();mood_("think");
- view(["p","","Last race! You make this one together."],["h2","",w?"Choose the target page":"Choose the start page"],["p","note",`${S.n} chooses the ${w?"start":"target"}.`]);clock(15,()=>chose(S.R.int(4)));
+ const w=mine_(),L=S.pools[S.i][w];S.stage="toss";S.at=t;bar_();mood_("think");
+ view(["p","",`${S.i==LONG-1?"Last race!":`Race ${S.i+1}.`} You two choose the pages.`],["h2","",w?"Choose the target page":"Choose the start page"],["p","note",`${S.n} chooses the ${w?"start":"target"}.`]);clock(15,()=>chose(S.R.int(4)));
  buttons(L.map((id,k)=>[ti(id),"tile",()=>chose(k)]),2);$("live").textContent=w?"Choose the target page.":"Choose the start page.";
 }
 function chose(k){
- if(!live()||S.stage!="toss")return;timer=null;S.stage="wait";S.mine={a:"t",k};view(["h2","",`You chose ${ti(S.pool[mine_()][k])}`],["p","note",`${S.n} is choosing...`]);$("acts").innerHTML="";fit();
+ if(!live()||S.stage!="toss")return;timer=null;S.stage="wait";S.mine={a:"t",k};view(["h2","",`You chose ${ti(S.pools[S.i][mine_()][k])}`],["p","note",`${S.n} is choosing...`]);$("acts").innerHTML="";fit();
  if(S.L){S.L.secret={k:S.k,d:S.mine};sync()}else later(1.4,()=>{if(live()&&S.stage=="wait")made(k,S.R.int(4))});
 }
-const made=(a,b)=>{const w=mine_();S.pairs[2]=[S.pool[0][w?b:a],S.pool[1][w?a:b]];step(S.k+1)};
+const made=(a,b)=>{const w=mine_();const P=S.pools[S.i];S.pairs[S.i]=[P[0][w?b:a],P[1][w?a:b]];step(S.k+1)};
 
 /* --- a race --- */
 function ready(){
@@ -89,7 +91,7 @@ const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function laptop(){
  shut();pg=el("section");pg.id="pg";pg.setAttribute("aria-label","The race");const B=(n,f)=>{const b=el("button");b.innerHTML=ARROW;b.setAttribute("aria-label",n);b.disabled=true;b.onclick=f;return b},b=B("Back",()=>arrow(S.back,S.fwd)),f=B("Forward",()=>arrow(S.fwd,S.back));f.firstChild.style.transform="scaleX(-1)";
  const base=el("div","base");if(chaos()){const r=el("div","tr","",el("p","",`Slow ${S.n} down. Use each trick once.`));for(const k in TRICKS){const x=el("button","",TRICKS[k][0]);x.dataset.k=k;x.disabled=true;x.title=TRICKS[k][1];x.onclick=()=>trick(k);r.append(x)}base.append(r)}
- pg.append(el("header","","",el("div","to","",el("span","","Go to"),el("b","",ti(S.pairs[S.i][1]))),el("div","","",el("time","","2:00"),el("div","heat","",el("i"),el("i"),el("i"),el("span"))),el("div","riv")),
+ pg.append(el("header","","",el("div","to","",el("span","","Go to"),el("b","",ti(S.pairs[S.i][1]))),el("div","","",el("time","","3:00"),el("div","heat","",el("i"),el("i"),el("i"),el("span"))),el("div","riv")),
   el("div","mid","",el("aside"),el("div","lap","",el("div","scr","",el("div","tabs","",b,f,el("div","url"),el("div","clk")),el("article")),base)));
  pg.querySelector("article").tabIndex=-1;$("game").append(pg);$("panel").inert=true;
 }
@@ -109,13 +111,13 @@ function page(){
  const id=S.here,[name,wiki,text]=Race.P[id],h=Race.heat(id,S.pairs[S.i][1]),B=Q("article");
  B.replaceChildren(el("h1","",name),...text.split("\n").map(x=>{const p=el("p");fill_(p,x);return p}));
  const a=el("a","",`"${name}" on Wikipedia`),l=el("a","","CC BY-SA 4.0");a.href="https://en.wikipedia.org/wiki/"+encodeURIComponent(wiki.replace(/ /g,"_"));l.href="https://creativecommons.org/licenses/by-sa/4.0/";for(const x of[a,l]){x.target="_blank";x.rel="noopener"}
- const s=el("p","src");s.append("Text from ",a,", shortened and changed by us. Licence: ",l,". We are not connected with Wikipedia.");B.append(s);B.scrollTop=0;B.focus({preventScroll:true});
+ const s=el("p","src");s.append("Text from ",a,", changed by us, with some paragraphs of our own. Licence: ",l,". We are not connected with Wikipedia.");B.append(s);B.scrollTop=0;B.focus({preventScroll:true});
  const H=Q(".heat");H.dataset.h=h;H.querySelector("span").textContent=["","Hot","Warm","Cold"][h];Q(".url").textContent=name;Q(".clk").textContent=links_(S.n_);
  const[b,f]=pg.querySelectorAll(".tabs button");b.disabled=!S.back.length;f.disabled=!S.fwd.length;Q("aside").replaceChildren(lane("Your way",S.way,"#ffd24a",""));Q("aside").scrollTop=9999;
  $("live").textContent=`${name}. ${Race.LEVEL[h]}.`;
 }
 function arrow(from,to){if(live()&&S.stage=="run"&&from.length){tone(330,.08,.1);to.push(S.here);open_(from.pop())}}
-/* the time after which it is too late: when the other player arrived, or two minutes */
+/* the time after which it is too late: when the other player arrived, or three minutes */
 const last_=()=>min(ALL,S.L?th().ms||ALL:botIn()||ALL);
 const botIn=()=>{const x=S.bot.at(-1);return x[0]===S.pairs[S.i][1]?x[1]:0};
 function open_(id){
@@ -170,7 +172,7 @@ function end(){
  row("th",["Race"],["You"],[n]);for(let i=0;i<LONG;i++)row("td",["To "+ti(S.pairs[i][1])],how(i,0),how(i,1));
  const head=a>b?"You know the way!":a<b?`${n} wins the match!`:"It's a draw!",text=`You ${a}, ${n} ${b}.`,extra=[T];
  if(S.L){S.L.finish(a,b);return finaleNet({head,text,extra})}
- finale({head,text,extra,score:a*100+S.left,win:a>b,medal:a>b?a==3?3:a==2?2:1:0,share:"Race from page to page by the links. Can you beat me?"});
+ finale({head,text,extra,score:a*100+S.left,win:a>b,medal:a>b?a>3?3:a==3?2:1:0,share:"Race from page to page by the links. Can you beat me?"});
 }
 
 /* --- online --- */
@@ -181,7 +183,7 @@ const sound=(d,i)=>{const w=(d.w||[]).filter(x=>Object.hasOwn(Race.P,x)),W=w.len
 /* reads step k from the moves, once both players have made theirs */
 function read_(M,k){
  const[a,b]=M.slice(k*2,k*2+2).map(m=>m.d),L=S.L,me=L.role?b:a,you=L.role?a:b;
- if(PLAN[k]=="t"){const w=mine_();S.pairs[2]=[S.pool[0][(w?you:me).k||0],S.pool[1][(w?me:you).k||0]]}else{const i=[0,1,2,2][k];S.res[i]=[sound(me,i),sound(you,i)];judge(i)}
+ if(PLAN[k]=="t"){const i=Race.of(k),w=mine_(i),P=S.pools[i];S.pairs[i]=[P[0][(w?you:me).k||0],P[1][(w?me:you).k||0]]}else{const i=Race.of(k);S.res[i]=[sound(me,i),sound(you,i)];judge(i)}
 }
 function sync(){
  if(!live()||!S.L||S.stage=="load")return;const L=S.L,M=L.moves,n=M.length,k=n>>1,x=L.secret;
@@ -194,7 +196,7 @@ function startNet_(L){
   /* after a reload, carry on where this phone was. The clock of a running race never stopped */
   const M=L.moves,done=min(PLAN.length,M.length>>1),x=L.secret;for(let k=0;k<done;k++)read_(M,k);S.stage="next";
   if(!x||x.k!==done||done>=PLAN.length)return step(done),sync();
-  S.k=done;S.i=[0,1,2,2][done];
+  S.k=done;S.i=Race.of(done);
   if(x.d){S.stage="wait";S.mine=x.d;S.way=x.d.w||[""];S.here=S.way.at(-1);S.n_=x.d.n||0;S.used=[];bar_();view(["h2","","Welcome back"],["p","note",`Waiting for ${S.n}...`]);fit();if(x.d.a=="r"){tell();watch=setInterval(()=>{if(!live()||S.stage!="wait")return clearInterval(watch);if(now()-S.told>3000)tell()},500)}return sync()}
   Object.assign(S,{stage:"run",t0:x.t0,way:x.way,back:x.back,fwd:x.fwd,here:x.way.at(-1),n_:x.n,used:x.used,got:x.got,fx:null,mine:null,told:0});bar_();laptop();run_();
  });
@@ -216,7 +218,7 @@ function frame_(g,dt){
  sign(g,S.stage=="ready"||S.stage=="show"?ti(S.pairs[S.i][1]):"Next Station");bits(g,dt);
 }
 let pa=null;
-carriage({id:"race",ready:["3 races",SECS,SECS],no:9,name:"Next Station",genre:"A race by links",line:"You start on one page and race to another. Tap the links in the text to get there first.",
+carriage({id:"race",ready:[LONG+" races",SECS,SECS],no:9,name:"Next Station",genre:"A race by links",line:"You start on one page and race to another. Tap the links in the text to get there first.",
  theme:{paper:"#fff3cf",paper2:"#fffaf0",ink:"#10243e",hot:"#d3294c",cool:"#0d7672",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[7],{mood:"think"}),actor(CH[9],{mood:"glad"})];set(g);const x=min(HW*.48,190);pa.forEach((a,k)=>{a.step(dt);a.draw(g,k?x:-x,-6,min(.9,H/380))});fill(g,"#6d7686",g=>g.rect(-HW-20,-8,HW*2+40,2000));sign(g,"Next Station")},
  music:RIDE_TUNE,frame:frame_,start,end(){shut();S=null},key:e=>!!pg,

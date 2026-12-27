@@ -43,8 +43,8 @@ const J={
   {h:"Both right? Be faster!",p:"The faster player gets 5 extra points. There are seven texts.",b:C=>duo(C,said("Don't go"),said("Don't go")),at:[[1.1,put(".jw",()=>pts("+15"))],[1.5,put(".jw:last-child",()=>pts("+10","lo"))]]}],
  race_net:[
   {h:"Go to the target page.",p:"You start on one page. Tap the blue links to open new pages.",b:()=>{Race.load().catch(()=>{});return stack(chip("Go to: Moon","#ffd24a"),jpage("Himalayas",["The highest mountains on ","Earth","."]))},at:[[1.5,lnk]]},
-  {h:"Cold, warm or hot?",p:"Three dots mean hot: the target is 1 link away. You have 2 minutes.",b:()=>stack(chip("Go to: Moon","#ffd24a"),jpage("Earth",["Our planet. Its only natural satellite is the ","Moon","."])),at:[[.7,put(".js",()=>chip("● ● ●  Hot","#ffb3a6"))],[2,lnk]]},
-  {h:"Get there first!",p:"There are three races. In one of them, you can use tricks to slow the other player down.",b:C=>duo(C,said("Moon"),said("Fog!")),at:[[1.1,put(".jw",()=>pts("You win!"))]]}],
+  {h:"Cold, warm or hot?",p:"Three dots mean hot: the target is 1 link away. You have 3 minutes.",b:()=>stack(chip("Go to: Moon","#ffd24a"),jpage("Earth",["Our planet. Its only natural satellite is the ","Moon","."])),at:[[.7,put(".js",()=>chip("● ● ●  Hot","#ffb3a6"))],[2,lnk]]},
+  {h:"Get there first!",p:"There are five races. In two of them, you can use tricks to slow the other player down.",b:C=>duo(C,said("Moon"),said("Fog!")),at:[[1.1,put(".jw",()=>pts("You win!"))]]}],
  saloon_net:[
   {h:"Hide your dice.",p:"You each have five dice. You can see only your own.",b:C=>duo(C,dice(["4","2","4","★","6"]),dice(["?","?","?","?","?"],"hid"))},
   {h:"Say a number.",p:"How many dice on the table show a 4? Each time, go higher. A ★ counts as any number.",b:C=>duo(C,el("div"),el("div")),at:[[.6,put(".jw",()=>said("Three 4s"))],[1.6,put(".jw:last-child",()=>said("Five 4s!"))]]},
