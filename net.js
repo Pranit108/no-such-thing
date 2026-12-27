@@ -87,7 +87,7 @@ function disputable(N,i){const j=i-(i-1)%6,[c,,,l,v]=N.log.slice(j,j+5);if(!v||l
 /* the teller's phone reveals the truth by itself once the call is in */
 function moved(N){if(N.log[0]?.mode){if(link&&link.N===N&&car)car.versus.sync(link);return}const i=N.log.length,x=N.secret;const ph=(i-1)%6,mine=teller(N,i)===N.role;if(i>1&&ph==4&&mine&&x)return move(N,{k:"reveal",lie:x.lie,mine:!!x.mine,salt:x.salt,fact:x.lie?"":x.item[4]});if(i>1&&ph==5&&!mine&&!disputable(N,i))return move(N,{k:"ok"});pump()}
 function leaveNet(quiet){
- const N=net;if(!N)return;net=null;if(N.fr)frSend(N.fr);clearInterval(N.tick);if(!quiet&&N.aes){const o={...facts(N),bye:1};post(N,"h"+N.role,o);post(N,""+N.role,o,true)}
+ const N=net;if(!N)return;if(codeOut?.key===N.key)codeGone();net=null;if(N.fr)frSend(N.fr);clearInterval(N.tick);if(!quiet&&N.aes){const o={...facts(N),bye:1};post(N,"h"+N.role,o);post(N,""+N.role,o,true)}
  setTimeout(()=>N.relays.forEach(r=>r.stop()),700);try{localStorage.removeItem("nst-room2")}catch{}history.replaceState(null,"",location.pathname);
 }
 
@@ -107,11 +107,11 @@ function gameRow(mode){
 function invite(mode=""){
  unqueue();
  const M=carOf(mode);if(M)$("game").dataset.car=mode;blindTo=0;view(["h2","",frOf(frFor)?"Play with "+frOf(frFor).n:"Play a friend online"]);if(pro)$("body").prepend(orig());$("body").append(...(pro?[]:gameRow(mode)),...meRow());if(!M&&!pro)$("body").append(topicRow());if(!M||M.versus.rounds!==false)$("body").append(roundsRow());asMe(set0.me.f);
- buttons([["Back","",M?()=>carriages(CARS.indexOf(M)):pro?proPage:home],[frOf(frFor)?"Invite "+frOf(frFor).n:"Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds,mode,pro:pro&&!M,topic:M||pro?"":set0.topic,fr:frOf(frFor)?.k||""});if(net.fr)frSend(net.fr);lobby()}]]);
+ buttons([["Back","",M?()=>carriages(CARS.indexOf(M)):pro?proPage:home],[frOf(frFor)?"Invite "+frOf(frFor).n:byCode?"Get my code":"Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds,mode,pro:pro&&!M,topic:M||pro?"":set0.topic,fr:frOf(frFor)?.k||""});if(net.fr)frSend(net.fr);lobby()}]]);
 }
 function lobby(){
  const url=location.href,M=carOf(net.mode),say=M?.versus.dare||"Can you tell when I'm lying? Play me at No Such Thing:";who=CH[net.f];meOn=true;mood="wait";blindTo=0;
- view(["h2","",frOf(net.fr)?`Invite sent to ${frOf(net.fr).n}`:"Send this link to your friend"],...(frOf(net.fr)?[["p","note","They can join from the game. You can also send them this link."]]:[]),["input","f",null,{readOnly:true,value:url,id:"url"}],["p","note tight","Connecting...",{id:"say"}]);const i=$("url");i.setAttribute("aria-label","Invite link");i.onclick=()=>i.select();
+ view(["h2","",frOf(net.fr)?`Invite sent to ${frOf(net.fr).n}`:byCode?"Send this code to your friend":"Send this link or code to your friend"],...(frOf(net.fr)?[["p","note","They can join from the game. You can also send them this link."]]:[]),["input","f",null,{readOnly:true,value:url,id:"url"}],["p","note tight","Connecting...",{id:"say"}]);const i=$("url");if(!frOf(net.fr))i[byCode?"before":"after"](codeCard(net.key));i.setAttribute("aria-label","Invite link");i.onclick=()=>i.select();
  const copy=b=>(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>b.textContent="Copied",()=>{i.focus();i.select();b.textContent="Select and copy"});
  buttons(navigator.share?[["Cancel","",home],["Copy link","",copy],["Send link","go",()=>navigator.share({title:"No Such Thing",text:say,url}).catch(()=>{})]]:[["Cancel","",home],["Copy link","go",copy]]);const W=el("details","how_","",el("summary","","How it works"),steps(net.mode?net.mode+"_net":net.pro?"proNet":"net"));W.open=innerHeight>640;W.ontoggle=()=>fit();$("body").append(W);lull();fit();
 }

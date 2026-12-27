@@ -88,6 +88,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
 | `net.js` | Invite links and the live online match |
+| `codes.js` | Join codes: the box on the menu, making a code, and finding the match or party behind it |
 | `next.js` | The Change game button on the end screens, and how two players online agree on the next game |
 | `card.js` | The player card, past games and moving them to another phone |
 | `emo-sound.js` | The sound of each emote, made by the browser. No audio files |
@@ -100,7 +101,8 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `liars.js` | Three Liars, the daily puzzle, and its streak |
 | `cut.js` | The scene before a match |
 | `join.js` | The 10-second how-to-play scene for somebody who opens a link, and the 15-second scene with an I'm ready button before a new mode starts |
-| `party.js` | Party mode: the room, the turns, the votes, the group scene and the group chat |
+| `party.js` | Party mode: the room, the turns, the votes, the group scene, the how-to-play scene before the first game, and the group chat |
+| `voice/` | The voice in the party how-to-play scene. Made with Kokoro, an open text-to-speech model (Apache 2.0) |
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |
