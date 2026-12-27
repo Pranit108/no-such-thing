@@ -49,7 +49,7 @@ async function connect(o){
  N.relays=RELAYS.map(x=>relay(x,"nst"+N.u.slice(0,8),topic,(t,p)=>hear(N,t,p),()=>{if(N.relays.some(r=>r.ok)){share(N);beat(N)}lull()}));
  N.tick=setInterval(()=>{beat(N);lull()},4000);keep(N);
 }
-const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0,sl:1,rd:N.rd||0,fv:1,fq:N.fq,nx:N.want>N.g?N.nx||"":""});
+const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,fl:flOk(ME.fl),ab:myAb(),mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0,sl:1,rd:N.rd||0,fv:1,fq:N.fq,nx:N.want>N.g?N.nx||"":""});
 async function post(N,t,o,hold){if(N.bot)return;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},N.aes,enc.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);for(const r of N.relays)r.send(t,m,hold)}
 const beat=N=>post(N,"h"+N.role,facts(N));
 const share=N=>post(N,""+N.role,{...facts(N),log:N.log,sent:N.sent},true);
@@ -66,7 +66,7 @@ async function hear(N,t,p){
 function take(N,t,o){
  if(net!==N||!o||o.u===N.u||o.r===N.role)return;
  if(N.role){if(N.host&&N.host!==o.u)return;N.host=o.u}else if(N.log[0]&&N.log[0].u!==o.u){if(o.join&&t[0]=="h")share(N);return}
- const fresh=!N.peer,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.bot?aiName(aiOf(N.bot)):N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,sl:!!o.sl,rd:o.rd|0,g:o.g|0,cg:typeof o.nx=="string",nx:tidy(o.nx,12),mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;frPeer(N,o);
+ const fresh=!N.peer,fl_=N.peer?.fl,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.bot?aiName(aiOf(N.bot)):N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),fl:flOk(o.fl),ab:cleanAb(o.ab),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,sl:!!o.sl,rd:o.rd|0,g:o.g|0,cg:typeof o.nx=="string",nx:tidy(o.nx,12),mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;if(P.fl!==fl_)flagsNow();frPeer(N,o);
  if(t[0]=="h"){P.at=now();P.bye=!!o.bye}else if(o.bye)P.bye=true;
  hostWatch(N);
  if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",mode:N.mode,pro:N.pro,sl:o.sl?1:0,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
@@ -94,7 +94,7 @@ function leaveNet(quiet){
 /* --- the lobby --- */
 const nick=()=>tidy($("name")?$("name").value:ME.n,12)||CH[set0.me.f].n.replace(/^(Professor|Madame|Captain|The Great) /,"").split(" ")[0];
 function meRow(){const i=document.createElement("input");Object.assign(i,{id:"name",className:"f",maxLength:12,placeholder:"Your name",value:set0.me.n,autocomplete:"off"});i.setAttribute("aria-label","Your name");i.oninput=()=>{ME.n=tidy(i.value,12);saveMe()};
- const p=document.createElement("p");p.className="note";p.id="as";const row=faces(()=>set0.me.f,null,x=>{asMe(x);emo={k:pick(["laugh","smug","love"]),at:t}});row.id="mine";return[i,p,row]}
+ const p=document.createElement("p");p.className="note";p.id="as";const row=faces(()=>set0.me.f,null,x=>{asMe(x);emo={k:pick(["laugh","smug","love"]),at:t}});row.id="mine";return[el("div","mename","",i,flagB()),p,row]}
 /* the big character is always the one you picked, so you can see your choice */
 function asMe(x){ME.f=x;saveMe();swap(x);const p=$("as");if(p){p.textContent="Choose your character: ";const b=document.createElement("b");b.textContent=CH[x].n;p.append(b)}const m=$("mine");if(m){m.mark();const b=m.children[x];if(b&&m.scrollWidth>m.clientWidth)m.scrollLeft=b.offsetLeft-m.offsetLeft-m.clientWidth/2+b.offsetWidth/2}meOn=true}
 /* which game to send: the stories, or any carriage two people can play */
@@ -123,7 +123,7 @@ function visitPage(){
   JOIN_.play(N.mode?N.mode+"_net":N.peer.pro?"proNet":"net",{me:{n:N.n,f:N.f,lk:myLook()},you:{n:N.peer.n,f:N.peer.f,lk:N.peer.lk}},secs=>{N.hs=0;N.hw=secs>6?1:0;go()})}]]);if(net&&net.peer)greet(net);
 }
 const joining=N=>{if(!N.log.length){view(["h2","","You're in"],["p","","",{id:"say",style:"margin-top:8px"}]);$("acts").innerHTML="";N.since=now();lull()}};
-function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f,{},"",.9,N.peer.lk);h.replaceChildren(c,el("span","",N.peer.n+" challenges you"));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}else if(!$("body").querySelector(".orig"))$("body").prepend(orig("",N.peer.pro));if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;const T=!M&&(N.peer.pro?{n:"you type your own stories"}:topicOf(N.peer.tp));$("tpT")?.remove();if(T)$("vsT").after(el("p","tpT",N.peer.pro?"Pro mode: ":"Topic: ",el("b","",T.n)));if(T)$("vsT").nextSibling.id="tpT";if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%CH.length);fit()}}
+function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f,{},"",.9,N.peer.lk);h.replaceChildren(c,el("span","",N.peer.n+" challenges you ",flag(N.peer.fl)));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}else if(!$("body").querySelector(".orig"))$("body").prepend(orig("",N.peer.pro));if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;const T=!M&&(N.peer.pro?{n:"you type your own stories"}:topicOf(N.peer.tp));$("tpT")?.remove();if(T)$("vsT").after(el("p","tpT",N.peer.pro?"Pro mode: ":"Topic: ",el("b","",T.n)));if(T)$("vsT").nextSibling.id="tpT";if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%CH.length);fit()}}
 function tooLate(n){if(cine)cine.end(true);tutOff();view(["h2","","This match is taken"],["p","",n+" is already playing someone. If that was you, open the link in the browser you used before.",{style:"margin-top:8px"}]);buttons([["Menu","",home],["Make my own","go",()=>{audio();invite()}]])}
 function arrived(N){[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.09));const S=N.log[0],m=S.p[N.role],y=S.p[1-N.role];
  played(S.mode||(N.bot?"ai":S.pro?"pro":N.rnd?"stranger":"friend"),{host:!N.role||!!N.bot,friends:!N.bot});

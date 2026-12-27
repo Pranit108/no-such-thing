@@ -12,7 +12,7 @@ const freshState=(P,tp,R,own)=>({pro:!!own,ep:1,v:0,by:P.u,host:P.u,g:0,T:0,r:0,
 /* never trust the shape of what arrives */
 function cleanState(o){
  if(!o||!PH.includes(o.ph)||!o.pl)return null;const id=x=>tidy(x,16),ids=L=>(Array.isArray(L)?L:[]).slice(0,PMAX).map(id),n=x=>cl(x|0,-999,99999),pl={};
- for(const u of ids(o.list)){const p=o.pl[u];if(p)pl[u]={n:tidy(p.n,14)||"Player",f:cl(p.f|0,0,CH.length-1),lk:cleanLook(p.lk),pts:n(p.pts),fool:n(p.fool),hit:n(p.hit),gull:n(p.gull),told:n(p.told),away:!!p.away,best:p.best?{n:tidy(p.best.n,60),k:n(p.best.k)}:null}}
+ for(const u of ids(o.list)){const p=o.pl[u];if(p)pl[u]={n:tidy(p.n,14)||"Player",f:cl(p.f|0,0,CH.length-1),lk:cleanLook(p.lk),fl:flOk(p.fl),pts:n(p.pts),fool:n(p.fool),hit:n(p.hit),gull:n(p.gull),told:n(p.told),away:!!p.away,best:p.best?{n:tidy(p.best.n,60),k:n(p.best.k)}:null}}
  const map=(m,f)=>{if(!m||typeof m!="object")return null;const r={};for(const u in pl)if(u in m)r[u]=f(m[u]);return r};
  return{pro:!!o.pro,ep:n(o.ep),v:o.v|0,by:id(o.by),host:id(o.host),g:n(o.g),T:n(o.T),r:n(o.r),R:cl(o.R|0,1,3),i:n(o.i),ph:o.ph,tp:topicOf(o.tp)?.id||"",order:ids(o.order).filter(u=>pl[u]),list:ids(o.list).filter(u=>pl[u]),teller:id(o.teller),asker:id(o.asker),pl,
   c:o.c?{n:tidy(o.c.n,o.c.c===OWN?OWNMAX:30)||"Nameless Thing",c:kindFrom(o.c.c),h:tidy(o.c.h,32)}:null,q:o.q?{u:id(o.q.u),q:tidy(o.q.q,90)||"Really?"}:null,a:o.a?{a:tidy(o.a.a,140),s:cl(o.a.s|0,0,999),e:cl(o.a.e|0,0,99)}:null,
@@ -32,7 +32,7 @@ async function pConnect(o){
  P.relays=RELAYS.map(x=>relay(x,"nsp"+P.u.slice(0,8),topic,(t,p)=>pHear(P,t,p),()=>{if(P.relays.some(r=>r.ok)){pBeat(P);if(pHost(P))pSend(P)}pLull()}));
  P.tick=setInterval(()=>pTick(P),500);
 }
-const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),in:P.in,ty:P.ty,em:P.em,a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),bye:bye?1:0});
+const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),fl:flOk(ME.fl),in:P.in,ty:P.ty,em:P.em,a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),bye:bye?1:0});
 const pBeat=(P,bye)=>{if(P.aes)post(P,"p/"+P.u,pMe(P,bye))};
 const pSend=P=>{const S=P.S;S.by=P.u;S.left=max(0,P.dl-now());P.sAt=now();if(P.aes)post(P,"s",S,true)};
 const pStore=(v,x)=>{try{if(v===undefined)return(x=sessionStorage.getItem("nst-party"))?JSON.parse(x):store("nst-party");sessionStorage.setItem("nst-party",JSON.stringify(v))}catch{}return store("nst-party",v)};
@@ -46,7 +46,7 @@ async function pHear(P,t,p){
  if(pty!==P||!o)return;
  if(t=="s"){if(o.by===P.u&&P.S)return;const S=cleanState(o);if(S)pAdopt(P,S);return}
  if(t[0]!="p"||typeof o.u!="string"||o.u===P.u||isAI(o.u)&&(pHost(P)||!P.S?.pl[o.u]))return;const u=tidy(o.u,16),old=P.hear[u],a=o.a&&typeof o.a=="object"?o.a:null;
- P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye};
+ P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),fl:flOk(o.fl),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye};
  const k=o.em&&typeof o.em.k=="string"?o.em.k:"",i=+o.em?.i||0;if((old||isAI(u))&&i>(P.got["e"+u]||0)&&k)pEmo(P,u,k);if(i)P.got["e"+u]=i;
  if(Array.isArray(o.c)&&P.in)for(const x of o.c.slice(-14)){const i=+x?.i||0,m=tidy(x?.m,140);if(!m||i<=(P.got[u]||0))continue;P.got[u]=i;pLine(P,{u,m,n:P.S?.pl[u]?.n||tidy(o.n,12),f:P.S?.pl[u]?.f??cl(o.f|0,0,CH.length-1)},now()-i<20000||!!old)}
  if(pHost(P))pDrive(P);if(old?.ty!==P.hear[u].ty)pLull();
@@ -93,7 +93,7 @@ function pDrive(P){
  const S=P.S,q=now(),before=JSON.stringify(S);if(!S||!P.in)return;pBots(P);
  for(const[u,h]of[[P.u,{...pMe(P),in:true}],...Object.entries(P.hear)]){
   if(!h.in||h.bye||isAI(u))continue;if(!S.pl[u]){if(!pAlive(P,u))continue;/* in the lobby an AI player gives its seat to a person */if(S.list.length>=PMAX&&!(S.ph=="lobby"&&pBotDrop(S)))continue;S.pl[u]={...pSeat(P,u,h),lk:cleanLook(h.lk),pts:0,fool:0,hit:0,gull:0,told:0,away:false,best:null};S.list.push(u)}
-  const p=S.pl[u];p.lk=cleanLook(h.lk);
+  const p=S.pl[u];p.lk=cleanLook(h.lk);p.fl=flOk(h.fl);
  }
  for(const u of[...S.list]){if(u===P.u)continue;const gone=!pAlive(P,u,S.ph=="lobby"?45000:15000);if(S.ph=="lobby"&&gone){S.list=S.list.filter(x=>x!==u);delete S.pl[u]}else if(S.pl[u])S.pl[u].away=gone}
  const away=u=>!S.pl[u]||S.pl[u].away,late=q>P.dl+3500,A=u=>pDone(P,u);let a;
@@ -271,7 +271,7 @@ const pScreens={
   const L=[...S.list].filter(u=>S.pl[u].told||S.pl[u].hit||S.pl[u].pts).sort((a,b)=>S.pl[b].pts-S.pl[a].pts),R=L.length?L:S.list,top=S.pl[R[0]].pts,W=R.filter(u=>S.pl[u].pts===top),won=W.includes(P.u);
   pGroup("end",R);[523,659,784,1047].forEach((f,i)=>tone(f,.2,.13,"triangle",i*.11));
   view(["h2","",W.length>1?andList([...(won?["You"]:[]),...W.filter(u=>u!==P.u).map(u=>S.pl[u].n)])+" share it":won?"You win!":S.pl[W[0]].n+" wins!"]);const B=$("body"),ol=el("ol","rank");
-  R.forEach(u=>{const p=S.pl[u],li=el("li",(u===P.u?"me ":"")+(W.includes(u)?"win":""),"",face_(p.f,"",p.lk),el("span","",p.n),el("b","",String(p.pts)));li.dataset.r=1+R.filter(x=>S.pl[x].pts>p.pts).length;ol.append(li)});B.append(ol);
+  R.forEach(u=>{const p=S.pl[u],li=el("li",(u===P.u?"me ":"")+(W.includes(u)?"win":""),"",face_(p.f,"",p.lk),flag(p.fl),el("span","",p.n),el("b","",String(p.pts)));li.dataset.r=1+R.filter(x=>S.pl[x].pts>p.pts).length;ol.append(li)});B.append(ol);
   const best=(k,m=1)=>{const x=max(...R.map(u=>S.pl[u][k]));return x>=m?R.filter(u=>S.pl[u][k]===x).slice(0,2).map(u=>S.pl[u].n):null},A=el("div","awards"),add=(t,who_,why)=>{if(who_)A.append(el("p","","",el("b","",t),el("span","",andList(who_)+". "+why)))};
   const bl=R.map(u=>S.pl[u]).filter(p=>p.best).sort((a,b)=>b.best.k-a.best.k)[0];
   add("Best liar",best("fool"),bl?`"${bl.best.n}" fooled ${bl.best.k}.`:"");add("Lie detector",best("hit",2),"Most right guesses.");add("Believes anything",best("gull"),"Fell for the most lies.");if(A.children.length)B.append(A);
@@ -324,6 +324,7 @@ function pSeats(){
  L.forEach((u,i)=>{const p=S.pl[u];let e=seatEls[u];if(!e||!e.isConnected){e=seatEls[u]=el("div","seat","",el("canvas"),el("b"),el("span"),el("i"));e.firstChild.width=e.firstChild.height=108}
   if(box.children[i]!==e)box.insertBefore(e,box.children[i]||null);
   const k=p.f+"|"+(p.lk||[]).join();if(e.k!==k){e.k=k;portrait(e.firstChild,p.f,{},"",.9,p.lk)}
+  if(e.fl!==(p.fl||"")){e.fl=p.fl||"";e.querySelector(".fl")?.remove();e.append(flag(e.fl))}
   const on=pTurn(S)&&S.teller===u,ask=(S.ph=="ask"||S.ph=="ans")&&S.asker===u,ok=(S.ph=="vote"||S.ph=="open")&&S.voted.includes(u)||S.ph=="show"&&S.rdy.includes(u);
   e.className="seat"+(on?" tell":"")+(ask?" ask":"")+(ok?" ok":"")+(p.away?" away":"")+(u===P.u?" me":"");e.children[2].textContent=u===P.u?"You":p.n;e.children[3].textContent=on?"":ok?"✓":ask?"?":"";
   const v=S.ph=="lobby"?"":hide?String(p.pts-(S.gain?.[u]|0)):String(p.pts);if(e.children[1].textContent!==v){const was=e.children[1].textContent;e.children[1].textContent=v;if(was!==""&&v!==""&&+v>+was){e.children[1].className="";void e.offsetWidth;e.children[1].className="up"}}
@@ -357,7 +358,7 @@ function groupDraw(g,S){
  const at=(L,i)=>(i-(L.length-1)/2+(B.length&&B.length===F.length?(L===B?.25:-.25):0))*gap;
  const put=(L,y,k)=>L.forEach((u,i)=>{const a=grp.map[u],p=S.pl[u],x=at(L,i),z=s*k*(R&&p.pts===S.pl[R[0]].pts?1.1:1);g.save();g.translate(x,y);g.globalAlpha=p.away?.45:1;g.scale(z,z);const j=1-cl((t-a.in)/.35);g.translate(0,j*j*160);person(g,a.ch,a.e,t);if(a.emo){g.translate(a.e.x+a.e.hx,a.e.y+a.e.hy);fx(g,a.ch,a.emo.k,t-a.emo.at)}g.restore()});
  put(B,-118*s,.97);put(F,0,1);
- const tag=(L,y,k)=>L.forEach((u,i)=>{const p=S.pl[u],x=at(L,i);g.font="700 13px Barlow,sans-serif";const m=u===pty.u?"You":p.n,W=min(gap-4,g.measureText(m).width+16);fill(g,u===pty.u?"#d3294c":"#2a0f2ee0",g=>rr(g,x-W/2,y-10,W,20,10));g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";g.fillText(m,x,y+1,W-10)});
+ const tag=(L,y,k)=>L.forEach((u,i)=>{const p=S.pl[u],x=at(L,i);g.font="700 13px Barlow,sans-serif";const m=u===pty.u?"You":p.n,W=min(gap-4,g.measureText(m).width+16);fill(g,u===pty.u?"#d3294c":"#2a0f2ee0",g=>rr(g,x-W/2,y-10,W,20,10));g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";g.fillText(m,x,y+1,W-10);flagDraw(g,p.fl,x,y-20,24)});
  if(!cine){tag(B,-118*s-116*s,1);tag(F,-40,1)}
  const talk_=(L,y)=>L.forEach((u,i)=>{const b=grp.bub[u];if(!b||t-b.at>4)return;const q=cl((t-b.at)/.18)*cl((4-t+b.at)/.3),x=at(L,i),m=b.m.length>24?b.m.slice(0,23)+"…":b.m;g.font="700 14px Barlow,sans-serif";const W=g.measureText(m).width+22,X=cl(x,-HW+W/2+6,HW-W/2-6),Y=y-300*s-(i%2)*30;g.save();g.globalAlpha=q;fill(g,"#fff",g=>{rr(g,X-W/2,Y-15,W,29,13);g.moveTo(x-7,Y+13);g.lineTo(x+1,Y+24);g.lineTo(x+8,Y+13)});g.fillStyle="#35123a";g.textAlign="center";g.textBaseline="middle";g.fillText(m,X,Y);g.restore()});
  talk_(B,-118*s);talk_(F,8);g.textAlign="start";g.textBaseline="alphabetic";

@@ -15,7 +15,7 @@ const oppId=()=>duel.mode=="ai"?"rival-"+duel.rival:duel.P[1].id||"name-"+duel.P
 /* writes a finished match down, once, even if the page is reloaded on the last screen */
 function record(){
  const D=duel;if(D.mode=="human"||D.car&&!D.P.length||games.some(g=>g.id===D.id))return;
- games.push({...(D.car?{m:D.car}:{}),id:D.id,at:now(),o:{id:oppId(),n:D.mode=="ai"?CH[D.rival].n:D.P[1].n,f:D.P[1].f},a:D.P[0].pts,b:D.P[1].pts,t:D.log.map(x=>[x.w,x.x,x.lie?1:0,x.ok?1:0,x.d?0:x.n,x.d?1:0])});
+ games.push({...(D.car?{m:D.car}:{}),id:D.id,at:now(),o:{id:oppId(),n:D.mode=="ai"?CH[D.rival].n:D.P[1].n,f:D.P[1].f,...(D.mode=="net"&&mateFlag()?{fl:mateFlag()}:{})},a:D.P[0].pts,b:D.P[1].pts,t:D.log.map(x=>[x.w,x.x,x.lie?1:0,x.ok?1:0,x.d?0:x.n,x.d?1:0])});
  games=games.slice(-150);store("nst-games",games);D.paid=pay(matchPay(D));
 }
 /* a line at the start of a match against someone you know */
@@ -54,12 +54,13 @@ function render(id){
  B.append(el("section","pass","",el("div","who_","",pic,el("div","","",nm,el("span","",rank()),el("span","dim",`Night train pass ${ME.id.slice(0,4).toUpperCase()}, since ${day(ME.at)}`))),
   el("div","stats","",stat(games.length,"played"),stat(T0.w,"won"),stat(s.lies?`${s.sold}/${s.lies}`:"0","lies believed"),stat(s.calls?round(s.right/s.calls*100)+"%":"-","right calls"))));
  const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();pic.replaceChildren(face_(i,"",myLook()));meButton();if(!duel&&!ride&&!net){swap(i);meOn=true}});B.append(row);
+ if(ONLINE){const b=el("button","flB","About you");b.onclick=()=>meEdit();B.append(el("div","mtline","",flagB(),b))}
  if(CARS.length)B.append(el("h3","","Carriage stamps"),stamps());
  {const D=liarsDay(),K=Object.keys(D.stars).filter(k=>/^\d{4}-\d\d$/.test(k)&&D.stars[k]).sort().reverse();if(K.length)B.append(el("h3","","Postcards"),el("div","cards_","",...K.map(k=>postcard(k,D))))}
  B.append(el("h3","","Who you've played"));
  const ids=[...new Set(games.map(g=>g.o.id).reverse())];
  if(!ids.length)B.append(el("p","","Nobody yet. Finish a 1v1 and it shows up here, with every story you told each other."));
- for(const i of ids){const L=against(i),o=L.at(-1).o,r=tale(L),b=el("button","opp","",face_(o.f),el("span","","",el("b","",o.n),el("small","",`Played ${times(L.length)}, last on ${day(L.at(-1).at)}`)),el("strong",r.w>r.l?"up":r.w<r.l?"down":"",`${r.w}-${r.l}`));b.setAttribute("aria-label",`${o.n}, ${r.w} won, ${r.l} lost`);b.onclick=()=>openBook(i);B.append(b)}
+ for(const i of ids){const L=against(i),o=L.at(-1).o,r=tale(L),b=el("button","opp","",face_(o.f),el("span","","",el("b","",o.n+" ",flag(o.fl)),el("small","",`Played ${times(L.length)}, last on ${day(L.at(-1).at)}`)),el("strong",r.w>r.l?"up":r.w<r.l?"down":"",`${r.w}-${r.l}`));b.setAttribute("aria-label",`${o.n}, ${r.w} won, ${r.l} lost`);b.onclick=()=>openBook(i);B.append(b)}
  const D0=el("details","move","",el("summary","","Move your card to another phone")),note=el("p","","Your card lives in this browser only. Copy this code, send it to yourself, then paste it in the game on the other phone. It's also your backup. Your friends come with it, so don't show this code to anyone."),cp=el("button","go","Copy my code"),inp=el("input","f"),rs=el("button","","Restore from code");
  Object.assign(inp,{placeholder:"Paste a code here",autocomplete:"off",id:"cardC"});inp.setAttribute("aria-label","Card code");
  cp.onclick=async()=>{const c=await pack();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>cp.textContent="Copied",()=>{inp.value=c;inp.select();cp.textContent="Copy it from the box below"})};

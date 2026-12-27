@@ -35,8 +35,8 @@ function home(all){
  view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," Strangers on the night train love to talk, and some of what they tell you is real."));
  {const b=el("button","howto",all===true?"Back":"How to play");b.onclick=()=>all===true?home():tut(home);$("body").append(b)}
  if(all!==true){if(ONLINE)$("body").append(...codeBox());buttons([[["Play a friend","Send one link"],"go wide big_",ONLINE?()=>{audio();invite()}:SITE],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Solo, party and more"],"go fun",()=>home(true)]],2);return fit()}
- const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,()=>home(true))}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],[["Crowd Brain","Easy quiz, 1v1"],"go half brain",crowdPage],[["Rare Find",Rare.dayLine()],"go half find"+(Rare.dayDone()?"":" today_"),rarePage],[['He Said "K"',"Read the text, 1v1"],"go half kay",textsPage],[["Next Station","Race by links, 1v1"],"go half rail",racePage],[["Secret Country","Globe race, 1v1"],"go full world",globePage],[["Walk the train",CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("third")],12);
- $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd()}
+ const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,()=>home(true))}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],...(any&&ONLINE?[[["Meet people","Make new friends"],"go full meet",()=>{audio();meetPage()}]]:[]),[["Crowd Brain","Easy quiz, 1v1"],"go half brain",crowdPage],[["Rare Find",Rare.dayLine()],"go half find"+(Rare.dayDone()?"":" today_"),rarePage],[['He Said "K"',"Read the text, 1v1"],"go half kay",textsPage],[["Next Station","Race by links, 1v1"],"go half rail",racePage],[["Secret Country","Globe race, 1v1"],"go full world",globePage],[["Walk the train",CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("third")],12);
+ $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd();$("acts").querySelector(".meet small").id="meetN";mtTick()}
 }
 
 /* the first game, the one everything grew from. Its name and badge go wherever it does */
@@ -123,7 +123,7 @@ function startDuel(mode,again){
 }
 function enter(){
  musicSwap(RIDE_TUNE);
- $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f,{},"",.9,lookOf(i));$("h"+i).querySelector("small").textContent=duel.P[i].n});
+ $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f,{},"",.9,lookOf(i));$("h"+i).querySelector("small").textContent=duel.P[i].n});flagsNow();
  blindTo=duel.mode=="ai"&&RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);tools();
  who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;welcomeBack();if(duel.mode=="net"){net.busy=false;pump()}else turn()});
 }

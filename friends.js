@@ -60,7 +60,7 @@ const frHere=k=>!!(pty&&pty.in&&pty.fp&&frUp(k)&&frSeen.get(k).rm===pty.fp);let 
 /* leaves my newest note for a friend. hold: the relay keeps it until the next one */
 async function frSend(k,more={},hold){
  const L=fnet,x=frOf(k);if(!L||!x)return;const rm=await frParty();
- const o={a:frStamp(),n:myName(),f:ME.f,id:ME.id,lk:myLook(),on:net||duel||pIn()?2:1,rm,out:x.out||[],got:x.in||0,...(R=>({inv:R&&!R.party?R:null,pin:R&&R.party?R:null}))(frInv(k)),...more};frSave();
+ const o={a:frStamp(),n:myName(),f:ME.f,id:ME.id,lk:myLook(),fl:flOk(ME.fl),ab:myAb(),on:net||duel||pIn()?2:1,rm,out:x.out||[],got:x.in||0,...(R=>({inv:R&&!R.party?R:null,pin:R&&R.party?R:null}))(frInv(k)),...more};frSave();
  try{const K=await frKey(k),p=await seal_(K.aes,o);for(const r of L.relays){r.send("",p,false,K.box+"/h/"+K.out);if(hold)r.send("",p,true,K.box+"/s/"+K.out)}}catch{}
 }
 async function frHear(L,t,p){
@@ -73,7 +73,7 @@ async function frHear(L,t,p){
 function frNote(k,o,live){
  const x=frOf(k);if(!x||!o||!(+o.a>(x.at||0))||+o.a>now()+864e5*2)return;x.at=+o.a;
  if(o.gone){F.list=F.list.filter(y=>y!==x);frSeen.delete(k);frSave();if(frPage===k)frList();return frDraw()}
- const was=frUp(k),n=tidy(o.n,12);if(n)x.n=n;x.f=cl(o.f|0,0,CH.length-1);x.lk=cleanLook(o.lk);x.id=tidy(o.id,16);
+ const was=frUp(k),n=tidy(o.n,12);if(n)x.n=n;x.f=cl(o.f|0,0,CH.length-1);x.lk=cleanLook(o.lk);x.fl=flOk(o.fl);x.ab=cleanAb(o.ab);x.id=tidy(o.id,16);
  const left=(x.out||[]).length;x.out=(x.out||[]).filter(m=>m.i>(+o.got||0));let fresh=0;
  if(Array.isArray(o.out))for(const m of o.out.slice(-FHOLD)){const i=+m?.i||0,s=tidy(m?.m,200);if(i<=(x.in||0)||!s)continue;x.in=i;x.talk=[...(x.talk||[]),{m:s,at:min(i,now())}].slice(-100);fresh++}
  if(live){const q=o.pin||o.inv,v=q&&okTok(q.key)?{key:q.key,mode:!o.pin&&carOf(q.mode)?.versus?q.mode:"",pro:!!q.pro,party:!!o.pin}:null;frSeen.set(k,{at:now(),on:cl(o.on|0,0,2),inv:v,rm:tidy(o.rm,16)})}
@@ -130,12 +130,13 @@ async function frDrop(k,block){
 function frRow(){
  const N=net,B=$("body");let d=$("frow");if(!N||!N.over||!N.peer||!duel||duel.mode!="net"||!B.querySelector("#rm,.look"))return d?.remove();
  const P=N.peer,n=duel.P[1].n,x=F.list.find(x=>x.id===P.id),r=F.reqs.find(r=>r.id===P.id);if(!d){d=el("div");d.id="frow"}
- const key=x?"f"+x.n:r?"r":N.fq?"a":P.fv?"n":"";if(d.dataset.k!==key||!d.isConnected){d.dataset.k=key;d.replaceChildren();
+ const key=x?"f"+x.n:r?"r":(N.fq?"a":P.fv?"n":"")+(P.ab?.length?"+":"");if(d.dataset.k!==key||!d.isConnected){d.dataset.k=key;d.replaceChildren();
   const b=(t,c,f,off)=>{const q=el("button",c,t);q.disabled=!!off;q.onclick=()=>{tone(520,.06,.1);f()};d.append(q)};
   if(x)b(`Message ${x.n}`,"",()=>frChat(x.k));
   else if(r){d.append(el("span","",n+" wants to be your friend"));b("Accept","yes",()=>frAccept(r));b("Decline","",()=>frNo(r))}
   else if(N.fq)b("Friend request sent","",()=>{},true);
   else if(P.fv)b(`Add ${n} as a friend`,"yes",()=>frAskFor(N));
+  if(P.ab?.length)b(`About ${plain_({n,f:P.f}).n}`,"",()=>aboutPage(plain_({n,f:P.f}).n,P));
   if(key){const a=B.querySelector(".look")||$("rm");a.before(d)}else d.remove();fit()}
 }
 
@@ -192,11 +193,11 @@ function frNow(first){
 }
 function frList(){frPage="list";sheet("Friends").append(el("div","fr_","",Object.assign(el("div"),{id:"frlist"})));frGame();frFill()}
 function frFill(){
- const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),play=frPlaying(),room=frRoom(),key=JSON.stringify([play,room?.key,[...frGuests.who],F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
+ const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),play=frPlaying(),room=frRoom(),key=JSON.stringify([play,room?.key,[...frGuests.who],F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.fl,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
  const btn=(t,c,f,l)=>{const b=el("button",c,t);if(l)b.setAttribute("aria-label",l);b.onclick=()=>{tone(520,.06,.1);f()};return b};
  if(F.reqs.length){D.append(el("h3","","Friend requests"));for(const r of F.reqs)D.append(el("div","frq","",face_(r.f),el("span","",r.n),btn("Accept","yes",()=>frAccept(r)),btn("Decline","",()=>frNo(r)),btn("Block","",()=>frNo(r,true))))}
  if(L.length){D.append(el("h3","",`Your friends (${L.length})`));
-  for(const x of L){const up=frUp(x.k),v=up&&frSeen.get(x.k).inv,b=btn(null,"frm",()=>frChat(x.k),`${x.n}, ${frState(x)}. Open chat`);b.append(face_(x.f,up?"on":"",x.lk),el("span","","",el("b","",x.n),el("small",up?"on":"",frState(x))));if(x.un)b.append(el("i","",x.un>9?"9+":x.un));
+  for(const x of L){const up=frUp(x.k),v=up&&frSeen.get(x.k).inv,b=btn(null,"frm",()=>frChat(x.k),`${x.n}, ${frState(x)}. Open chat`);b.append(face_(x.f,up?"on":"",x.lk),el("span","","",el("b","",x.n+" ",flag(x.fl)),el("small",up?"on":"",frState(x))));if(x.un)b.append(el("i","",x.un>9?"9+":x.un));
    D.append(el("div","frq","",b,v&&!play?btn("Join","yes",()=>frJoin(x.k)):frInv(x.k)?btn("Invited","",()=>frChat(x.k)):up&&(room||!play)&&!frHere(x.k)?btn("Invite","yes",()=>frInvite(x.k),"Invite "+x.n):btn("Chat","",()=>frChat(x.k),"Chat with "+x.n)))}}
  else D.append(el("p","lead","You have no friends here yet."),el("ol","steps","",el("li","","Play an online match, with a friend or a stranger."),el("li","","When it ends, tap Add as a friend."),el("li","","When they accept, you can chat and invite each other to games.")));
  if(play&&!room&&L.length)D.append(el("p","note","You can invite or join a friend when your game ends."));
@@ -205,13 +206,13 @@ function frFill(){
 }
 function frChat(k){
  const x=frOf(k);if(!x)return frList();frPage=k;x.un=0;frSave();frButton();
- const S=sheet(x.n),st=Object.assign(el("small","",frState(x)),{id:"frst"}),back=el("button","frback","Back");back.onclick=()=>frList();S.querySelector("header").prepend(back);S.querySelector("h2").append(st);
+ const S=sheet(x.n),st=Object.assign(el("small","",frState(x)),{id:"frst"}),back=el("button","frback","Back");back.onclick=()=>frList();S.querySelector("header").prepend(back);S.querySelector("h2").append(" ",flag(x.fl),st);
  const play=el("button","yes","Invite to play"),more=el("button","","Remove or block"),f=el("form","frsay"),i=el("input","f"),go=el("button","yes"),M=Object.assign(el("div"),{id:"frmsgs"});
  play.id="frplay";play.onclick=()=>frInvite(k);more.onclick=()=>{
   const b=(t,g)=>{const q=el("button","",t);q.onclick=g;return q},bar=S.querySelector(".frbar");
   bar.replaceChildren(b("Cancel",()=>frChat(k)),b("Remove",()=>frDrop(k)),b("Block",()=>frDrop(k,true)));M.replaceChildren(el("p","sys_",`Remove: ${x.n} is no longer your friend, and this chat is deleted here. Block: ${x.n} also can't send you friend requests.`))};
  Object.assign(i,{maxLength:200,placeholder:"Write a message",autocomplete:"off",enterKeyHint:"send"});i.setAttribute("aria-label","Message to "+x.n);M.setAttribute("aria-live","polite");
- go.setAttribute("aria-label","Send");go.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg>';f.append(i,go);f.onsubmit=e=>{e.preventDefault();const y=frOf(k),m=tidy(i.value,200);if(!m||!y)return;
+ go.setAttribute("aria-label","Send");if(cleanAb(x.ab).length){const b=el("button","","About");b.onclick=()=>aboutPage(x.n,x);setTimeout(()=>play.after(b))}go.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg>';f.append(i,go);f.onsubmit=e=>{e.preventDefault();const y=frOf(k),m=tidy(i.value,200);if(!m||!y)return;
   if((y.out||[]).length>=FHOLD){const p=el("p","sys_",`${y.n} has ${FHOLD} messages waiting. You can send more when they have seen them.`);M.append(p);M.scrollTop=M.scrollHeight;return}
   i.value="";tone(700,.05,.08);const at=max(now(),((y.talk||[]).at(-1)?.i||0)+1);y.out=[...(y.out||[]),{i:at,m}];y.talk=[...(y.talk||[]),{me:1,m,i:at,at:now()}].slice(-100);frSave();frSend(k,{},true);frTalk(y)};
  S.append(el("div","fr_ frchat","",el("div","frbar","",play,more),M,f));frPlayB(k);frGame();frTalk(x);
@@ -219,6 +220,7 @@ function frChat(k){
 function frTalk(x){
  const M=$("frmsgs");if(!M)return;M.replaceChildren();const L=x.talk||[];
  M.append(el("p","sys_",`Only you and ${x.n} can read this chat. Do not send phone numbers, addresses or passwords.`));
+ if(!L.length)M.append(starters(x,m=>{const i=document.querySelector(".frsay input");i.value=m;i.form.requestSubmit()}));
  let was="";for(const m of L){const d=day(m.at);if(d!==was){was=d;M.append(el("p","sys_",d))}M.append(el("p",m.me?"me":"",m.m))}
  const last=L.at(-1);if(last?.me)M.append(el("p","sys_ me",(x.out||[]).some(o=>o.i===last.i)?frUp(x.k)?"Sending...":`${x.n} will get this when they open the game.`:"Delivered"));
  M.scrollTop=M.scrollHeight;

@@ -2,6 +2,16 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.36: Meet people
+
+2026-12-27
+
+- A new page: Meet people. Choose a few fun answers for your card, and see the cards of people who are there now
+- Tap the heart on an answer you like. If they say yes, you play a game together, and after it you can become friends and chat
+- Choose a country flag. It shows next to your name in online games, parties and the friends list. You can also choose no flag
+- When you make a new friend, their chat gives you ideas for a first message
+- Everyone picks their answers from a list. Nobody sees your real name unless you both say yes to being friends
+
 ## 4.34: Secret Country
 
 2026-12-27

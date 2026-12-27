@@ -102,7 +102,7 @@ function leaveCar(){
  const G=$("game");delete G.dataset.car;$("chud").replaceChildren();$("netst").hidden=true;G.classList.remove("live");musicSwap(null);if(level&&A)muffle(false);lockPlace(null);
 }
 /* the bar at the top belongs to the mode while it runs. Pass elements or strings */
-const topbar=(...k)=>$("chud").replaceChildren(...k);
+const topbar=(...k)=>{$("chud").replaceChildren(...k);flagsNow()};
 
 /* --- choosing a carriage --- */
 let at_=0,slide_=0,drag=null;
