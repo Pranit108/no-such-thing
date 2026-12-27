@@ -18,4 +18,4 @@ Race.best=(a,to,R)=>{const F=Race.far(to),L=[a];while(L.at(-1)!==to){const x=L.a
 Race.deal=R=>{const used=new Set,out=[];for(const long of[2,3,3]){const L=R.shuf(Race.PAIRS).filter(([a,b])=>!used.has(a)&&!used.has(b)),p=L.find(([a,b])=>Race.far(b)[a]===long)||L[0];p.forEach(x=>used.add(x));out.push(p)}return out};
 /* the computer's journey: [page, when it opens in ms]. It often takes the right link, sometimes a wrong one, and reads for a while on every page */
 Race.bot=(a,to,R)=>{const F=Race.far(to),L=[[a,0]];let x=a,ms=0;
- while(x!==to){ms+=round(11000+R()*13000);if(ms>Race.SECS*1000)break;const K=Race.links(x),good=K.filter(y=>F[y]<F[x]),any=K.filter(y=>y in F&&y!==to);x=R.chance(.62)&&good.length||!any.length?R.pick(good):R.pick(any);L.push([x,ms])}return L};
+ while(x!==to){ms+=round(14000+R()*15000);if(ms>Race.SECS*1000)break;const K=Race.links(x),good=K.filter(y=>F[y]<F[x]),any=K.filter(y=>y in F&&y!==to);x=R.chance(.56)&&good.length||!any.length?R.pick(good):R.pick(any);L.push([x,ms])}return L};

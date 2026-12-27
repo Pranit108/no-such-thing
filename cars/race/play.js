@@ -52,7 +52,7 @@ function page(){
  const id=S.here,[name,wiki,text]=Race.P[id],to=S.pairs[S.i][1],B=pg.querySelector("article"),h=Race.heat(id,to);
  B.replaceChildren(el("h1","",name),...text.split("\n").map(x=>{const p=el("p");fill_(p,x);return p}));
  const a=el("a","",`"${name}" on Wikipedia`),l=el("a","","CC BY-SA 4.0");a.href="https://en.wikipedia.org/wiki/"+encodeURIComponent(wiki.replace(/ /g,"_"));l.href="https://creativecommons.org/licenses/by-sa/4.0/";for(const x of[a,l]){x.target="_blank";x.rel="noopener"}
- const s=el("p","src");s.append("Text from ",a,", made shorter by us. Licence: ",l,". We are not connected with Wikipedia.");B.append(s);B.scrollTop=0;B.focus({preventScroll:true});
+ const s=el("p","src");s.append("Text from ",a,", shortened and changed by us. Licence: ",l,". We are not connected with Wikipedia.");B.append(s);B.scrollTop=0;B.focus({preventScroll:true});
  const H=pg.querySelector(".heat");H.dataset.h=h;H.querySelector("span").textContent=["","Hot! 1 link away","Warm","Cold"][h];
  pg.querySelector("footer button").disabled=!S.back.length;const n=S.way.length-1;pg.querySelector("footer span").textContent=n?`You have opened ${n} page${n>1?"s":""}.`:"Tap a blue link to open the next page.";
  $("live").textContent=`${name}. ${Race.LEVEL[h]}.`;
