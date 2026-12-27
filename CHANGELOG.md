@@ -2,13 +2,22 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
-## 4.26: Join with a code
+## 4.27: Join with a code
 
 2026-12-27
 
 - The main menu has a box for a code. Type a friend's code and you go straight into their 1v1 or party
 - Make a code: choose 1v1 or party, and send your friends a short code instead of a link
 - Every invite link now shows its code too. In a party, everyone can see the code and share it
+
+## 4.26: How to play a party
+
+2026-12-27
+
+- The first game of a party now opens with a 20-second scene that shows how to play, with a voice
+- Your own party acts in it: one person tells a story, one asks a question, everyone votes, and then you see the truth
+- Tap to skip it. When everyone has finished or skipped, the game starts at once
+- The next games in the same party open with the short scene, as before
 
 ## 4.25: Play inside Discord
 
