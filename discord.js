@@ -6,10 +6,10 @@ const DISCORD=(()=>{
  if(!app||!q.get("frame_id")||!q.get("instance_id"))return null;
  const D={app,call:q.get("instance_id"),server:!!q.get("guild_id"),sdk:null};
 
- /* the way to the relays: the lines in api/line.mjs first, then Discord's /relay address.
+ /* the way to the relays: the lines in api/line.mjs first (c keeps the last note when its sender leaves, b does not), then Discord's /relay address.
     /relay cost nothing, but the relay behind it was down on 2026-12-27 and every connection waited 5 seconds for it */
  const w=`wss://${location.host}/.proxy/`;
- self.__relays=[[w+"api/line?r=b",w+"api/line?r=c",w+"relay/mqtt"]];
+ self.__relays=[[w+"api/line?r=c",w+"api/line?r=b",w+"relay/mqtt"]];
 
  /* the game tidies its address now and then. Discord's part of the address has to survive that, or a reload fails */
  const keep=location.search,put=history.replaceState.bind(history);
