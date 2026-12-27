@@ -100,6 +100,18 @@ const AIPLAY={
   if(end&&(in_||end.ms||ms>=Race.SECS*1000))aiMove(B,{a:"r",ms:in_,n:W.length-1,w:W.map(x=>x[0])});
  },
 
+ /* Secret Country: it guesses like a person, and knows only how far away its own guesses were */
+ globe(B,L){
+  const S=Globe.peek();if(!S||S.L!==L||S.stage=="load")return;const k=S.i,s=B.a.s,key=B.g+":"+k,n=L.moves.length;
+  if(B.globe?.key!==key)B.globe={key,R:seeded(["ai",L.N.key,key].join())};const Q=B.globe,end=n===k*2+1&&L.moves[n-1].d,to=S.to[k];
+  const tell=d=>{d=JSON.stringify({g:L.g,k,...d});if(B.sig?.d!==d){B.sig={i:max(now(),(B.sig?.i||0)+1),d};aiSay(B)}};
+  if(S.stage=="ready"){if(aiWait(B,"ready"+k,1.5))tell({});return}
+  if(S.stage!="run"&&S.stage!="wait"||!S.t0)return;
+  const ms=now()-S.t0;Q.L=Q.L||Globe.bot(to,Q.R,s,B.a.slow);const W=Q.L.filter(x=>x[1]<=min(ms,end?.ms||Globe.SECS*1000)),w=W.map(x=>x[0]),in_=w.at(-1)===to?W.at(-1)[1]:0;
+  tell({n:w.length,h:Globe.best(w,to),...(in_?{ms:in_}:{})});
+  if(end&&(in_||end.ms||ms>=Globe.SECS*1000))aiMove(B,{a:"r",ms:in_,w});
+ },
+
  /* Dead Man's Dice: the same rules as the player's phone, and it knows only its own dice */
  async saloon(B,L){
   const Q=Saloon.Rules,M=L.moves,at=M.length;if(B.dice?.at===at&&B.dice.g===B.g&&!B.dice.go)return;

@@ -45,6 +45,10 @@ const J={
   {h:"Go to the target page.",p:"You start on one page. Tap the blue links to open new pages.",b:()=>{Race.load().catch(()=>{});return stack(chip("Go to: Moon","#ffd24a"),jpage("Himalayas",["The highest mountains on ","Earth","."]))},at:[[1.5,lnk]]},
   {h:"Cold, warm or hot?",p:"Three dots mean hot: the target is 1 link away. You have 3 minutes.",b:()=>stack(chip("Go to: Moon","#ffd24a"),jpage("Earth",["Our planet. Its only natural satellite is the ","Moon","."])),at:[[.7,put(".js",()=>chip("● ● ●  Hot","#ffb3a6"))],[2,lnk]]},
   {h:"Get there first!",p:"There are five races. In two of them, you can use tricks to slow the other player down.",b:C=>duo(C,said("Moon"),said("Fog!")),at:[[1.1,put(".jw",()=>pts("You win!"))]]}],
+ globe_net:[
+  {h:"Find the secret country.",p:"You both look for the same one. Type any country to guess it.",b:()=>stack(el("div","ji")),at:[...type_(".ji","Japan",.6),[1.5,put(".js",()=>chip("Japan: 5,000 km away","#fbc85f"))]]},
+  {h:"Darker red is closer.",p:"Pale means far. Dark red means close. Use it to choose your next guess.",b:()=>stack(chip("Japan: 5,000 km","#fbc85f")),at:[[.7,put(".js",()=>chip("Thailand: 1,500 km","#ec6530"))],[1.4,put(".js",()=>{const e=chip("India: 0 km","#7c081c");e.style.color="#fff";return e})],[2.1,put(".js",()=>pts("Very close!"))]]},
+  {h:"Be the first to find it!",p:"You have 2 minutes. If nobody finds it, the closer guess wins. There are five rounds.",b:C=>duo(C,said("Nepal!"),said("Bhutan?")),at:[[1.1,put(".jw",()=>pts("You win!"))]]}],
  saloon_net:[
   {h:"Hide your dice.",p:"You each have five dice. You can see only your own.",b:C=>duo(C,dice(["4","2","4","★","6"]),dice(["?","?","?","?","?"],"hid"))},
   {h:"Say a number.",p:"How many dice on the table show a 4? Each time, go higher. A ★ counts as any number.",b:C=>duo(C,el("div"),el("div")),at:[[.6,put(".jw",()=>said("Three 4s"))],[1.6,put(".jw:last-child",()=>said("Five 4s!"))]]},
@@ -56,7 +60,7 @@ const J={
  net:tale(false),proNet:tale(true),party:crowd_(false),proParty:crowd_(true)};
 /* The same pictures, slower, for the fifteen seconds before a new mode starts. _go is one player, _vs is two. Alone in Rare Find there is no other player to match, so the last picture is a different one */
 const slow=L=>L.map(x=>({...x,d:5,at:(x.at||[]).map(([s,f])=>[s*1.4,f])}));
-for(const m of["crowd","rare","texts","race"])J[m+"_vs"]=J[m+"_go"]=slow(J[m+"_net"]);
+for(const m of["crowd","rare","texts","race","globe"])J[m+"_vs"]=J[m+"_go"]=slow(J[m+"_net"]);
 J.rare_go=[...J.rare_vs.slice(0,2),...slow([{h:"Wrong answer? Try again.",p:"You can try until the time ends. There are five questions.",b:()=>stack(ask(SIT),el("div","ji")),at:[...type_(".ji","Moon",.4),[1.1,put(".js",()=>chip("Not on our list","#ffb3a6"),false)],[1.9,()=>{$("jstage").querySelector(".jc")?.remove()}],...type_(".ji","Swing",2),[2.8,put(".js",()=>chip("Good, 25","#4fb3ff"))]]}])];
 /* the lines are read out one after the other for a screen reader, because a picture changes on its own */
 /* cutOff runs instead of done when something else ends the scene early.

@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.34",
+"2026-12-27",
+"Secret Country",
+[
+"A new game for two: Secret Country. Find the secret country on a globe that you can turn",
+"Type any country. Its colour and the km show how close you are. Darker red is closer",
+"The first to find it wins the round. There are five rounds of up to 2 minutes, and you see the first letter after 1 minute",
+"Play a friend with a link, a stranger, or the computer. You find it under More games"
+]
+],
+[
 "4.33",
 "2026-12-27",
 "Invite friends from the link page",

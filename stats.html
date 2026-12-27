@@ -49,7 +49,7 @@ section{background:var(--paper);border-radius:20px;padding:18px}
 <script>
 const $=id=>document.getElementById(id),el=(tag,cls,txt,...k)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;e.append(...k);return e};
 const LEVELS=[[10,"Post the trailer"],[50,"Buy nosuchthing.app"],[100,"Host a bluffing night with friends"],[500,"Throw a party for the game"],[1000,"You made a real hit"]];
-const MODES={friend:"Play a friend",stranger:"Play a stranger",ai:"Stranger (AI player)",party:"Party",pro:"Pro mode",solo:"Solo ride",computer:"1v1 vs computer",onephone:"1v1 on one phone",liars:"Three Liars",crowd:"Crowd Brain",rare:"Rare Find",texts:'He Said "K"',race:"Next Station",supper:"The Last Course",sleeper:"Not Them",saloon:"Dead Man's Dice",cabaret:"Face the Music",dates:"Blind Date Express"};
+const MODES={friend:"Play a friend",stranger:"Play a stranger",ai:"Stranger (AI player)",party:"Party",pro:"Pro mode",solo:"Solo ride",computer:"1v1 vs computer",onephone:"1v1 on one phone",liars:"Three Liars",crowd:"Crowd Brain",rare:"Rare Find",texts:'He Said "K"',race:"Next Station",globe:"Secret Country",supper:"The Last Course",sleeper:"Not Them",saloon:"Dead Man's Dice",cabaret:"Face the Music",dates:"Blind Date Express"};
 const num=n=>n.toLocaleString("en-IN");
 /* this device is yours, so your own games are left out. The button turns that off */
 if(store("nst-mine")===null)store("nst-mine",1);

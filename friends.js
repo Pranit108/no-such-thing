@@ -15,7 +15,7 @@ const frUp=k=>{const s=frSeen.get(k);return!!s&&s.on>0&&now()-s.at<FAWAY&&!!fnet
 /* a game is running, so nothing here may end it. While a friend link waits for its player there is no game yet */
 const frPlaying=()=>!!cine||pIn()||!!(net&&!net.over&&(net.log.length||net.rnd||net.join))||!!(duel&&!duel.over)||!!(run&&!run.over)||!!ride&&ride.res.length<5;
 /* a game with nobody else in it stops while the friends page is open. These three run by the real clock, so they can't */
-const frHold=()=>!!frPage&&$("sheet").open&&frPlaying()&&!net&&!pIn()&&!["cabaret","race","rare"].includes(car?.id);
+const frHold=()=>!!frPage&&$("sheet").open&&frPlaying()&&!net&&!pIn()&&!["cabaret","race","rare","globe"].includes(car?.id);
 /* a moment when a pop-up would not spoil a game */
 const frFree=()=>!cine&&!tutOn&&!pIn()&&!(net&&!net.over)&&!(duel&&!duel.over)&&!(run&&!run.over)&&!ride;
 

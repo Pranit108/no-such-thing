@@ -42,6 +42,10 @@ A text quiz for two. Both players see who sent a message, what happened before, 
 
 A race by links, against a friend, a stranger or the computer. You start on one page and get to another by tapping the links in the text. Five races of up to three minutes. In races 2 and 4 each player has three tricks to slow the other down, and in races 3 and 5 one player chooses the start and the other chooses the target. The first to arrive wins, or the player who is closer when time ends. The pages are short pieces of English Wikipedia articles, chosen by us, with some paragraphs of our own, and kept in `cars/race/pages.js`, so the game never contacts Wikipedia. That file, and only that file, is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The targets are in `cars/race/data.js`, and the game deals the races from them.
 
+### Secret Country
+
+A race on the globe, against a friend, a stranger or the computer. Both players look for the same secret country. You type a country, and its colour on the globe and a number of km show how close it is. The first to find the secret country wins the round, or the player with the closer guess after two minutes. After one minute both players see the first letter. Five rounds. All 196 countries can be guessed, but very small and less known ones are never the secret. The distance is between the nearest borders, and it is not exact, because the shapes are simplified. The map is in `cars/globe/map.js`. It is made from [Natural Earth](https://www.naturalearthdata.com/) (public domain), in its version with the borders as India draws them.
+
 ### Three Liars
 
 A new puzzle every day, the same for everyone. Six passengers, three are lying, and you have four tries to name all three. Solving it earns stars, coins and a longer streak, and the stars fill in a monthly postcard.
