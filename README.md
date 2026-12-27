@@ -40,7 +40,7 @@ A text quiz for two. Both players see who sent a message, what happened before, 
 
 ### Next Station
 
-A race by links against the computer. You start on one page and get to another by tapping the links in the text. Three races of up to two minutes. The first to arrive wins, or the player who is closer when time ends. The pages are short pieces of English Wikipedia articles, chosen by us and kept in `cars/race/pages.js`, so the game never contacts Wikipedia. That file, and only that file, is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The races are in `cars/race/data.js`.
+A race by links, against a friend, a stranger or the computer. You start on one page and get to another by tapping the links in the text. Three races of up to two minutes. In the second race each player has three tricks to slow the other down, and in the third one player chooses the start and the other chooses the target. The first to arrive wins, or the player who is closer when time ends. The pages are short pieces of English Wikipedia articles, chosen by us and kept in `cars/race/pages.js`, so the game never contacts Wikipedia. That file, and only that file, is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The races are in `cars/race/data.js`.
 
 ### Three Liars
 

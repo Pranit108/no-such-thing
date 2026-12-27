@@ -1,6 +1,19 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.24",
+"2026-12-27",
+"Next Station 1v1",
+[
+"Next Station now has online 1v1. Send a friend a link, or play a stranger. AI players can join too",
+"The race now looks like a laptop, with a page to read, blue links, and back and forward arrows",
+"Race 2 is a tricks race. Use Fog, Upside down and Send back to slow the other player down",
+"In race 3, one player chooses the start page and the other chooses the target page",
+"You can see how many links the other player has opened, and if they are cold, warm or hot",
+"The end screen shows the time and links of both players for every race"
+]
+],
+[
 "4.23",
 "2026-12-27",
 "Next Station",
