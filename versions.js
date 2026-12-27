@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.33",
+"2026-12-27",
+"Invite friends from the link page",
+[
+"On every page where you make a link or a code, you now see your friends who are online",
+"Tap a friend to choose them, then make your link. They get the invite in the game, and you can still send the link to others",
+"You can also tap Invite after the link is ready. It works for 1v1 and for parties",
+"Friends can now invite each other into a party that is already open"
+]
+],
+[
 "4.32",
 "2026-12-27",
 "Chat with friends during a game",

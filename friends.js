@@ -45,11 +45,22 @@ async function frOn(){
  L.tick=setInterval(()=>{const all=now()-L.hi>120000;if(all)L.hi=now();for(const x of F.list)if(all||frUp(x.k))frSend(x.k,all?{hi:1}:{});frDraw();frAsk()},20000);
 }
 function frOff(){const L=fnet;if(!L)return;for(const x of F.list)if(frUp(x.k))frSend(x.k,{on:0});fnet=null;clearInterval(L.tick);frSeen.clear();setTimeout(()=>L.relays.forEach(r=>r.stop()),500)}
-const frInv=k=>net&&net.fr===k&&!net.role&&!net.log.length?{key:net.key,mode:net.mode,pro:net.pro?1:0}:null;
+/* the match or party on this phone that still has a seat for a friend, and the friends I have invited to it. chosen: picked before the link was made */
+const frRoom=()=>net&&!net.role&&!net.log.length&&!net.rnd&&!net.bot?{key:net.key,mode:net.mode,pro:net.pro?1:0}:pty&&pty.in&&pty.S&&pty.S.list.filter(u=>!isAI(u)).length<PMAX?{key:pty.key,pro:pty.S.pro?1:0,party:1}:null;
+let frGuests={key:"",who:new Set};const frChosen=new Set;
+const frInv=k=>{const R=frRoom();return R&&frGuests.key===R.key&&frGuests.who.has(k)?R:null};
+function frCall(k){const R=frRoom();if(!R||!frOf(k))return;if(frGuests.key!==R.key)frGuests={key:R.key,who:new Set};frGuests.who.add(k);frSend(k);frDraw()}
+/* the link has just been made: invites everybody who was chosen for it */
+function frOpen(){const L=[...frChosen];frChosen.clear();L.forEach(frCall)}
+/* the seat is taken, or the match or party is closed: takes the invites back */
+function frClose(){if(!frGuests.key||frRoom()?.key===frGuests.key)return;const L=[...frGuests.who];frGuests={key:"",who:new Set};L.forEach(k=>frSend(k));frDraw()}
+/* friends in the same party see that they are both there. The note holds a fingerprint of the party, which nobody can join with */
+const frParty=async()=>{const P=pty;if(!P||!P.in)return"";return P.fp??=hex((await digest("nst here "+P.key)).slice(0,8))};
+const frHere=k=>!!(pty&&pty.in&&pty.fp&&frUp(k)&&frSeen.get(k).rm===pty.fp);let frAt=null;
 /* leaves my newest note for a friend. hold: the relay keeps it until the next one */
 async function frSend(k,more={},hold){
- const L=fnet,x=frOf(k);if(!L||!x)return;
- const o={a:frStamp(),n:myName(),f:ME.f,id:ME.id,lk:myLook(),on:net||duel||pIn()?2:1,out:x.out||[],got:x.in||0,inv:frInv(k),...more};frSave();
+ const L=fnet,x=frOf(k);if(!L||!x)return;const rm=await frParty();
+ const o={a:frStamp(),n:myName(),f:ME.f,id:ME.id,lk:myLook(),on:net||duel||pIn()?2:1,rm,out:x.out||[],got:x.in||0,...(R=>({inv:R&&!R.party?R:null,pin:R&&R.party?R:null}))(frInv(k)),...more};frSave();
  try{const K=await frKey(k),p=await seal_(K.aes,o);for(const r of L.relays){r.send("",p,false,K.box+"/h/"+K.out);if(hold)r.send("",p,true,K.box+"/s/"+K.out)}}catch{}
 }
 async function frHear(L,t,p){
@@ -65,7 +76,7 @@ function frNote(k,o,live){
  const was=frUp(k),n=tidy(o.n,12);if(n)x.n=n;x.f=cl(o.f|0,0,CH.length-1);x.lk=cleanLook(o.lk);x.id=tidy(o.id,16);
  const left=(x.out||[]).length;x.out=(x.out||[]).filter(m=>m.i>(+o.got||0));let fresh=0;
  if(Array.isArray(o.out))for(const m of o.out.slice(-FHOLD)){const i=+m?.i||0,s=tidy(m?.m,200);if(i<=(x.in||0)||!s)continue;x.in=i;x.talk=[...(x.talk||[]),{m:s,at:min(i,now())}].slice(-100);fresh++}
- if(live){const v=o.inv&&okTok(o.inv.key)?{key:o.inv.key,mode:carOf(o.inv.mode)?.versus?o.inv.mode:"",pro:!!o.inv.pro}:null;frSeen.set(k,{at:now(),on:cl(o.on|0,0,2),inv:v})}
+ if(live){const q=o.pin||o.inv,v=q&&okTok(q.key)?{key:q.key,mode:!o.pin&&carOf(q.mode)?.versus?q.mode:"",pro:!!q.pro,party:!!o.pin}:null;frSeen.set(k,{at:now(),on:cl(o.on|0,0,2),inv:v,rm:tidy(o.rm,16)})}
  if(fresh){const open=frPage===k&&$("sheet").open&&!document.hidden;if(!open){x.un=(x.un|0)+fresh;if(document.hidden)document.title="New message! No Such Thing";if(!cine&&!tutOn&&!$("sheet").open){toast(x.n+" sent you a message.",4);tone(700,.07,.1);tone(930,.07,.1,"triangle",.08)}}else tone(700,.05,.08)}
  frSave();if(fresh)frSend(k,{},true);else if(live&&(o.hi||!was&&o.on))frSend(k);
  if(frPage===k&&(fresh||left!==x.out.length))frTalk(x);frDraw();frAsk();
@@ -112,7 +123,7 @@ async function frYes(slot,p){
 function frNo(r,block){F.reqs=F.reqs.filter(x=>x.k!==r.k);if(block)frBan(r);frSave();frCard();frDraw();frRow()}
 const frBan=x=>F.block=[...F.block.filter(b=>b.k!==x.k),{k:x.k,id:x.id,n:x.n,f:x.f}].slice(-200);
 async function frDrop(k,block){
- const x=frOf(k);if(!x)return;await frSend(k,{gone:1,out:[],inv:null,on:0},true);F.list=F.list.filter(y=>y.k!==k);if(block)frBan(x);frSeen.delete(k);frSave();frList();frDraw();frRow();
+ const x=frOf(k);if(!x)return;await frSend(k,{gone:1,out:[],inv:null,pin:null,on:0},true);F.list=F.list.filter(y=>y.k!==k);if(block)frBan(x);frSeen.delete(k);frSave();frList();frDraw();frRow();
 }
 
 /* --- on the end screen --- */
@@ -131,20 +142,35 @@ function frRow(){
 /* --- the small card at the top: a request or an invite --- */
 function frCard(){$("fcard").hidden=true;$("fcard").dataset.k=""}
 function frAsk(){
+ frClose();const at=pIn()&&pty.in?pty.key:"";if(at!==frAt){if(frAt!==null)for(const x of F.list)if(frUp(x.k))frSend(x.k);frAt=at}
  const C=$("fcard");let on=null;
- for(const x of F.list){const v=frUp(x.k)&&frSeen.get(x.k).inv;if(v&&!frShown.has(v.key)){on={k:v.key,x,t:`${x.n} invites you to play ${gameName(gameOf(v.mode,v.pro))}.`,yes:["Join",()=>frJoin(x.k)],no:["Not now",()=>frShown.add(v.key)]};break}}
+ for(const x of F.list){const v=frUp(x.k)&&!frHere(x.k)&&frSeen.get(x.k).inv;if(v&&!frShown.has(v.key)){on={k:v.key,x,t:`${x.n} invites you to ${frWhat(v)}.`,yes:["Join",()=>frJoin(x.k)],no:["Not now",()=>frShown.add(v.key)]};break}}
  if(!on){const r=F.reqs.find(r=>!frShown.has(r.tk)&&!(net&&net.over&&net.peer?.id===r.id));if(r)on={k:r.tk,x:r,t:`${r.n} wants to be your friend.`,yes:["Accept",()=>{frShown.add(r.tk);frAccept(r)}],no:["Decline",()=>{frShown.add(r.tk);frNo(r)}]}}
  if(!on||!frFree()||$("sheet").open||$("book").open)return frCard();if(C.dataset.k===on.k)return;C.dataset.k=on.k;
  const b=([t,f],c)=>{const q=el("button",c,t);q.onclick=()=>{audio();tone(520,.06,.1);frCard();f();frAsk()};return q};
  C.replaceChildren(face_(on.x.f,"",on.x.lk),el("p","",on.t),b(on.no,""),b(on.yes,"yes"));C.hidden=false;tone(660,.1,.1);tone(880,.14,.1,"triangle",.1);
 }
-function frJoin(k){const v=frSeen.get(k)?.inv;if(!v||!frUp(k)){toast("This invite has ended.",4);return}frShown.add(v.key);if($("sheet").open)$("sheet").close();home();history.replaceState(null,"","#play-"+v.key);visit(v.key)}
-function frInvite(k){if($("sheet").open)$("sheet").close();audio();home();frFor=k;invite()}
+function frJoin(k){const v=frSeen.get(k)?.inv;if(!v||!frUp(k)){toast("This invite has ended.",4);return}frShown.add(v.key);if($("sheet").open)$("sheet").close();home();if(v.party){history.replaceState(null,"","#party-"+v.key);openParty()}else{history.replaceState(null,"","#play-"+v.key);visit(v.key)}}
+const frWhat=v=>v.party?`${v.pro?"a Pro mode":"a"} party`:"play "+gameName(gameOf(v.mode,v.pro));
+/* into the match or party that is open here, or else into a new match */
+function frInvite(k){if(frRoom())return frCall(k);if($("sheet").open)$("sheet").close();audio();home();frFor=k;invite()}
 
 /* --- the friends page --- */
-const frState=x=>{const v=frUp(x.k)&&frSeen.get(x.k);return!v?"Offline":v.inv?"Invites you to play "+gameName(gameOf(v.inv.mode,v.inv.pro)):v.on==2?"Online, in a game":"Online"};
+const frState=x=>{const v=frUp(x.k)&&frSeen.get(x.k);return!v?"Offline":frHere(x.k)?"In your party":v.inv?"Invites you to "+frWhat(v.inv):v.on==2?"Online, in a game":"Online"};
 function frButton(){const b=$("friB"),n=frCount(),u=F.list.filter(x=>frUp(x.k)).length,d=b.querySelector("i"),l=b.querySelector("b");d.hidden=!n;d.textContent=n>9?"9+":n;l.hidden=!u;l.textContent=u;$("game").classList.toggle("hasfr",!!(F.list.length||F.reqs.length));b.setAttribute("aria-label",`Friends. ${u} online${n?`, ${n} new`:""}`)}
-function frDraw(){frButton();if($("sheet").open&&frPage==="list"&&$("frlist"))frFill();else if(frPage&&frPage!=="list"&&$("frst")){const x=frOf(frPage);if(x){$("frst").textContent=frState(x);$("frplay").disabled=!frUp(x.k)||frPlaying()}}}
+/* the row of friends on the pages where a link is made (before) and shown (after). before: a tap chooses them, and the invite goes out with the link */
+function frStrip(before){const d=el("div");d.id="frpick";d.dataset.b=before?1:"";setTimeout(frPick);return d}
+function frPick(){
+ const d=$("frpick");if(!d)return;const before=!!d.dataset.b,on=k=>before?frChosen.has(k):!!frInv(k),up=F.list.filter(x=>frUp(x.k)),L=up.filter(x=>!frHere(x.k)).sort((a,b)=>a.n.localeCompare(b.n)),key=JSON.stringify([F.list.length,up.length,L.map(x=>[x.k,x.n,x.f,x.lk,on(x.k)])]);
+ if(d.dataset.k===key)return;d.dataset.k=key;const was=d.querySelector(".frgo")?.scrollLeft||0;d.replaceChildren();d.hidden=!F.list.length||!!up.length&&!L.length;if(d.hidden)return;
+ d.append(el("span","",L.length?"Invite your friends":"Your friends are offline now. You can send them the link."));
+ if(L.length){const r=el("div","frgo");for(const x of L){const y=on(x.k),b=el("button","","",face_(x.f,"",x.lk),el("span","",x.n),el("b","",y?before?"Chosen":"Invited":"Invite"));b.setAttribute("aria-pressed",y);b.disabled=y&&!before;
+   b.onclick=()=>{tone(620,.06,.1);if(before){y?frChosen.delete(x.k):frChosen.add(x.k);frPick()}else frCall(x.k)};r.append(b)}d.append(r);r.scrollLeft=was}
+ fit();
+}
+/* the Invite to play button in a chat */
+function frPlayB(k){const b=$("frplay");if(!b)return;const y=!!frInv(k);b.textContent=y?"Invited":pIn()?"Invite to party":"Invite to play";b.disabled=y||!frUp(k)||frHere(k)||frPlaying()&&!frRoom()}
+function frDraw(){frPick();frButton();if($("sheet").open&&frPage==="list"&&$("frlist"))frFill();else if(frPage&&frPage!=="list"&&$("frst")){const x=frOf(frPage);if(x){$("frst").textContent=frState(x);frPlayB(frPage)}}}
 /* --- during a game: the page opens lower, so the score stays in sight, and one line says what the game is doing --- */
 let frTurn=false,frBusy=false;
 function frGame(){
@@ -166,14 +192,14 @@ function frNow(first){
 }
 function frList(){frPage="list";sheet("Friends").append(el("div","fr_","",Object.assign(el("div"),{id:"frlist"})));frGame();frFill()}
 function frFill(){
- const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),play=frPlaying(),key=JSON.stringify([play,F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
+ const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),play=frPlaying(),room=frRoom(),key=JSON.stringify([play,room?.key,[...frGuests.who],F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
  const btn=(t,c,f,l)=>{const b=el("button",c,t);if(l)b.setAttribute("aria-label",l);b.onclick=()=>{tone(520,.06,.1);f()};return b};
  if(F.reqs.length){D.append(el("h3","","Friend requests"));for(const r of F.reqs)D.append(el("div","frq","",face_(r.f),el("span","",r.n),btn("Accept","yes",()=>frAccept(r)),btn("Decline","",()=>frNo(r)),btn("Block","",()=>frNo(r,true))))}
  if(L.length){D.append(el("h3","",`Your friends (${L.length})`));
   for(const x of L){const up=frUp(x.k),v=up&&frSeen.get(x.k).inv,b=btn(null,"frm",()=>frChat(x.k),`${x.n}, ${frState(x)}. Open chat`);b.append(face_(x.f,up?"on":"",x.lk),el("span","","",el("b","",x.n),el("small",up?"on":"",frState(x))));if(x.un)b.append(el("i","",x.un>9?"9+":x.un));
-   D.append(el("div","frq","",b,v&&!play?btn("Join","yes",()=>frJoin(x.k)):up&&!play?btn("Invite","yes",()=>frInvite(x.k),"Invite "+x.n):btn("Chat","",()=>frChat(x.k),"Chat with "+x.n)))}}
+   D.append(el("div","frq","",b,v&&!play?btn("Join","yes",()=>frJoin(x.k)):frInv(x.k)?btn("Invited","",()=>frChat(x.k)):up&&(room||!play)&&!frHere(x.k)?btn("Invite","yes",()=>frInvite(x.k),"Invite "+x.n):btn("Chat","",()=>frChat(x.k),"Chat with "+x.n)))}}
  else D.append(el("p","lead","You have no friends here yet."),el("ol","steps","",el("li","","Play an online match, with a friend or a stranger."),el("li","","When it ends, tap Add as a friend."),el("li","","When they accept, you can chat and invite each other to games.")));
- if(play&&L.length)D.append(el("p","note","You can invite or join a friend when your game ends."));
+ if(play&&!room&&L.length)D.append(el("p","note","You can invite or join a friend when your game ends."));
  D.append(el("p","note","Friends can see your name and when you are online. Your friends are saved in this browser. To take them to a new phone, use the code on your player card."));
  if(F.block.length){const d=el("details","move","",el("summary","",`Blocked (${F.block.length})`));for(const b of F.block)d.append(el("div","frq","",face_(b.f|0),el("span","",b.n),btn("Unblock","",()=>{F.block=F.block.filter(x=>x.k!==b.k);frSave();frFill()})));D.append(d)}
 }
@@ -181,14 +207,14 @@ function frChat(k){
  const x=frOf(k);if(!x)return frList();frPage=k;x.un=0;frSave();frButton();
  const S=sheet(x.n),st=Object.assign(el("small","",frState(x)),{id:"frst"}),back=el("button","frback","Back");back.onclick=()=>frList();S.querySelector("header").prepend(back);S.querySelector("h2").append(st);
  const play=el("button","yes","Invite to play"),more=el("button","","Remove or block"),f=el("form","frsay"),i=el("input","f"),go=el("button","yes"),M=Object.assign(el("div"),{id:"frmsgs"});
- play.id="frplay";play.disabled=!frUp(k)||frPlaying();play.onclick=()=>frInvite(k);more.onclick=()=>{
+ play.id="frplay";play.onclick=()=>frInvite(k);more.onclick=()=>{
   const b=(t,g)=>{const q=el("button","",t);q.onclick=g;return q},bar=S.querySelector(".frbar");
   bar.replaceChildren(b("Cancel",()=>frChat(k)),b("Remove",()=>frDrop(k)),b("Block",()=>frDrop(k,true)));M.replaceChildren(el("p","sys_",`Remove: ${x.n} is no longer your friend, and this chat is deleted here. Block: ${x.n} also can't send you friend requests.`))};
  Object.assign(i,{maxLength:200,placeholder:"Write a message",autocomplete:"off",enterKeyHint:"send"});i.setAttribute("aria-label","Message to "+x.n);M.setAttribute("aria-live","polite");
  go.setAttribute("aria-label","Send");go.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg>';f.append(i,go);f.onsubmit=e=>{e.preventDefault();const y=frOf(k),m=tidy(i.value,200);if(!m||!y)return;
   if((y.out||[]).length>=FHOLD){const p=el("p","sys_",`${y.n} has ${FHOLD} messages waiting. You can send more when they have seen them.`);M.append(p);M.scrollTop=M.scrollHeight;return}
   i.value="";tone(700,.05,.08);const at=max(now(),((y.talk||[]).at(-1)?.i||0)+1);y.out=[...(y.out||[]),{i:at,m}];y.talk=[...(y.talk||[]),{me:1,m,i:at,at:now()}].slice(-100);frSave();frSend(k,{},true);frTalk(y)};
- S.append(el("div","fr_ frchat","",el("div","frbar","",play,more),M,f));frGame();frTalk(x);
+ S.append(el("div","fr_ frchat","",el("div","frbar","",play,more),M,f));frPlayB(k);frGame();frTalk(x);
 }
 function frTalk(x){
  const M=$("frmsgs");if(!M)return;M.replaceChildren();const L=x.talk||[];
