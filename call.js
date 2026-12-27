@@ -7,7 +7,7 @@ if(DISCORD){
  /* what I offer: a match with an empty seat, or the party I run */
  const mine=()=>({u:C.u,n:myName(),f:ME.f,lk:myLook(),
   m:net&&!net.role&&!net.log.length&&!net.rnd&&!net.bot&&!net.fr?{key:net.key,mode:net.mode,pro:net.pro?1:0}:null,
-  p:pty&&pty.in&&pty.S&&pHost(pty)?{key:pty.key,k:pty.S.list.length}:null});
+  p:pty&&pty.in&&pty.S&&pHost(pty)?{key:pty.key,k:pty.S.list.filter(u=>!isAI(u)).length}:null});
  const say=(bye)=>{if(!C.aes)return;const o=mine();C.last=JSON.stringify([o.m,o.p,o.n,o.f]);C.sent=now();if(bye)Object.assign(o,{bye:1,m:null,p:null});post(C,"c",o)};
  const others=()=>[...C.hear.values()],parties=()=>others().filter(x=>x.p).sort((a,b)=>b.p.k-a.p.k||(a.p.key<b.p.key?-1:1));
  async function hearCall(p){

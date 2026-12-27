@@ -20,7 +20,7 @@ Pick what a match is about: India, History, Movies, Money, Places, Wild things, 
 
 ### Party
 
-3 to 8 friends, each on their own phone, with one link. One person tells a story, someone asks a question, and everyone else votes in secret. A right guess is 2 points. The teller gets 2 for each wrong guess, and 3 more if everyone is wrong. There is a group chat the whole time, and a podium with awards at the end. If someone leaves, the game goes on, and the same link brings them back to their seat.
+3 to 8 friends, each on their own phone, with one link. One person tells a story, someone asks a question, and everyone else votes in secret. A right guess is 2 points. The teller gets 2 for each wrong guess, and 3 more if everyone is wrong. There is a group chat the whole time, and a podium with awards at the end. If someone leaves, the game goes on, and the same link brings them back to their seat. The host can fill empty seats with AI players in the lobby. They run on the host's phone, with no AI service.
 
 ### Pro mode
 
@@ -94,7 +94,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `emo-sound.js` | The sound of each emote, made by the browser. No audio files |
 | `chat.js` | Emotes, the Game and Chat tabs, the ready-made lines, and how the computer rivals answer back |
 | `lobby.js` | The live count and the queue for playing a stranger |
-| `bots.js` | The AI strangers who join when no real person comes, and how they play each game |
+| `bots.js` | The AI players: the strangers who join when no real person comes, how they play each game, and the ones the host adds to a party |
 | `how.js` | The instruction card for every game |
 | `tut.js` | The practice round for new players, and the sign that points at the window |
 | `coins.js` | Coins, the shop, hats and glasses, and the monthly postcard |

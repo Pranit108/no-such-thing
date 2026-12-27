@@ -1,4 +1,4 @@
-/* ---------- AI strangers: they join the queue when no real person comes ---------- */
+/* ---------- AI players: they join the queue when no real person comes, and the host can add them to a party ---------- */
 /* Everything here runs in this browser: no AI service, no cost, nothing sent to the relays.
    An AI stranger is the other end of a normal online match. It sends the same facts and moves a second phone would send, through take() in net.js.
    They must never pass for a person: the name always ends with (AI), and they are not counted in "on the train".
@@ -131,3 +131,77 @@ const AIPLAY={
   t_.sort((x,y)=>x[0]-y[0]);aiMove(B,{k:"a",q,w:round(s.off*100),t:t_});
  }
 };
+
+/* ---------- AI players in a party ---------- */
+/* The phone of the host plays for them. They sit in the party like everybody else, with an id that starts with "ai-", which no real person can have.
+   What they decide comes from the key of the party and the number of the turn, so if the host leaves, the next host can go on with the same story.
+   Other phones hear about their typing and their faces through the same relays as for a person. */
+const isAI=u=>String(u).startsWith("ai-"),aiIn=u=>aiOf(String(u).slice(3))||AIS[0];
+const botR=(P,u,what)=>seeded(["party ai",P.key,u,P.S.g,P.S.T,what].join());
+function pBotAdd(S){
+ if(S.list.length>=PMAX)return false;const free=AIS.filter(a=>!S.pl["ai-"+a.id]),used=S.list.map(u=>S.pl[u].f);if(!free.length)return false;
+ const L=free.filter(a=>!used.includes(a.f)),a=pick(L.length?L:free),u="ai-"+a.id,f=used.includes(a.f)?[...CH.keys()].find(i=>!used.includes(i))??a.f:a.f;
+ S.pl[u]={n:aiName(a),f,lk:cleanLook(a.lk),pts:0,fool:0,hit:0,gull:0,told:0,away:false,best:null};S.list.push(u);return true;
+}
+function pBotDrop(S){const u=S.list.filter(isAI).at(-1);if(!u)return false;S.list=S.list.filter(x=>x!==u);delete S.pl[u];return true}
+/* the row in the lobby, only for the host */
+function pBotRow(){
+ const d=el("div","row","",el("span","","AI players")),s=el("div","seg step"),b=(x,name,f)=>{const e=el("button","",x);e.setAttribute("aria-label",name);e.onclick=()=>{const P=pty;if(P?.S?.ph=="lobby"&&f(P.S)){tone(620,.05,.08);pPub(P)}};return e};
+ const n=el("b","","0");n.id="botn";n.setAttribute("aria-live","polite");s.append(b("−","Remove an AI player",pBotDrop),n,b("+","Add an AI player",pBotAdd));s.id="botrow";
+ d.append(s,el("i","small",pty.S.pro?"They ask and vote, but tell no stories":"Played by the computer"));return d;
+}
+function pBotPaint(S){const s=$("botrow");if(!s)return;const n=S.list.filter(isAI).length;$("botn").textContent=n;s.firstChild.disabled=!n;s.lastChild.disabled=S.list.length>=PMAX}
+/* a story for this turn. The lists are mixed once for each party and used in order, so a story does not come back */
+function botStory(P,u){
+ const S=P.S,R=botR(P,u,"story"),lie=R()<.5,L=inTopic(lie?FAKE:REAL,S.tp),item=seeded(["party ai",P.key,S.tp,lie].join()).shuf(L)[S.T%L.length];
+ return{lie,item,salt:Array.from({length:16},()=>"abcdefghijkmnpqrstuvwxyz23456789"[R.int(32)]).join("")};
+}
+/* the answer. It uses only the two details that every story has, true or not, so the words never give the truth away */
+function botAnswer(q,it,f){
+ if(/\b(who|told|sure|know|source|heard)\b/i.test(q))return CH[f].src;
+ if(/\b(where|from|country|place|city)\b/i.test(q))return it[2];
+ return(/\b(odd|strange|special|unusual)\b/i.test(q)?"":"I'm not sure about that. I only know this: ")+it[3];
+}
+/* the vote. They never look at the secret. They may have read about the story, and they notice slow and changed answers, like a person does */
+function botVote(P,u){
+ const S=P.S,R=botR(P,u,"vote"),s=aiIn(u).s,n=S.c.n.toLowerCase(),is=L=>L.some(x=>x[0].toLowerCase()===n);
+ let p=S.pro||S.c.c===OWN?.5:is(REAL)?.52+.28*s:is(FAKE)?.48-.28*s:.42;
+ if(S.a.s>35)p-=.12;if(S.a.e>1)p-=.1;if(S.a.a.length<5)p-=.12;return R()<p?1:0;
+}
+/* true once this many seconds have gone by since the first time it was asked about this move */
+function botWait(P,u,what,secs){const k=[P.S.g,P.S.T,what].join("."),b=P.botPlan[u];if(b?.k!==k)P.botPlan[u]={k,at:now()+secs*1000};return now()>=P.botPlan[u].at}
+function botDo(P,u,x){const S=P.S,k=S.g+"."+S.T;P.bots[u]=P.bots[u]?.k===k?{...P.bots[u],...x}:{k,...x}}
+/* tells the other phones that it is typing, or making a face */
+function botShow(P,u,ty,em){
+ const S=P.S,p=S.pl[u],h=P.hear[u]||{};if(!em&&!!h.ty===!!ty)return;const e=em?{i:max(now(),(h.em?.i||0)+1),k:em}:h.em||{i:0,k:""};
+ P.hear[u]={at:now(),n:p.n,f:p.f,lk:p.lk,in:true,ty:!!ty,act:null,bye:false,em:e};if(em)pEmo(P,u,em);
+ if(P.aes)post(P,"p/"+u,{u,n:p.n,f:p.f,lk:p.lk,in:true,ty:ty?1:0,em:e});
+}
+/* called by the host before every step of the game */
+function pBots(P){
+ const S=P.S;if(S.ph=="lobby"||S.ph=="end")return;const k=S.g+"."+S.T;
+ for(const u of S.order){
+  if(!isAI(u)||!S.pl[u])continue;const a=aiIn(u),did=x=>P.bots[u]?.k===k?P.bots[u][x]:undefined,R=botR(P,u,S.ph),tells=S.teller===u;
+  if(S.ph=="intro"){if(!did("seen"))botDo(P,u,{seen:1})}
+  else if(S.ph=="tell"&&tells){
+   if(!did("tell")&&botWait(P,u,"tell",3+R()*4)&&P.botSeal!==k){P.botSeal=k;const s=botStory(P,u);seal(s.salt,s.lie,s.item[0]).then(h=>{if(pty===P&&P.S.g+"."+P.S.T===k&&P.S.ph=="tell"){botDo(P,u,{tell:{n:s.item[0],c:s.item[1],h}});if(pHost(P))pDrive(P)}})}
+  }
+  else if(S.ph=="ask"&&S.asker===u){
+   if(!did("ask")&&botWait(P,u,"ask",(4+R()*4)*a.slow)){const q=R.pick(asks([S.c.n,S.c.c],()=>{}))[0];botDo(P,u,{ask:q=="Who told you?"?"Who told you about it?":q})}
+  }
+  else if(S.ph=="ans"&&tells){
+   if(did("ans"))continue;
+   /* a lie often takes a little longer, so there is something to notice. The time shown to the voters is the time it really took */
+   const s=botStory(P,u),secs=max(4,round((6+R()*8+(s.lie?R()*7:0))*a.slow)),e=R()<(s.lie?.45:.25)?R.int(1,s.lie?3:2):0;
+   if(botWait(P,u,"ans",secs)){botDo(P,u,{ans:{a:botAnswer(S.q.q,s.item,S.pl[u].f),s:secs,e}});botShow(P,u,false)}
+   else if(P.botPlan[u].at-now()<secs*700)botShow(P,u,true);
+  }
+  else if(S.ph=="vote"&&!tells){if(did("vote")===undefined&&(S.voted.includes(u)||botWait(P,u,"vote",(3+R()*6)*a.slow)))botDo(P,u,{vote:botVote(P,u)})}
+  else if(S.ph=="open"&&tells){if(!did("open")){const s=botStory(P,u);botDo(P,u,{open:{lie:s.lie,mine:false,salt:s.salt,fact:s.lie?"":s.item[4]||""}})}}
+  else if(S.ph=="show"&&!did("next")){
+   /* the votes turn over one by one on the screen. Then it may make a face, and it is ready for the next story */
+   const V=S.voted.length*.42;if(!botWait(P,u,"next",V+2.5+R()*2))continue;botDo(P,u,{next:1});
+   if(R()<.45)botShow(P,u,false,S.gain?.[u]?R.pick(["laugh","smug","love"]):R.pick(["shock","cry","angry"]));
+  }
+ }
+}

@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.31",
+"2026-12-27",
+"AI players in a party",
+[
+"The host of a party can now add AI players. Use the plus button in the lobby, up to 7 of them",
+"With two AI players you can start a party on your own",
+"They tell stories, ask questions, answer and vote. They never see your secret, and they can fool you too",
+"Their names always end with (AI). If the party is full, an AI player gives its seat to a friend in the lobby",
+"In Pro mode they ask and vote, but do not tell stories"
+]
+],
+[
 "4.30",
 "2026-12-27",
 "A player counter",

@@ -2,6 +2,16 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.31: AI players in a party
+
+2026-12-27
+
+- The host of a party can now add AI players. Use the plus button in the lobby, up to 7 of them
+- With two AI players you can start a party on your own
+- They tell stories, ask questions, answer and vote. They never see your secret, and they can fool you too
+- Their names always end with (AI). If the party is full, an AI player gives its seat to a friend in the lobby
+- In Pro mode they ask and vote, but do not tell stories
+
 ## 4.30: A player counter
 
 2026-12-27

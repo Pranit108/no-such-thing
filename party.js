@@ -26,7 +26,7 @@ async function pFree(u){
 
 /* --- the connection --- */
 async function pConnect(o){
- const P=pty={S:null,old:null,in:false,hear:{},got:{},chat:[],out:[],act:null,secret:null,deal:null,em:{i:0,k:""},emo:{},ty:0,relays:[],dl:0,at:"",sAt:now(),born:now(),n_:0,paid:0,unread:0,votes:{},...o};
+ const P=pty={S:null,old:null,in:false,hear:{},got:{},chat:[],out:[],act:null,secret:null,deal:null,em:{i:0,k:""},emo:{},ty:0,relays:[],dl:0,at:"",sAt:now(),born:now(),n_:0,paid:0,unread:0,votes:{},bots:{},botPlan:{},...o};
  P.aes=await crypto.subtle.importKey("raw",await digest("nst key "+P.key),"AES-GCM",false,["encrypt","decrypt"]);
  const topic="nosuchthing/"+hex((await digest("nst party 1 "+P.key)).slice(0,12));if(pty!==P)return;
  P.relays=RELAYS.map(x=>relay(x,"nsp"+P.u.slice(0,8),topic,(t,p)=>pHear(P,t,p),()=>{if(P.relays.some(r=>r.ok)){pBeat(P);if(pHost(P))pSend(P)}pLull()}));
@@ -37,15 +37,17 @@ const pBeat=(P,bye)=>{if(P.aes)post(P,"p/"+P.u,pMe(P,bye))};
 const pSend=P=>{const S=P.S;S.by=P.u;S.left=max(0,P.dl-now());P.sAt=now();if(P.aes)post(P,"s",S,true)};
 const pStore=(v,x)=>{try{if(v===undefined)return(x=sessionStorage.getItem("nst-party"))?JSON.parse(x):store("nst-party");sessionStorage.setItem("nst-party",JSON.stringify(v))}catch{}return store("nst-party",v)};
 const pKeep=P=>pStore({key:P.key,u:P.u,n:P.n,f:P.f,in:P.in,act:P.act,secret:P.secret,deal:P.deal,dealt:P.dealt,cutG:P.cutG,out:P.out.slice(-14),chat:P.chat.slice(-60),got:P.got,paid:P.paid,S:P.S});
+/* people, not AI players. Only a person can run the party or keep it open */
+const pOther=(P,ms)=>P.S.list.some(u=>u!==P.u&&!isAI(u)&&pAlive(P,u,ms));
 /* someone we have not heard yet gets a few seconds, for example right after a reload */
-const pAlive=(P,u,ms=15000)=>u===P.u||(P.hear[u]?!P.hear[u].bye&&now()-P.hear[u].at<ms:now()-P.born<9000);
+const pAlive=(P,u,ms=15000)=>u===P.u||isAI(u)||(P.hear[u]?!P.hear[u].bye&&now()-P.hear[u].at<ms:now()-P.born<9000);
 async function pHear(P,t,p){
  if(!p.length)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},P.aes,p.slice(12))))}catch{return}
  if(pty!==P||!o)return;
  if(t=="s"){if(o.by===P.u&&P.S)return;const S=cleanState(o);if(S)pAdopt(P,S);return}
- if(t[0]!="p"||typeof o.u!="string"||o.u===P.u)return;const u=tidy(o.u,16),old=P.hear[u],a=o.a&&typeof o.a=="object"?o.a:null;
+ if(t[0]!="p"||typeof o.u!="string"||o.u===P.u||isAI(o.u)&&(pHost(P)||!P.S?.pl[o.u]))return;const u=tidy(o.u,16),old=P.hear[u],a=o.a&&typeof o.a=="object"?o.a:null;
  P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye};
- const k=o.em&&typeof o.em.k=="string"?o.em.k:"",i=+o.em?.i||0;if(old&&i>(P.got["e"+u]||0)&&k)pEmo(P,u,k);if(i)P.got["e"+u]=i;
+ const k=o.em&&typeof o.em.k=="string"?o.em.k:"",i=+o.em?.i||0;if((old||isAI(u))&&i>(P.got["e"+u]||0)&&k)pEmo(P,u,k);if(i)P.got["e"+u]=i;
  if(Array.isArray(o.c)&&P.in)for(const x of o.c.slice(-14)){const i=+x?.i||0,m=tidy(x?.m,140);if(!m||i<=(P.got[u]||0))continue;P.got[u]=i;pLine(P,{u,m,n:P.S?.pl[u]?.n||tidy(o.n,12),f:P.S?.pl[u]?.f??cl(o.f|0,0,CH.length-1)},now()-i<20000||!!old)}
  if(pHost(P))pDrive(P);if(old?.ty!==P.hear[u].ty)pLull();
 }
@@ -61,7 +63,7 @@ function pTick(P){
  if(pHost(P))pDrive(P);
  else{
   const quiet=now()-P.sAt,gone=P.hear[S.host]?.bye||quiet>12000;
-  if(gone){const up=S.list.filter(u=>u!==S.host&&pAlive(P,u,9000));if(up[0]===P.u)pTake(P);else if(!up.length&&quiet>12000)pTake(P,true)}
+  if(gone){const up=S.list.filter(u=>u!==S.host&&!isAI(u)&&pAlive(P,u,9000));if(up[0]===P.u)pTake(P);else if(!up.length&&quiet>12000)pTake(P,true)}
  }
  pAuto(P);pLull();
 }
@@ -80,7 +82,7 @@ const pFirst=S=>S.g===1;
 /* typing a whole story takes longer than picking one */
 const pSecs=S=>S.ph=="tell"&&S.pro?120:S.ph=="intro"&&pFirst(S)?LESSON[3]+3:PSECS[S.ph]||0;
 const pGo=(P,ph)=>{P.S.ph=ph;P.dl=now()+pSecs(P.S)*1000};
-const pDone=(P,u)=>{const a=u===P.u?P.act:P.hear[u]?.act,S=P.S;return a&&a.k===S.g+"."+S.T?a:null};
+const pDone=(P,u)=>{const a=u===P.u?P.act:isAI(u)?P.bots[u]:P.hear[u]?.act,S=P.S;return a&&a.k===S.g+"."+S.T?a:null};
 const pVoters=S=>S.order.filter(u=>u!==S.teller);
 function pSeat(P,u,h){
  const S=P.S,used=S.list.filter(x=>x!==u).map(x=>S.pl[x].f);let f=h.f;if(used.includes(f))f=[...CH.keys()].find(i=>!used.includes(i))??f;
@@ -88,9 +90,9 @@ function pSeat(P,u,h){
  return{n,f};
 }
 function pDrive(P){
- const S=P.S,q=now(),before=JSON.stringify(S);if(!S||!P.in)return;
+ const S=P.S,q=now(),before=JSON.stringify(S);if(!S||!P.in)return;pBots(P);
  for(const[u,h]of[[P.u,{...pMe(P),in:true}],...Object.entries(P.hear)]){
-  if(!h.in||h.bye)continue;if(!S.pl[u]){if(S.list.length>=PMAX||!pAlive(P,u))continue;S.pl[u]={...pSeat(P,u,h),lk:cleanLook(h.lk),pts:0,fool:0,hit:0,gull:0,told:0,away:false,best:null};S.list.push(u)}
+  if(!h.in||h.bye||isAI(u))continue;if(!S.pl[u]){if(!pAlive(P,u))continue;/* in the lobby an AI player gives its seat to a person */if(S.list.length>=PMAX&&!(S.ph=="lobby"&&pBotDrop(S)))continue;S.pl[u]={...pSeat(P,u,h),lk:cleanLook(h.lk),pts:0,fool:0,hit:0,gull:0,told:0,away:false,best:null};S.list.push(u)}
   const p=S.pl[u];p.lk=cleanLook(h.lk);
  }
  for(const u of[...S.list]){if(u===P.u)continue;const gone=!pAlive(P,u,S.ph=="lobby"?45000:15000);if(S.ph=="lobby"&&gone){S.list=S.list.filter(x=>x!==u);delete S.pl[u]}else if(S.pl[u])S.pl[u].away=gone}
@@ -100,7 +102,7 @@ function pDrive(P){
  else if(S.ph=="ask"){if((a=A(S.asker))?.ask){S.q={u:S.asker,q:tidy(a.ask,90)||"Really?"};pGo(P,"ans")}else if(late||away(S.asker)){S.q={u:"",q:S.pro?"When was this?":"Where's it from?"};pGo(P,"ans")}}
  else if(S.ph=="ans"){if((a=A(S.teller))?.ans){S.a={a:tidy(a.ans.a,140),s:cl(a.ans.s|0,0,999),e:cl(a.ans.e|0,0,99)};S.voted=[];P.votes={};pGo(P,"vote")}else if(away(S.teller))pVoid(P,pName(S,S.teller)+" left before answering.");else if(late){S.a={a:"",s:60,e:0};S.voted=[];P.votes={};pGo(P,"vote")}}
  else if(S.ph=="vote"){
-  for(const u of pVoters(S)){const v=A(u)?.vote;if((v===0||v===1)&&!(u in P.votes)){P.votes[u]=v;S.voted.push(u)}}
+  for(const u of pVoters(S)){const v=A(u)?.vote;if((v===0||v===1)&&!(u in P.votes)){P.votes[u]=v;if(!S.voted.includes(u))S.voted.push(u)}}
   const left=pVoters(S).filter(u=>!S.voted.includes(u)&&!away(u));if(S.voted.length&&!left.length||q>P.dl+1500)S.voted.length?pGo(P,"open"):pVoid(P,"Nobody voted, so no points.");
  }
  else if(S.ph=="open"){if((a=A(S.teller))?.open){if(!P.busy){P.busy=true;const k=S.g+"."+S.T,x=a.open;seal(tidy(x.salt,16),!!x.lie,S.c.n).then(h=>{P.busy=false;if(pty===P&&pHost(P)&&P.S.ph=="open"&&P.S.g+"."+P.S.T===k){pScore(P,x,h!==P.S.c.h);pPub(P)}})}}else if(late||away(S.teller))pVoid(P,pName(S,S.teller)+" left with the truth. No points.")}
@@ -117,12 +119,12 @@ function pScore(P,x,swapped){
  S.rdy=[];pGo(P,"show");P.dl+=S.voted.length*450;
 }
 function pNext(P){
- const S=P.S,up=u=>S.pl[u]&&!S.pl[u].away;S.T++;S.i++;Object.assign(S,{c:null,q:null,a:null,voted:[],votes:null,o:null,gain:null,rdy:[],why:""});
+ const S=P.S,up=u=>S.pl[u]&&!S.pl[u].away,tells=u=>up(u)&&!(S.pro&&isAI(u));S.T++;S.i++;Object.assign(S,{c:null,q:null,a:null,voted:[],votes:null,o:null,gain:null,rdy:[],why:""});
  for(let k=0;k<40;k++){
   if(S.i>=S.order.length){if(++S.r>S.R)return pGo(P,"end");S.order=[...S.order,...S.list.filter(u=>!S.order.includes(u))];S.i=0}
-  if(up(S.order[S.i]))break;S.i++;
+  if(tells(S.order[S.i]))break;S.i++;
  }
- const alive=S.order.filter(up);if(alive.length<2||!up(S.order[S.i]))return pGo(P,"end");
+ const alive=S.order.filter(up);if(alive.length<2||!tells(S.order[S.i]))return pGo(P,"end");
  S.teller=S.order[S.i];const c=alive.filter(u=>u!==S.teller);S.asker=c[(S.i+S.r)%c.length];pGo(P,"tell");
 }
 function pStart(){
@@ -148,7 +150,7 @@ function pAuto(P){
 
 /* --- getting in --- */
 function partyPage(){
- view(["h2","","Throw a party"],["p","","3 to 8 friends, each on their own phone. One tells a story, everyone else votes.",{style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
+ view(["h2","","Throw a party"],["p","","3 to 8 players, each on their own phone. One tells a story, everyone else votes. If you are too few, you can add AI players.",{style:"margin-top:6px"}]);$("body").append(...meRow());asMe(set0.me.f);
  if(pro)$("body").prepend(orig());
  buttons([["Back","",pro?proPage:home],["Make the party","go",()=>{audio();store("nst-set",set0);const key=code(),n=nick();history.replaceState(null,"","#party-"+key);const u=code();pFree(u);const S=freshState({u},!pro&&topicOf(set0.topic)?set0.topic:"",cl(set0.pr||2,1,3),pro);pConnect({key,u,n,f:ME.f,in:true,S});pEnter();pDrive(pty)}]]);
 }
@@ -160,7 +162,7 @@ function pDoor(){
  buttons([["Join the party","go",()=>{audio();const S=P.S,h=S?.pl[S.host];const in_=()=>{if(pty!==P)return;store("nst-set",set0);P.n=nick();P.f=ME.f;P.in=true;P.born=now();pKeep(P);pBeat(P);pEnter();pRender()};h&&S.g?JOIN_.play(S.pro?"proParty":"party",{me:{n:nick(),f:ME.f,lk:myLook()},you:{n:h.n,f:h.f,lk:h.lk}},in_):in_()}]]);pDoorNews();
 }
 function pDoorNews(){
- const S=pty.S;if(!S||!$("pd"))return;const L=S.list.filter(u=>!S.pl[u].away),full=S.list.length>=PMAX&&!S.pl[pty.u];
+ const S=pty.S;if(!S||!$("pd"))return;const L=S.list.filter(u=>!S.pl[u].away),full=S.list.filter(u=>S.ph!="lobby"||!isAI(u)).length>=PMAX&&!S.pl[pty.u];
  $("pd").textContent=pName(S,S.host)+"'s party";$("pd2").textContent=full?"This party is full. Eight is the most.":(L.length?andList(L.map(u=>S.pl[u].n))+(L.length>1?" are":" is")+" on the train. ":"")+(S.pro?"Pro mode: you type your own stories. ":topicOf(S.tp)?"Topic: "+topicOf(S.tp).n+". ":"")+(S.ph=="lobby"||S.ph=="end"?"":"They've started, so you'll join in the next round.");
  const used=S.list.map(u=>S.pl[u].f),m=$("mine");if(m){[...m.children].forEach((b,i)=>b.disabled=used.includes(i));if(used.includes(ME.f))asMe([...CH.keys()].find(i=>!used.includes(i))??ME.f)}
  const b=$("a0");if(b)b.disabled=full;fit();
@@ -170,8 +172,8 @@ function pEnter(){
  document.body.classList.add("party");$("top").dataset.m="party";$("game").classList.add("pty");duel=null;ride=null;meOn=false;notes(false);tabs(false);$("tools").hidden=true;pChatDraw();pKeep(pty);size();
 }
 function leaveParty(){
- const P=pty;if(!P)return;pty=null;clearInterval(P.tick);pBeat(P,true);if(P.S&&!P.S.list.some(u=>u!==P.u&&pAlive(P,u)))for(const r of P.relays)r.send("s",new Uint8Array(0),true);
- if(codeOut?.key===P.key){if(P.S&&!P.S.list.some(u=>u!==P.u&&pAlive(P,u)))codeGone();else codeOut=null}
+ const P=pty;if(!P)return;pty=null;clearInterval(P.tick);pBeat(P,true);if(P.S&&!pOther(P))for(const r of P.relays)r.send("s",new Uint8Array(0),true);
+ if(codeOut?.key===P.key){if(P.S&&!pOther(P))codeGone();else codeOut=null}
  setTimeout(()=>P.relays.forEach(r=>r.stop()),700);pStore({key:P.key,u:P.u,n:P.n,f:P.f,in:false,paid:P.paid});if(location.hash.startsWith("#party-"))history.replaceState(null,"",location.pathname);
  document.body.classList.remove("party","gco");$("game").classList.remove("pty","group","reveal");$("seats").replaceChildren();$("feed").replaceChildren();$("ptray").hidden=true;scene=null;if(cine)cine.end(true);size();
 }
@@ -210,7 +212,7 @@ const pScreens={
  lobby(P,S){
   pGroup("lobby");mood="wait";if(!S.g)pVoice.load();const h=pHost(P);
   view(["h2","",h?"Your party":pName(S,S.host)+"'s party"],["p","note tight","",{id:"say",style:"min-height:0"}]);$("say").before(codeCard(P.key));
-  if(h)$("body").append(...(S.pro?[]:[topicRow()]),pRounds());
+  if(h)$("body").append(pBotRow(),...(S.pro?[]:[topicRow()]),pRounds());
   $("body").querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{S.tp=set0.topic;store("nst-set",set0);pPub(P)}));
   buttons([[["Invite friends","Send the link"],h?"":"go",pInvite],...(h?[[["Start",""],"go",()=>{audio();pStart()}]]:[])]);
  },
@@ -301,8 +303,9 @@ function pLull(){
  const s=$("say"),st=$("pst"),me=P.u;$("pround").textContent=!S?"":pTurn(S)||S.ph=="void"?`Round ${min(S.r,S.R)} of ${S.R}`:S.ph=="end"?"The end":"Party";$("ptopic").textContent=S?.pro?"Pro mode":S&&topicOf(S.tp)?topicOf(S.tp).n:S?"Mix":"";
  if(!S||!S.pl[me]){if(s)s.textContent=dead?m:now()-P.born>12000?"Nobody has answered yet. The host may be away.":"One moment.";return}
  const typing_=S.teller===me?0:P.hear[S.teller]?.ty,n=pName(S,S.teller),V=pVoters(S).filter(u=>!S.pl[u]?.away),left=V.filter(u=>!S.voted.includes(u));
- if(S.ph=="lobby"&&s){const L=S.list.length,h=pHost(P),b=$("acts").querySelector("button:nth-child(2)");s.textContent=L<PMIN?`${L} of 8 here. You need at least 3.`:`${L} of 8 here. ${h?"Start when everyone's in.":pName(S,S.host)+" starts the game."}`+(h?"":` ${S.pro?"Pro mode":"Topic: "+(topicOf(S.tp)?.n||"a mix")}. Rounds: ${S.R}.`);
+ if(S.ph=="lobby"&&s){const L=S.list.length,h=pHost(P),b=$("acts").querySelector("button:nth-child(2)");s.textContent=L<PMIN?`${L} of 8 here. You need at least 3.${h?" Invite friends or add AI players.":""}`:`${L} of 8 here. ${h?"Start when everyone's in.":pName(S,S.host)+" starts the game."}`+(h?"":` ${S.pro?"Pro mode":"Topic: "+(topicOf(S.tp)?.n||"a mix")}. Rounds: ${S.R}.`);
   if(h&&b){b.disabled=L<PMIN;const sm=b.querySelector("small");if(sm)sm.textContent=L<PMIN?`Waiting for ${PMIN-L} more`:`${L} players`;else if(!sm)b.append(el("small","",L<PMIN?`Waiting for ${PMIN-L} more`:`${L} players`))}}
+ pBotPaint(S);
  if(S.ph=="tell"&&S.teller!==me&&s)s.textContent=n+" is picking a story...";
  if(S.ph=="ask"&&st&&!st.dataset.x)st.textContent=S.asker===me?"":(S.asker===me?"You are":pName(S,S.asker)+" is")+" thinking of a question...";
  if(S.ph=="ans"&&st)st.textContent=typing_?n+" is typing...":n+" is working on an answer...";
