@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://nosuchthing.vercel.app/
 
-Current version: 4.30. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.35. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -107,6 +107,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `join.js` | The 10-second how-to-play scene for somebody who opens a link, and the 15-second scene with an I'm ready button before a new mode starts |
 | `party.js` | Party mode: the room, the turns, the votes, the group scene, the how-to-play scene before the first game, and the group chat |
 | `voice/` | The voice in the party how-to-play scene. Made with Kokoro, an open text-to-speech model (Apache 2.0) |
+| `voice.js` | Voice chat in online matches and parties |
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |
@@ -121,7 +122,9 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 
 The two browsers exchange messages through free public MQTT relays. Every message is encrypted with a key made from the part of the invite link after the `#`, which is never sent to any server. The relays are meant for testing and come with no uptime promise, so a busy game should move to its own server: change `RELAYS` in `net.js`.
 
-The live count and the queue use one shared public channel on the same relays. It carries only throwaway ids. Two people who are paired work out a private key between themselves, and never see each other's names or any typed text, only ready-made lines.
+The live count and the queue use one shared public channel on the same relays. It carries only throwaway ids. Two people who are paired work out a private key between themselves, and never see each other's names or any typed text, only ready-made lines. They can talk by voice only if both say yes.
+
+Voice chat uses WebRTC, straight between the phones, with no server in the middle. Each phone learns its own address from the free STUN services of Cloudflare and Google, and the two swap addresses over the encrypted relay channel. There is no TURN server, so a few pairs of networks can't connect. To fix that, add one to `ICE` in `voice.js`. Voice starts only when both players have turned it on. It is not offered with AI players, or inside Discord, which does not support WebRTC and has its own calls.
 
 ## Inside Discord
 

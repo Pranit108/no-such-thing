@@ -13,6 +13,18 @@ const VERSIONS=[
 ]
 ],
 [
+"4.35",
+"2026-12-27",
+"Voice chat",
+[
+"Talk with your voice in every online 1v1, Pro mode and party. Tap the microphone button to turn it on",
+"Nobody hears you until you turn on your own microphone. You can mute yourself or stop at any time",
+"A green ring shows who is talking, and the music gets quieter while voice is on",
+"With a stranger, you can talk only if you both say yes. If you say no, they can't ask again in that match",
+"Voice goes straight from phone to phone. On a few networks it can't connect, and the game tells you"
+]
+],
+[
 "4.34",
 "2026-12-27",
 "Secret Country",
