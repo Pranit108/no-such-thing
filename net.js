@@ -99,15 +99,12 @@ function meRow(){const i=document.createElement("input");Object.assign(i,{id:"na
 function asMe(x){ME.f=x;saveMe();swap(x);const p=$("as");if(p){p.textContent="Choose your character: ";const b=document.createElement("b");b.textContent=CH[x].n;p.append(b)}const m=$("mine");if(m){m.mark();const b=m.children[x];if(b&&m.scrollWidth>m.clientWidth)m.scrollLeft=b.offsetLeft-m.offsetLeft-m.clientWidth/2+b.offsetWidth/2}meOn=true}
 /* which game to send: the stories, or any carriage two people can play */
 function gameRow(mode){
- const L=[{id:"",name:"No Such Thing"},...CARS.filter(c=>c.versus)];if(L.length<2)return[];
- const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");
- for(const c of L){const b=el("button","",c.name);if(!c.id)b.append(el("b","badge","Original mode"));b.setAttribute("role","radio");b.setAttribute("aria-checked",c.id===mode);b.onclick=()=>{if(c.id===mode)return;tone(560,.06,.1);const G=$("game");c.id?G.dataset.car=c.id:delete G.dataset.car;invite(c.id)};d.append(b)}
- return[d];
+ return[gamePick([{id:"",name:"No Such Thing"},...CARS.filter(c=>c.versus)],mode,id=>{const G=$("game");id?G.dataset.car=id:delete G.dataset.car;invite(id)})];
 }
 function invite(mode=""){
  unqueue();
- const M=carOf(mode);if(M)$("game").dataset.car=mode;blindTo=0;view(["h2","",frOf(frFor)?"Play with "+frOf(frFor).n:"Play a friend online"]);if(pro)$("body").prepend(orig());$("body").append(...(pro?[]:gameRow(mode)),...(frOf(frFor)?[]:[frStrip(true)]),...meRow());if(!M&&!pro)$("body").append(topicRow());if(!M||M.versus.rounds!==false)$("body").append(roundsRow());asMe(set0.me.f);
- buttons([["Back","",M?()=>carriages(CARS.indexOf(M)):pro?proPage:home],[frOf(frFor)?"Invite "+frOf(frFor).n:byCode?"Get my code":"Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds,mode,pro:pro&&!M,topic:M||pro?"":set0.topic,fr:frOf(frFor)?.k||""});if(net.fr)frChosen.add(net.fr);frOpen();lobby()}]]);
+ const M=carOf(mode);if(M)$("game").dataset.car=mode;blindTo=0;view(["h2","",frOf(frFor)?"Play with "+frOf(frFor).n:"Play a friend online"]);if(pro)$("body").prepend(orig());$("body").append(...(pro?[]:gameRow(mode)),...(frOf(frFor)?[]:[frStrip(true)]),...meRow());if(!M||M.versus.rounds!==false)$("body").append(moreOptions(...(M||pro?[]:[topicRow()]),roundsRow()));asMe(set0.me.f);
+ buttons([["Back","",fromMenu?upMenu:M?()=>carriages(CARS.indexOf(M)):pro?proPage:home],[frOf(frFor)?"Invite "+frOf(frFor).n:byCode?"Get my code":"Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds,mode,pro:pro&&!M,topic:M||pro?"":set0.topic,fr:frOf(frFor)?.k||""});if(net.fr)frChosen.add(net.fr);frOpen();lobby()}]]);
 }
 function lobby(){
  const url=location.href,M=carOf(net.mode),say=M?.versus.dare||"Can you tell when I'm lying? Play me at No Such Thing:";who=CH[net.f];meOn=true;mood="wait";blindTo=0;

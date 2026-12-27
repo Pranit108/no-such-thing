@@ -26,8 +26,7 @@ css(`#mt{display:grid;gap:8px;margin-top:4px}#mt h2{display:flex;align-items:cen
 .ab button{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--tomato);color:#fff}.ab button:active{transform:scale(.92)}.ab svg{width:23px;height:23px}
 .abq{background:#fff;border-radius:16px;padding:11px 13px 13px}.abq h4{margin:0 0 8px;font:700 17px/1.2 Barlow,sans-serif}.abq div{display:flex;flex-wrap:wrap;gap:7px}.abq button{min-height:44px;padding:4px 13px;border-radius:22px;background:var(--paper2);color:var(--ink);font-size:15.5px;box-shadow:inset 0 0 0 2px #35123a26}.abq button[aria-pressed=true]{background:var(--teal);color:#fff;box-shadow:none}
 .mtdone{position:sticky;bottom:-24px;padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-bottom:-24px;background:var(--paper);display:grid;gap:6px;z-index:2}.mtline{display:flex;align-items:center;gap:10px;font-weight:700}
-.starters{display:grid;gap:7px;justify-items:start}.starters button{text-align:left}
-#acts .go.meet{background:#d6336c}@media(hover:hover){#acts .go.meet:hover{background:#e64980}}`);
+.starters{display:grid;gap:7px;justify-items:start}.starters button{text-align:left}`);
 const HEART='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21S3 15 3 8.700C3 5.600 5.300 3.500 8 3.500c1.700 0 3.200.9 4 2.300.8-1.400 2.300-2.300 4-2.300 2.700 0 5 2.100 5 5.200C21 15 12 21 12 21z"/></svg>';
 /* one answer. like: what the heart does, if there is one */
 function abRow(x,like){
@@ -60,7 +59,7 @@ function meetPage(note){
  if(!myAb().length){
   MT=null;who=CH[ME.f];meOn=true;mood="idle";view(["h2","","Meet people"],["p","","Find new friends on the train.",{style:"margin-top:6px"}]);
   $("body").append(el("ol","steps","",el("li","","Choose a few answers about you. They go on your card."),el("li","","See the cards of people who are here now. Tap the heart on an answer you like."),el("li","","If they say yes, you play a game together. After it, you can become friends and chat.")),el("p","note","This is for making friends. Nobody sees your real name unless you both say yes to being friends."));
-  buttons([["Back","",()=>home(true)],["Make my card","go",()=>{audio();meEdit(()=>meetPage())}]]);return fit();
+  buttons([["Back","",upMenu],["Make my card","go",()=>{audio();meEdit(()=>meetPage())}]]);return fit();
  }
  MT={sent:0,on:"",seen:new Set,out:null,in:[],key:"",note:note||""};const d=el("div");d.id="mt";view();$("body").append(d);mtShout(1);mtDraw();
 }
@@ -68,7 +67,6 @@ function meetPage(note){
 function mtShout(hi){const L=lob;if(!L||!mtOn())return;MT.sent=now();tell_(L,{k:"c",f:L.id,c:ME.f,lk:myLook(),fl:flOk(ME.fl),ab:myAb(),m:myGame(),...(hi?{hi:1}:{})})}
 function mtTick(){
  const n=now();for(const[i,x]of mtCards)if(n-x.at>22000)mtCards.delete(i);for(const[i,a]of mtNo)if(n-a>6e5)mtNo.delete(i);
- const s=$("meetN");if(s){const m=mtCards.size?`${mtCards.size} here now`:"Make new friends";if(s.textContent!==m)s.textContent=m}
  if(!MT)return;if(!mtOn()){const L=lob;if(L){if(MT.out)mtLike(L,true);tell_(L,{k:"c",f:L.id,off:1})}MT=null;return}
  if(!lob)return;if(n-MT.sent>7000||MT.id!==lob.id&&isUp()){const hi=MT.id!==lob.id;MT.id=lob.id;mtShout(hi)}
  const O=MT.out;if(O){if(n-O.at>45000||!mtCards.has(O.to)){mtLike(lob,true);mtNo.set(O.to,n);MT.out=null;MT.note="They did not answer. Try another person."}else if(n-O.sent>3000)mtLike(lob)}
@@ -119,7 +117,7 @@ function mtDraw(){
  if(!mtOn())return;const D=$("mt"),I=MT.in[0],O=MT.out;let id=I?I.f:O?O.to:MT.on;
  if(!mtCards.has(id)){const L=[...mtCards.keys()].filter(i=>!mtNo.has(i));if(L.length&&L.every(i=>MT.seen.has(i)))MT.seen.clear();id=L.find(i=>!MT.seen.has(i)&&i!==MT.last)||L.find(i=>!MT.seen.has(i))||L[0]||""}
  const x=mtCards.get(id),up=isUp(),n=mtCards.size,key=JSON.stringify([id,x&&[x.c,x.lk,x.fl,x.ab,x.m],!!I,O&&O.to,n,up,MT.note,myAb()]);if(MT.key===key)return;MT.key=key;D.replaceChildren();
- const me=["My card","",()=>meEdit(()=>{if(mtOn()){mtShout();MT.key="";mtDraw()}})],back=["Back","",()=>home(true)];
+ const me=["My card","",()=>meEdit(()=>{if(mtOn()){mtShout();MT.key="";mtDraw()}})],back=["Back","",upMenu];
  if(MT.note)D.append(el("p","note",MT.note));
  if(!x){
   if(MT.on!=="-"){MT.on="-";who=CH[ME.f];meOn=true;mood="idle"}

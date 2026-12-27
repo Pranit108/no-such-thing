@@ -2,7 +2,7 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
-## 4.36: Meet people
+## 4.37: Meet people
 
 2026-12-27
 
@@ -11,6 +11,15 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 - Choose a country flag. It shows next to your name in online games, parties and the friends list. You can also choose no flag
 - When you make a new friend, their chat gives you ideas for a first message
 - Everyone picks their answers from a list. Nobody sees your real name unless you both say yes to being friends
+
+## 4.36: Menus that are easier to use
+
+2026-12-27
+
+- More games now asks who you are playing with: Alone, Friend, Group or Stranger. Every game has an icon and one short line that says what it is
+- Games open with fewer taps. Back and the X lead back to the same list
+- The page for playing a friend is shorter. The game is a drop-down, topic and rounds are folded away, and Get my link is always on the screen
+- On the main menu, the text says how the game works, How to play is a real button, and the code box is under the big buttons
 
 ## 4.35: Voice chat
 

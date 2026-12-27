@@ -225,9 +225,3 @@ carriage({id:"race",ready:[LONG+" races",SECS,SECS],no:9,name:"Next Station",gen
  versus:{dare:"Race me from one page to another, using only the links. Play me at Next Station:",rounds:false,clean:clean_,start:startNet_,sync,signal:heard}});
 Race.peek=()=>S;
 })()}
-/* its own menu, under More games */
-function racePage(){
- home();$("line").classList.remove("on");swap(7);const c=carOf("race");$("game").dataset.car="race";Race.load().catch(()=>{});
- view(["h2","","Next Station"],["p","",c.line,{style:"margin-top:6px;font-size:18px"}]);
- buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite("race")}:SITE],[["1v1","vs computer"],"go half",()=>{audio();brief("race",()=>enterCar(c),racePage)}],["Back","full",()=>home(true)]],12);
-}

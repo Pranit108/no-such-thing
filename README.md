@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://nosuchthing.vercel.app/
 
-Current version: 4.35. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.36. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -97,6 +97,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `card.js` | The player card, past games and moving them to another phone |
 | `emo-sound.js` | The sound of each emote, made by the browser. No audio files |
 | `chat.js` | Emotes, the Game and Chat tabs, the ready-made lines, and how the computer rivals answer back |
+| `menu.js` | More games: every game sorted by who you play with, the drop-down for choosing a game, and the folded topic and rounds |
 | `lobby.js` | The live count and the queue for playing a stranger |
 | `bots.js` | The AI players: the strangers who join when no real person comes, how they play each game, and the ones the host adds to a party |
 | `how.js` | The instruction card for every game |

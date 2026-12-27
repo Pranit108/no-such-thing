@@ -65,15 +65,14 @@ async function meetUp(L,q,mate,pk,mode,role){
 function strangers(want="any"){
  blindTo=0;if(net)leaveNet();lobbyOn();mood="wait";const L=CARS.filter(c=>c.versus),opts=[{id:"any",name:"Any game"},...L];
  view(["h2","","Play a stranger"],["p","","You cannot see names or type messages. You can send faces and ready-made lines, and talk with voice if you both say yes.",{style:"margin-top:6px"}]);
- const d=el("div","pickgame");d.setAttribute("role","radiogroup");d.setAttribute("aria-label","Which game");const mark=()=>[...d.children].forEach((b,i)=>b.setAttribute("aria-checked",opts[i].id===want));
- for(const c of opts){const b=el("button","",c.name);b.setAttribute("role","radio");b.onclick=()=>{want=c.id;tone(560,.06,.1);mark()};d.append(b)}mark();
- const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,flagB(),row,Object.assign(el("p","note"),{id:"crowd2"}));{const p=orig("small_");p.append(el("i","","friends only"));$("body").append(p)}$("body").append(aiSwitch());swap(ME.f);meOn=true;
- buttons([["Back","",home],["Find someone","go",()=>{audio();brief(want=="any"?"any":want+"_net",()=>queueUp(want),()=>strangers(want))}]]);crowd();fit();
+ const d=gamePick(opts,want,id=>want=id);
+ const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,flagB(),row,Object.assign(el("p","note"),{id:"crowd2"}));$("body").append(aiSwitch());swap(ME.f);meOn=true;
+ buttons([["Back","",upMenu],["Find someone","go",()=>{audio();brief(want=="any"?"any":want+"_net",()=>queueUp(want),()=>strangers(want))}]]);crowd();fit();
 }
 async function queueUp(want){
  lobbyOn();const L=lob;if(!L)return home();const q=L.q={want,since:now(),sent:0,pk:"",keys:null,pend:null,live:true};L.done=null;who=CH[ME.f];meOn=true;mood="idle";
  view(["h2","","Looking for someone"],["p","","",{id:"say",style:"margin-top:8px"}],["p","note","",{id:"crowd2"}]);$("body").append(aiSwitch());
- buttons([["Stop","",home],["Send a friend a link","go",()=>{const m=want=="any"?"":want;home();invite(m)}]]);crowd();fit();
+ buttons([["Stop","",upMenu],["Send a friend a link","go",()=>{const m=want=="any"?"":want;home();invite(m)}]]);crowd();fit();
  try{q.keys=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);q.pk=b64(new Uint8Array(await crypto.subtle.exportKey("raw",q.keys.publicKey)))}catch{if(L.q===q){L.q=null;const s=$("say");if(s)s.textContent="This browser can't do it. Try sending a friend a link."}}
 }
 function unqueue(){if(lob&&lob.q){lob.q.live=false;lob.q=null;}}

@@ -349,7 +349,7 @@ function size(){
 }
 const fit=()=>{const P=$("panel");P.style.height="auto";const need=P.offsetHeight;P.style.height="";if(!cine&&abs(wide_(need)-ph)>2)size()};
 /* how tall the ticket is. A mode can ask for a fixed share of the screen with panel:.42, so its picture never has to be repainted */
-const wide_=need=>side?0:max(car?.panel?h*car.panel:cl(h*.35,262,320),min(need,h*(typing_?.9:car?.panelMax||.72)));
+const wide_=need=>side?0:max(car?.panel?h*car.panel:cl(h*.35,262,320),min(need,h*(typing_?.9:car?.panelMax||($("body").querySelector(".glist")?.8:.72))));
 
 /* ---------- sound ---------- */
 let A=null,out,rum,rumF;

@@ -28,29 +28,24 @@ const set0=Object.assign({topic:"",rounds:3,rival:3,smart:true,names:["",""],fac
 let sample=null,tok=0,timer=null,undo=null;
 const noun=k=>k.replace(/^an? /,"");
 
-/* the short menu. all: every game */
+/* the short menu. all: every game, in menu.js */
 function home(all){
  tutOff();pro=false;byCode=false;frFor=null;frChosen.clear();hintAt=null;if(net)leaveNet();leaveParty();unqueue();leaveCar();tok++;todo.length=0;typing=null;talk=0;timer=null;duel=null;ride=null;habit="";lie=false;nerve="calm";blindTo=0;darkTo=0;setTun(false);
  $("top").dataset.m="";tools();emo=null;$("line").classList.remove("on");$("stamp").className="";$("toast").hidden=true;meOn=!!set0.me.n||wearing(myLook());who=CH[meOn?set0.me.f:1];mood="idle";
- view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," Strangers on the night train love to talk, and some of what they tell you is real."));
- {const b=el("button","howto",all===true?"Back":"How to play");b.onclick=()=>all===true?home():tut(home);$("body").append(b)}
- if(all!==true){if(ONLINE)$("body").append(...codeBox());buttons([[["Play a friend","Send one link"],"go wide big_",ONLINE?()=>{audio();invite()}:SITE],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Solo, party and more"],"go fun",()=>home(true)]],2);return fit()}
- const any=CARS.some(c=>c.versus);buttons([[["Play a friend"+(any?"":" online"),"Send one link"],any?"go half hot":"go wide",ONLINE?()=>{audio();invite()}:SITE],[["Party","3 to 8 friends"],"go half fun",ONLINE?()=>{audio();brief("party",partyPage,()=>home(true))}:SITE],...(any?[[["Play a stranger","Whoever is on"],"go half new",ONLINE?()=>{audio();strangers()}:SITE]]:[]),[["Three Liars",dailyLine()],"go half gold"+(liarsDay().done?"":" today_"),daily],...(any&&ONLINE?[[["Meet people","Make new friends"],"go full meet",()=>{audio();meetPage()}]]:[]),[["Crowd Brain","Easy quiz, 1v1"],"go half brain",crowdPage],[["Rare Find",Rare.dayLine()],"go half find"+(Rare.dayDone()?"":" today_"),rarePage],[['He Said "K"',"Read the text, 1v1"],"go half kay",textsPage],[["Next Station","Race by links, 1v1"],"go half rail",racePage],[["Secret Country","Globe race, 1v1"],"go full world",globePage],[["Walk the train",CARS.length+" games"],"go full star",()=>{audio();carriages()}],...classicWays("third")],12);
- $("acts").querySelector(".third").before(orig("full"));fit();if(any&&ONLINE){$("a2").querySelector("small").id="crowd";crowd();$("acts").querySelector(".meet small").id="meetN";mtTick()}
+ view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," One person tells a strange story. The other decides: is it real, or a lie?"));
+ {const b=el("button","howto","How to play");b.onclick=()=>tut(home);$("body").append(b)}
+ if(all===true)return moreGames();fromMenu=false;
+ buttons([[["Play a friend","Send one link"],"go wide big_",ONLINE?()=>{audio();invite()}:SITE],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Alone or party"],"go fun",()=>home(true)]],2);codeRow();
 }
 
 /* the first game, the one everything grew from. Its name and badge go wherever it does */
 function orig(cls="",p_=isPro()){const p=el("p","orig "+cls);p.append(el("span","","No Such Thing"),el("b",p_?"pro_":"",p_?"Pro mode":"Original mode"));return p}
-/* every way to play it */
-function classicWays(size){
- const q=size=="third",up=q?()=>home(true):classic;
- return[[[q?"Solo":"Solo ride",q?"5 strangers":"Five strangers"],`go ${size}`,()=>{audio();brief("solo",soloPage,up)}],[["1v1",q?"computer":"vs computer"],`go ${size}`,()=>{audio();brief("ai",pickRival,up)}],[["1v1","one phone"],`go ${size}`,()=>{audio();brief("phone",()=>pickPlayer(0),up)}]];
-}
 /* its own menu, reached from the first carriage */
 function classic(){
  home();$("line").classList.remove("on");swap(0);
  view(["p","","Someone tells you about something strange. Is it real, or did they make it up? Then it is your turn to fool them.",{style:"font-size:18px"}]);$("body").prepend(orig("big"));
- buttons([...classicWays("half"),[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
+ const go=(id,f)=>()=>{audio();brief(id,f,classic)};
+ buttons([[["Solo ride","Five strangers"],"go half",go("solo",soloPage)],[["1v1","vs computer"],"go half",go("ai",pickRival)],[["1v1","one phone"],"go half",go("phone",()=>pickPlayer(0))],[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite()}:SITE],["Back to the train","full",()=>carriages(0)]],12);
 }
 /* ---------- setting up ---------- */
 /* players can be anyone. The computer only plays the first six */
@@ -78,7 +73,7 @@ function topicRow(){
 /* the solo ride: pick a topic, then go */
 function soloPage(){
  view(["h2","","Solo ride"],["p","","You will meet five strangers, and some of them are lying. Choose what they talk about.",{style:"margin-top:6px"}]);$("body").prepend(orig());$("body").append(topicRow());
- buttons([["Back","",home],["All aboard","go",()=>{audio();store("nst-set",set0);board()}]]);
+ buttons([["Back","",upMenu],["All aboard","go",()=>{audio();store("nst-set",set0);board()}]]);
 }
 const swap=i=>{meOn=false;who=CH[i];cur.y=40;mood="wait"};
 function pickRival(){
@@ -87,7 +82,7 @@ function pickRival(){
  B.append(faces(()=>set0.rival,null,i=>{set0.rival=i;say()},CAST),bio);say();
  const row=roundsRow();B.append(topicRow(),row);
  if(sample){const l=document.createElement("label");l.className="sw";const c=document.createElement("input");c.type="checkbox";c.id="smart";c.checked=set0.smart;c.onchange=()=>set0.smart=c.checked;l.append(c,"Played by Claude (uses your limits)");row.append(l)}
- buttons([["Back","",home],["Start","go",()=>{store("nst-set",set0);startDuel("ai")}]]);
+ buttons([["Back","",upMenu],["Start","go",()=>{store("nst-set",set0);startDuel("ai")}]]);
 }
 function pickPlayer(p){
  blindTo=0;view(["h2","",p?"Player two":"Player one"],["input","f",null,{id:"name",maxLength:12,placeholder:"Name",value:set0.names[p],autocomplete:"off"}]);
@@ -95,7 +90,7 @@ function pickPlayer(p){
  if(p&&set0.faces[1]===set0.faces[0])set0.faces[1]=(set0.faces[0]+1)%CH.length;
  swap(set0.faces[p]);$("body").append(faces(()=>set0.faces[p],p?set0.faces[0]:null,i=>{set0.faces[p]=i;swap(i)}));if(p)$("body").append(...(pro?[]:[topicRow()]),roundsRow());
  const keep=()=>set0.names[p]=$("name").value.trim();
- buttons([["Back","",()=>{keep();p?pickPlayer(0):pro?proPage():home()}],[p?"Start":"Next","go",()=>{keep();if(!p)return pickPlayer(1);store("nst-set",set0);startDuel("human")}]]);
+ buttons([["Back","",()=>{keep();p?pickPlayer(0):pro&&!fromMenu?proPage():upMenu()}],[p?"Start":"Next","go",()=>{keep();if(!p)return pickPlayer(1);store("nst-set",set0);startDuel("human")}]]);
 }
 
 /* ---------- match ---------- */

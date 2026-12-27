@@ -208,9 +208,3 @@ carriage({id:"globe",ready:[ROUNDS+" rounds",SECS,SECS],no:10,name:"Secret Count
  versus:{dare:"We both look for the same secret country on the globe. Play me at Secret Country:",rounds:false,clean:clean_,start:startNet_,sync,signal:heard}});
 Globe.peek=()=>S;
 })()}
-/* its own menu, under More games */
-function globePage(){
- home();$("line").classList.remove("on");swap(10);const c=carOf("globe");$("game").dataset.car="globe";
- view(["h2","","Secret Country"],["p","",c.line,{style:"margin-top:6px;font-size:18px"}]);
- buttons([[["Play a friend","Send one link"],"go half hot",ONLINE?()=>{audio();invite("globe")}:SITE],[["1v1","vs computer"],"go half",()=>{audio();brief("globe",()=>enterCar(c),globePage)}],["Back","full",()=>home(true)]],12);
-}
