@@ -19,7 +19,7 @@ function relay(url,id,topic,hear,change){
  const flip=v=>{if(ok!==v){ok=v;change()}};
  function open(){
   if(dead)return;clearTimeout(again);buf=new Uint8Array(0);
-  const s=ws=new WebSocket(U[turn%U.length],"mqtt");s.binaryType="arraybuffer";slow=setTimeout(()=>s.close(),10000);
+  const s=ws=new WebSocket(U[turn%U.length],"mqtt");s.binaryType="arraybuffer";slow=setTimeout(()=>s.close(),turn<U.length-1?5000:10000);
   s.onopen=()=>s.send(pkt(16,[...str("MQTT"),4,2,0,40,...str(id+floor(random()*1e6))]));
   s.onmessage=e=>{
    heard=now();const a=new Uint8Array(e.data),j=new Uint8Array(buf.length+a.length);j.set(buf);j.set(a,buf.length);buf=j;

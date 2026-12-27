@@ -8,7 +8,7 @@ const DISCORD=(()=>{
 
  /* the way to the relays: Discord's /relay address first, then the spare lines in api/line.mjs */
  const w=`wss://${location.host}/.proxy/`;
- self.__relays=[[w+"relay/mqtt",w+"api/line?r=a",w+"api/line?r=b"]];
+ self.__relays=[[w+"relay/mqtt",w+"api/line?r=b",w+"api/line?r=c"]];
 
  /* the game tidies its address now and then. Discord's part of the address has to survive that, or a reload fails */
  const keep=location.search,put=history.replaceState.bind(history);
