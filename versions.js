@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.35",
+"2026-12-27",
+"Catch the last train",
+[
+"A new scene opens the first game of a party. The last train comes into the station, and every player runs and jumps in",
+"It shows your own characters and names, and then the train flies past the moon",
+"The how-to-play scene comes right after it, and it is now a little shorter",
+"Tap to skip each scene"
+]
+],
+[
 "4.34",
 "2026-12-27",
 "Secret Country",

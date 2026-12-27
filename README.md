@@ -107,6 +107,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `join.js` | The 10-second how-to-play scene for somebody who opens a link, and the 15-second scene with an I'm ready button before a new mode starts |
 | `party.js` | Party mode: the room, the turns, the votes, the group scene, the how-to-play scene before the first game, and the group chat |
 | `voice/` | The voice in the party how-to-play scene. Made with Kokoro, an open text-to-speech model (Apache 2.0) |
+| `board.js` | The big scene before the first game of a party: the station, the jump into the train, the faces and the flight past the moon |
 | `versions.js` | The list of versions shown on the player card |
 | `cars.js` | The toolkit the five carriages are built with |
 | `cars/` | One folder per carriage: writing, rules, art, sound and flow |

@@ -1,7 +1,7 @@
 /* ---------- party: 3 to 8 friends, one link, one compartment ---------- */
 /* Everyone hears everyone through the same relays as a 1v1 match. One phone, the host, keeps the order of play and sends out
    the state S. The others send what they do: a story, a question, an answer, a vote. If the host goes quiet, the next person takes over. */
-const PMAX=8,PMIN=3,LESSON=[2.8,8,13.4,19.2],PSECS={intro:6,tell:75,ask:40,ans:60,vote:25,open:9,show:15,void:5};
+const PMAX=8,PMIN=3,LESSON=[5.2,10.6,16.4],PSECS={intro:6,tell:75,ask:40,ans:60,vote:25,open:9,show:15,void:5};
 const PH=["lobby","intro","tell","ask","ans","vote","open","show","void","end"];
 const HUES=["#ffb35c","#e2b8ff","#ff9d7a","#e8c9a0","#9be0b4","#f8dd8e","#8fd0ff","#ffa45e","#d9b8ff","#7fb0ff","#7fe8cd","#b9c5ff"];
 let pty=null;
@@ -77,10 +77,10 @@ function pTake(P,clear){
 
 /* --- the host runs the game --- */
 const pPub=P=>{P.S.v++;pSend(P);pChanged(P)};
-/* the first game of a party opens with the how-to-play scene. After that everyone knows, and gets the short one */
+/* the first game of a party opens with everybody jumping on the train (board.js), and then the how-to-play scene. After that everyone knows, and gets the short one */
 const pFirst=S=>S.g===1;
 /* typing a whole story takes longer than picking one */
-const pSecs=S=>S.ph=="tell"&&S.pro?120:S.ph=="intro"&&pFirst(S)?LESSON[3]+3:PSECS[S.ph]||0;
+const pSecs=S=>S.ph=="tell"&&S.pro?120:S.ph=="intro"&&pFirst(S)?Board.secs(S.list.length)+LESSON[2]+3:PSECS[S.ph]||0;
 const pGo=(P,ph)=>{P.S.ph=ph;P.dl=now()+pSecs(P.S)*1000};
 const pDone=(P,u)=>{const a=u===P.u?P.act:isAI(u)?P.bots[u]:P.hear[u]?.act,S=P.S;return a&&a.k===S.g+"."+S.T?a:null};
 const pVoters=S=>S.order.filter(u=>u!==S.teller);
@@ -218,7 +218,7 @@ const pScreens={
   $("body").querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{S.tp=set0.topic;store("nst-set",set0);pPub(P)}));
   buttons([[["Invite friends","Send the link"],h?"":"go",pInvite],...(h?[[["Start",""],"go",()=>{audio();pStart()}]]:[])]);
  },
- intro(P,S){view(["h2","","All aboard"],["p","",P.cutG===S.g&&pFirst(S)?"The others are still watching how to play. One moment.":"Getting everyone to their seats...",{style:"margin-top:6px"}]);$("acts").innerHTML="";pGroup("lobby");if(P.cutG===S.g)return fit();P.cutG=S.g;played("party",{host:pHost(P),friends:true});pCut(()=>{P.at="";pAct({seen:1});pRender()},pFirst(S))},
+ intro(P,S){view(["h2","","All aboard"],["p","",P.cutG===S.g&&pFirst(S)?"The others are still watching how to play. One moment.":"Getting everyone to their seats...",{style:"margin-top:6px"}]);$("acts").innerHTML="";pGroup("lobby");if(P.cutG===S.g)return fit();P.cutG=S.g;played("party",{host:pHost(P),friends:true});{const go=()=>{P.at="";pAct({seen:1});pRender()};pFirst(S)?pCut(()=>S.g===P.S?.g&&P.S.ph=="intro"?pCut(go,Lesson):go(),Board):pCut(go)}},
  tell(P,S){
   if(S.teller===P.u){
    if(P.act?.k===S.g+"."+S.T&&P.act.tell)return pHold("Getting everyone's attention...");
@@ -362,21 +362,21 @@ function groupDraw(g,S){
  const talk_=(L,y)=>L.forEach((u,i)=>{const b=grp.bub[u];if(!b||t-b.at>4)return;const q=cl((t-b.at)/.18)*cl((4-t+b.at)/.3),x=at(L,i),m=b.m.length>24?b.m.slice(0,23)+"…":b.m;g.font="700 14px Barlow,sans-serif";const W=g.measureText(m).width+22,X=cl(x,-HW+W/2+6,HW-W/2-6),Y=y-300*s-(i%2)*30;g.save();g.globalAlpha=q;fill(g,"#fff",g=>{rr(g,X-W/2,Y-15,W,29,13);g.moveTo(x-7,Y+13);g.lineTo(x+1,Y+24);g.lineTo(x+8,Y+13)});g.fillStyle="#35123a";g.textAlign="center";g.textBaseline="middle";g.fillText(m,X,Y);g.restore()});
  talk_(B,-118*s);talk_(F,8);g.textAlign="start";g.textBaseline="alphabetic";
 }
-/* the voice in the how-to-play scene: one short file for each shot. It is fetched in the lobby. If it does not come, the scene plays without it */
+/* the voice in the how-to-play scene: file 0 at the end of the train scene, then one for each shot. It is fetched in the lobby. If it does not come, the scene plays without it */
 const pVoice={raw:[],buf:[],now:null,
- load(){for(let i=0;i<LESSON.length;i++)this.raw[i]||=fetch(`voice/party-${i}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{this.raw[i]=null})},
+ load(){for(let i=0;i<=LESSON.length;i++)this.raw[i]||=fetch(`voice/party-${i}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{this.raw[i]=null})},
  async ready(){if(!A)return;const C=A;this.load();await Promise.all(this.raw.map(async(p,i)=>{if(this.buf[i])return;try{const b=await p;if(b)this.buf[i]=await C.decodeAudioData(b.slice(0))}catch{}}))},
  /* the music gets quieter under the voice */
  duck(on){if(A&&musG)musG.gain.setTargetAtTime(level==2?(on?.22:.85):0,A.currentTime,.15)},
  say(i){if(!A||!this.buf[i])return;this.stop();const s=A.createBufferSource(),g=A.createGain();s.buffer=this.buf[i];g.gain.value=1.4;s.connect(g).connect(out);s.start(A.currentTime+.15);this.now=s},
  stop(){try{this.now?.stop()}catch{}this.now=null}};
-/* the opening scene: the train goes by, and there you all are. lesson: the longer one that shows how to play */
-function pCut(done,lesson){
+/* the opening scene: the train goes by, and there you all are. act: another scene in its place, {on(C), frame(C,g,dt,seconds), off()} */
+function pCut(done,act){
  if(cine)cine.end(true);const S=pty.S,G=$("game"),D=$("cine"),big=el("h1"),sub=el("p"),h=S.pl[S.host]||S.pl[S.list[0]],C={o:{},at:t,shot:-1,big,sub,said:-1,you:actor(worn(CH[h.f],h.lk),{mood:"listen"})},t0=calm?1.5:0;
- C.end=quick=>{if(cine!==C)return;cine=null;if(lesson){pVoice.stop();pVoice.duck(false)}removeEventListener("keydown",key,true);G.classList.remove("cine");D.hidden=true;D.onclick=null;scene=null;size();if(!quick&&pty)done()};
+ C.end=quick=>{if(cine!==C)return;cine=null;act?.off();removeEventListener("keydown",key,true);G.classList.remove("cine");D.hidden=true;D.onclick=null;scene=null;size();if(!quick&&pty)done()};
  const key=e=>{if(e.target.matches?.("input"))return;if(["Enter"," ","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();C.end()}};addEventListener("keydown",key,true);
- cine=C;if(lesson){pVoice.ready();pVoice.duck(true)}D.replaceChildren(el("div","words","",big,sub),el("span","skip","Tap to skip"));D.hidden=false;D.onclick=()=>C.end();G.classList.add("cine");grp.mode="cut";grp.rank=null;grp.at=t;
- scene={frame(g,dt){if(pty?.S?.ph!="intro")return C.end();if(lesson)return pLesson(C,g,dt,t-C.at);const a=t-C.at+t0,k=a<1.5?0:1;
+ cine=C;act?.on(C);D.replaceChildren(el("div","words","",big,sub),el("span","skip","Tap to skip"));D.hidden=false;D.onclick=()=>C.end();G.classList.add("cine");grp.mode="cut";grp.rank=null;grp.at=t;
+ scene={frame(g,dt){if(pty?.S?.ph!="intro")return C.end();if(act)return act.frame(C,g,dt,t-C.at);const a=t-C.at+t0,k=a<1.5?0:1;
   if(k!==C.shot){C.shot=k;D.dataset.shot=k?2:0;if(!k){say2(C,"The night train.","The last "+S.list.length+" seats.");hiss(1.5,.12,300,.6,"bandpass",0,900)}else{jarK=calm?0:8;say2(C,"Trust nobody.",(S.pro?"Pro mode. ":topicOf(S.tp)?"Topic: "+topicOf(S.tp).n+". ":"")+`${S.list.length} passengers, and someone is about to lie.`);[196,294,392].forEach((f,i)=>tone(f,.4,.15,"triangle",i*.04));sweep(700,90,.35,.12,"sawtooth")}}
   if(a>4.6)return C.end();fill(g,"#160820",g=>g.rect(-HW-20,-H-20,HW*2+40,H+80));g.save();if(jarK>.2){g.translate((random()-.5)*jarK*2,(random()-.5)*jarK*2);jarK*=exp(-dt*9)}
   if(!k)passing(C,g,dt,a/1.5,a);else{const lift=h_()?60:cl((H-400)*.5+70,0,330),z=1+.05*(a-1.5);g.save();g.translate(0,-lift-150);g.scale(z,z);g.translate(0,150);groupFrame(g,dt);g.restore();floor_(g,lift)}g.restore()}};size();
@@ -385,20 +385,18 @@ const h_=()=>h<500;
 /* how to play, acted by the people in this party. One tells a story, one asks, all vote, and then the truth comes out.
    At most five are on stage: the host tells, the last voter is the one who is fooled */
 function pLesson(C,g,dt,a){
- const S=pty.S,k=LESSON.findIndex(x=>a<x);if(k<0)return C.end();const s=k?a-LESSON[k-1]:a;
+ const S=pty.S,k=LESSON.findIndex(x=>a<x)+1;if(!k)return C.end();const s=a-(LESSON[k-2]||0);
  if(!C.cast){const me=pty.u,tl=S.pl[S.host]?S.host:S.list[0],V=S.list.filter(u=>u!==tl&&!S.pl[u].away).sort((x,y)=>(y===me)-(x===me)).slice(0,4),m=V.length>>1;
   C.cast=[...V.slice(0,m),tl,...V.slice(m)].map(u=>({u,n:u===me?"You":S.pl[u].n,tl:u===tl,v:V.indexOf(u),fool:u===V.at(-1),a:actor(worn(CH[S.pl[u].f],S.pl[u].lk),{mood:"listen",y:60})}))}
- if(k!==C.shot){C.shot=k;$("cine").dataset.shot=k?2:0;
-  if(k==0){say2(C,"How to play","");hiss(1.5,.12,300,.6,"bandpass",0,900)}
+ if(k!==C.shot){C.shot=k;$("cine").dataset.shot=2;
   if(k==1)say2(C,"One tells a story","");
   if(k==2)say2(C,"Everyone votes","");
   if(k==3)say2(C,"Fool your friends!","");
-  if(k)[196,294,392].forEach((f,i)=>tone(f,.25,.1,"triangle",i*.04))}
+  [196,294,392].forEach((f,i)=>tone(f,.25,.1,"triangle",i*.04))}
  /* a voice that loads late may still join, but never in the middle of a shot */
  if(C.said!==k&&s<.8&&pVoice.buf[k]){C.said=k;pVoice.say(k)}
  all_(g,"#160820");g.save();
- if(!k)passing(C,g,dt,s/LESSON[0],s);
- else{
+ {
   const L=C.cast,n=L.length,low=h_(),lift=low?60:cl((H-400)*.5+110,40,345),gap=min((HW*2-16)/n,170),z=min(n<4?.78:.66,gap/(n>3?122:132),low?(H-150)/330:max(.4,(H-lift-190)/300)),mid=(n-1)/2,tx=(L.findIndex(p=>p.tl)-mid)*gap;
   const near=calm?0:k==1?cl(s/.9):k==2?1-cl(s/.8):0,e=near*near*(3-2*near),zoom=1+.28*e;
   if(jarK>.2){g.translate((random()-.5)*jarK*2,(random()-.5)*jarK*2);jarK*=exp(-dt*9)}
@@ -424,6 +422,8 @@ function pLesson(C,g,dt,a){
  }
  g.restore();
 }
+
+const Lesson={on(){pVoice.ready();pVoice.duck(true)},off(){pVoice.stop();pVoice.duck(false)},frame:pLesson};
 
 /* --- the group chat --- */
 function pLine(P,x,fresh_){

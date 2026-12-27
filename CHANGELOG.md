@@ -2,6 +2,15 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.35: Catch the last train
+
+2026-12-27
+
+- A new scene opens the first game of a party. The last train comes into the station, and every player runs and jumps in
+- It shows your own characters and names, and then the train flies past the moon
+- The how-to-play scene comes right after it, and it is now a little shorter
+- Tap to skip each scene
+
 ## 4.34: Secret Country
 
 2026-12-27
