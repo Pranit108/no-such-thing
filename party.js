@@ -135,6 +135,8 @@ function pStart(){
 
 /* --- what this phone does --- */
 function pAct(x){const P=pty,S=P.S,k=S.g+"."+S.T;P.act=P.act?.k===k?{...P.act,...x}:{k,...x};P.ty=0;pKeep(P);pBeat(P);if(pHost(P))pDrive(P)}
+/* is the party waiting for me? */
+const pNeeds=()=>{const P=pty,S=P.S;return S.ph=="tell"||S.ph=="ans"?S.teller===P.u:S.ph=="ask"?S.asker===P.u:S.ph=="vote"&&S.teller!==P.u&&S.order.includes(P.u)&&pMine("vote")===undefined};
 const pMine=k=>{const P=pty,S=P.S;return P.act?.k===S.g+"."+S.T?P.act[k]:undefined};
 async function pTell(s){const P=pty,S=P.S,k=S.g+"."+S.T,salt=code();P.secret={k,lie:s.lie,mine:!!s.mine,salt,item:s.item,note:s.note};const h=await seal(salt,s.lie,s.item[0]);if(pty!==P||P.S.g+"."+P.S.T!==k)return;pAct({tell:{n:s.item[0],c:s.item[1],h}});P.at="";pRender()}
 /* when the clock runs out, do the obvious thing. The truth is opened by itself once the votes are in */
@@ -333,7 +335,7 @@ function pEmo(P,u,k){if(!EMO[k]||!Object.hasOwn(TUNE,k))return;P.emo[u]={k,at:t}
 /* called on every frame: the clock, and the small portraits that are pulling a face */
 function pFrame(){
  const P=pty;if(!P||!P.in||!P.S)return;const S=P.S,T_=pSecs(S),b=$("ptime").firstChild,on=["tell","ask","ans","vote"].includes(S.ph);$("ptime").hidden=!on;
- if(on){const l=max(0,P.dl-now())/1000,mine=S.ph=="tell"||S.ph=="ans"?S.teller===P.u:S.ph=="ask"?S.asker===P.u:S.teller!==P.u&&S.order.includes(P.u)&&pMine("vote")===undefined;b.style.transform=`scaleX(${cl(l/T_)})`;$("ptime").className=mine?l<10?"hot":"my":"";if(mine&&l<6&&l>0&&floor(l)!==P.beep){P.beep=floor(l);tone(740,.05,.07)}}
+ if(on){const l=max(0,P.dl-now())/1000,mine=pNeeds();b.style.transform=`scaleX(${cl(l/T_)})`;$("ptime").className=mine?l<10?"hot":"my":"";if(mine&&l<6&&l>0&&floor(l)!==P.beep){P.beep=floor(l);tone(740,.05,.07)}}
  for(const u in P.emo){const x=P.emo[u],e=seatEls[u],p=S.pl[u],a=t-x.at;if(!e||!p){delete P.emo[u];continue}if(a>EMO_T){delete P.emo[u];e.firstChild.className="";portrait(e.firstChild,p.f,{},"",.9,p.lk)}else portrait(e.firstChild,p.f,{},x.k,a,p.lk)}
 }
 

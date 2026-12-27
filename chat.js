@@ -24,13 +24,19 @@ function openChat(){if($("ctabs").hidden||!$("notes").hidden)return;notes(true);
 function openGame(){if($("notes").hidden)return;$("msg").blur();notes(false);const i=$("body").querySelector("input.f,textarea.f");if(i&&!i.disabled&&!i.readOnly)i.focus()}
 /* While the chat is open, the Game tab says when the game needs you and how long you have, and one line on top shows what the game says now */
 let turnK="",turnAt=0;
+/* what the game on screen is doing: over, whether it needs you, the seconds you have left, and the line it shows now (w: who says it) */
+function gameNow(){
+ const B=$("body"),over=!!(duel&&duel.over||net&&net.over),need=!typing&&(!!$("acts").querySelector("button:not(:disabled)")||!!B.querySelector("input.f:not(:disabled),textarea.f")),left=timer?timer.secs-(t-timer.at):car&&car.left?car.left():null;
+ const w=$("who"),x=$("say")||B.querySelector(".tx")||B.querySelector("h2"),m=x?(x.className=="tx"?x.firstChild:x).textContent.trim()+(told_&&x.tagName=="H2"&&x.nextSibling?". "+x.nextSibling.textContent:""):"";
+ return{over,need,s:need&&!over&&left!=null?max(0,Math.ceil(left)):null,m,w:w&&x&&x.id=="say"&&w.textContent&&!m.startsWith(w.textContent)?w.textContent:""};
+}
 function watchGame(first){
  if($("notes").hidden||!duel||!first&&t-turnAt<.2&&t>=turnAt)return;turnAt=t;
- const B=$("body"),G=$("gameT"),over=duel.over||net&&net.over,need=!typing&&(!!$("acts").querySelector("button:not(:disabled)")||!!B.querySelector("input.f:not(:disabled),textarea.f")),left=timer?timer.secs-(t-timer.at):car&&car.left?car.left():null,s=need&&!over&&left!=null?max(0,Math.ceil(left)):null,
+ const G=$("gameT"),{over,need,s,m,w}=gameNow(),p=$("peek"),
   k=over?"over":need?"turn":"",txt=over?"Match over":need?"Your turn"+(s!=null?" "+s:""):"Game";
  if(G.textContent!==txt)G.textContent=txt;G.className=k=="turn"?"turn"+(s!=null&&s<=10?" hot":""):"";
  if(k!==turnK){if(k=="turn"&&!first){tone(880,.1,.1);tone(1175,.14,.1,"triangle",.1);$("live").textContent="It's your turn in the game."}turnK=k}
- const w=$("who"),x=$("say")||B.querySelector(".tx")||B.querySelector("h2"),p=$("peek"),m=x?(x.className=="tx"?x.firstChild:x).textContent.trim()+(told_&&x.tagName=="H2"&&x.nextSibling?". "+x.nextSibling.textContent:""):"";p.hidden=!m;if(p.dataset.m!==m){p.dataset.m=m;p.replaceChildren(...(w&&x&&x.id=="say"&&w.textContent&&!m.startsWith(w.textContent)?[el("b","",w.textContent+":")]:[]),m)}
+ p.hidden=!m;if(p.dataset.m!==m){p.dataset.m=m;p.replaceChildren(...(w?[el("b","",w+":")]:[]),m)}
  banter();
 }
 /* Ready-made teasing, one tap to send. The lines follow the game. The storyteller gets the same lines for a true story and a lie, so they give nothing away */

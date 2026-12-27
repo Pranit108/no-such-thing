@@ -12,6 +12,10 @@ const okKey=k=>typeof k=="string"&&/^[A-Za-z0-9+/]{87}=$/.test(k),okTok=s=>typeo
 const frStamp=()=>F.seq=max(now(),F.seq+1);
 const myName=()=>tidy(ME.n,12)||shortName(ME.f);
 const frUp=k=>{const s=frSeen.get(k);return!!s&&s.on>0&&now()-s.at<FAWAY&&!!fnet},frCount=()=>F.reqs.length+F.list.reduce((n,x)=>n+(x.un|0),0);
+/* a game is running, so nothing here may end it. While a friend link waits for its player there is no game yet */
+const frPlaying=()=>!!cine||pIn()||!!(net&&!net.over&&(net.log.length||net.rnd||net.join))||!!(duel&&!duel.over)||!!(run&&!run.over)||!!ride&&ride.res.length<5;
+/* a game with nobody else in it stops while the friends page is open. These three run by the real clock, so they can't */
+const frHold=()=>!!frPage&&$("sheet").open&&frPlaying()&&!net&&!pIn()&&!["cabaret","race","rare"].includes(car?.id);
 /* a moment when a pop-up would not spoil a game */
 const frFree=()=>!cine&&!tutOn&&!pIn()&&!(net&&!net.over)&&!(duel&&!duel.over)&&!(run&&!run.over)&&!ride;
 
@@ -62,7 +66,7 @@ function frNote(k,o,live){
  const left=(x.out||[]).length;x.out=(x.out||[]).filter(m=>m.i>(+o.got||0));let fresh=0;
  if(Array.isArray(o.out))for(const m of o.out.slice(-FHOLD)){const i=+m?.i||0,s=tidy(m?.m,200);if(i<=(x.in||0)||!s)continue;x.in=i;x.talk=[...(x.talk||[]),{m:s,at:min(i,now())}].slice(-100);fresh++}
  if(live){const v=o.inv&&okTok(o.inv.key)?{key:o.inv.key,mode:carOf(o.inv.mode)?.versus?o.inv.mode:"",pro:!!o.inv.pro}:null;frSeen.set(k,{at:now(),on:cl(o.on|0,0,2),inv:v})}
- if(fresh){const open=frPage===k&&$("sheet").open&&!document.hidden;if(!open){x.un=(x.un|0)+fresh;if(document.hidden)document.title="New message! No Such Thing";if(frFree()&&!$("sheet").open){toast(x.n+" sent you a message.",4);tone(700,.07,.1);tone(930,.07,.1,"triangle",.08)}}else tone(700,.05,.08)}
+ if(fresh){const open=frPage===k&&$("sheet").open&&!document.hidden;if(!open){x.un=(x.un|0)+fresh;if(document.hidden)document.title="New message! No Such Thing";if(!cine&&!tutOn&&!$("sheet").open){toast(x.n+" sent you a message.",4);tone(700,.07,.1);tone(930,.07,.1,"triangle",.08)}}else tone(700,.05,.08)}
  frSave();if(fresh)frSend(k,{},true);else if(live&&(o.hi||!was&&o.on))frSend(k);
  if(frPage===k&&(fresh||left!==x.out.length))frTalk(x);frDraw();frAsk();
 }
@@ -139,17 +143,37 @@ function frInvite(k){if($("sheet").open)$("sheet").close();audio();home();frFor=
 
 /* --- the friends page --- */
 const frState=x=>{const v=frUp(x.k)&&frSeen.get(x.k);return!v?"Offline":v.inv?"Invites you to play "+gameName(gameOf(v.inv.mode,v.inv.pro)):v.on==2?"Online, in a game":"Online"};
-function frButton(){const b=$("friB"),n=frCount(),u=F.list.filter(x=>frUp(x.k)).length,d=b.querySelector("i"),l=b.querySelector("b");d.hidden=!n;d.textContent=n>9?"9+":n;l.hidden=!u;l.textContent=u;b.setAttribute("aria-label",`Friends. ${u} online${n?`, ${n} new`:""}`)}
-function frDraw(){frButton();if($("sheet").open&&frPage==="list"&&$("frlist"))frFill();else if(frPage&&frPage!=="list"&&$("frst")){const x=frOf(frPage);if(x){$("frst").textContent=frState(x);$("frplay").disabled=!frUp(x.k)}}}
-function frList(){frPage="list";sheet("Friends").append(el("div","fr_","",Object.assign(el("div"),{id:"frlist"})));frFill()}
+function frButton(){const b=$("friB"),n=frCount(),u=F.list.filter(x=>frUp(x.k)).length,d=b.querySelector("i"),l=b.querySelector("b");d.hidden=!n;d.textContent=n>9?"9+":n;l.hidden=!u;l.textContent=u;$("game").classList.toggle("hasfr",!!(F.list.length||F.reqs.length));b.setAttribute("aria-label",`Friends. ${u} online${n?`, ${n} new`:""}`)}
+function frDraw(){frButton();if($("sheet").open&&frPage==="list"&&$("frlist"))frFill();else if(frPage&&frPage!=="list"&&$("frst")){const x=frOf(frPage);if(x){$("frst").textContent=frState(x);$("frplay").disabled=!frUp(x.k)||frPlaying()}}}
+/* --- during a game: the page opens lower, so the score stays in sight, and one line says what the game is doing --- */
+let frTurn=false,frBusy=false;
+function frGame(){
+ const S=$("sheet"),on=frBusy=frPlaying();clearInterval(frGame.id);frTurn=false;$("toast").hidden=true;S.classList.toggle("ingame",on);if(!on)return;
+ const b=el("button","","",el("b"),el("span"));b.id="frgame";b.onclick=()=>S.close();S.querySelector("header").after(b);frNow(true);frGame.id=setInterval(frNow,250);
+}
+function frNow(first){
+ const b=$("frgame");if(!b||!$("sheet").open)return clearInterval(frGame.id);
+ if(!frPlaying()){clearInterval(frGame.id);b.remove();frBusy=false;$("sheet").classList.remove("ingame");return frDraw()}
+ const hold=frHold();let need,s=null,m="";
+ if(pIn()){need=!!pty.S&&pNeeds();s=need?max(0,Math.ceil((pty.dl-now())/1000)):null;m=$("body").querySelector("h2")?.textContent||""}
+ else if(cine)need=!!$("cine").querySelector("button");
+ else if($("pg"))need=true;
+ else{const g=gameNow();need=g.need;s=g.s;m=(g.w?g.w+": ":"")+g.m}
+ const txt=hold?"Game paused":need?"Your turn"+(s!=null?" "+s:""):"Game running",x=b.children;
+ if(x[0].textContent!==txt)x[0].textContent=txt;if(x[1].textContent!==m)x[1].textContent=m;
+ b.className=need&&!hold?"turn"+(s!=null&&s<=10?" hot":""):"";b.setAttribute("aria-label",txt+". Back to the game");
+ if(need&&!frTurn&&first!==true&&!hold){tone(880,.1,.1);tone(1175,.14,.1,"triangle",.1);$("live").textContent="It's your turn in the game."}frTurn=need;
+}
+function frList(){frPage="list";sheet("Friends").append(el("div","fr_","",Object.assign(el("div"),{id:"frlist"})));frGame();frFill()}
 function frFill(){
- const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),key=JSON.stringify([F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
+ const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),play=frPlaying(),key=JSON.stringify([play,F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
  const btn=(t,c,f,l)=>{const b=el("button",c,t);if(l)b.setAttribute("aria-label",l);b.onclick=()=>{tone(520,.06,.1);f()};return b};
  if(F.reqs.length){D.append(el("h3","","Friend requests"));for(const r of F.reqs)D.append(el("div","frq","",face_(r.f),el("span","",r.n),btn("Accept","yes",()=>frAccept(r)),btn("Decline","",()=>frNo(r)),btn("Block","",()=>frNo(r,true))))}
  if(L.length){D.append(el("h3","",`Your friends (${L.length})`));
   for(const x of L){const up=frUp(x.k),v=up&&frSeen.get(x.k).inv,b=btn(null,"frm",()=>frChat(x.k),`${x.n}, ${frState(x)}. Open chat`);b.append(face_(x.f,up?"on":"",x.lk),el("span","","",el("b","",x.n),el("small",up?"on":"",frState(x))));if(x.un)b.append(el("i","",x.un>9?"9+":x.un));
-   D.append(el("div","frq","",b,v?btn("Join","yes",()=>frJoin(x.k)):up?btn("Invite","yes",()=>frInvite(x.k),"Invite "+x.n):btn("Chat","",()=>frChat(x.k),"Chat with "+x.n)))}}
+   D.append(el("div","frq","",b,v&&!play?btn("Join","yes",()=>frJoin(x.k)):up&&!play?btn("Invite","yes",()=>frInvite(x.k),"Invite "+x.n):btn("Chat","",()=>frChat(x.k),"Chat with "+x.n)))}}
  else D.append(el("p","lead","You have no friends here yet."),el("ol","steps","",el("li","","Play an online match, with a friend or a stranger."),el("li","","When it ends, tap Add as a friend."),el("li","","When they accept, you can chat and invite each other to games.")));
+ if(play&&L.length)D.append(el("p","note","You can invite or join a friend when your game ends."));
  D.append(el("p","note","Friends can see your name and when you are online. Your friends are saved in this browser. To take them to a new phone, use the code on your player card."));
  if(F.block.length){const d=el("details","move","",el("summary","",`Blocked (${F.block.length})`));for(const b of F.block)d.append(el("div","frq","",face_(b.f|0),el("span","",b.n),btn("Unblock","",()=>{F.block=F.block.filter(x=>x.k!==b.k);frSave();frFill()})));D.append(d)}
 }
@@ -157,14 +181,14 @@ function frChat(k){
  const x=frOf(k);if(!x)return frList();frPage=k;x.un=0;frSave();frButton();
  const S=sheet(x.n),st=Object.assign(el("small","",frState(x)),{id:"frst"}),back=el("button","frback","Back");back.onclick=()=>frList();S.querySelector("header").prepend(back);S.querySelector("h2").append(st);
  const play=el("button","yes","Invite to play"),more=el("button","","Remove or block"),f=el("form","frsay"),i=el("input","f"),go=el("button","yes"),M=Object.assign(el("div"),{id:"frmsgs"});
- play.id="frplay";play.disabled=!frUp(k);play.onclick=()=>frInvite(k);more.onclick=()=>{
+ play.id="frplay";play.disabled=!frUp(k)||frPlaying();play.onclick=()=>frInvite(k);more.onclick=()=>{
   const b=(t,g)=>{const q=el("button","",t);q.onclick=g;return q},bar=S.querySelector(".frbar");
   bar.replaceChildren(b("Cancel",()=>frChat(k)),b("Remove",()=>frDrop(k)),b("Block",()=>frDrop(k,true)));M.replaceChildren(el("p","sys_",`Remove: ${x.n} is no longer your friend, and this chat is deleted here. Block: ${x.n} also can't send you friend requests.`))};
  Object.assign(i,{maxLength:200,placeholder:"Write a message",autocomplete:"off",enterKeyHint:"send"});i.setAttribute("aria-label","Message to "+x.n);M.setAttribute("aria-live","polite");
  go.setAttribute("aria-label","Send");go.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg>';f.append(i,go);f.onsubmit=e=>{e.preventDefault();const y=frOf(k),m=tidy(i.value,200);if(!m||!y)return;
   if((y.out||[]).length>=FHOLD){const p=el("p","sys_",`${y.n} has ${FHOLD} messages waiting. You can send more when they have seen them.`);M.append(p);M.scrollTop=M.scrollHeight;return}
   i.value="";tone(700,.05,.08);const at=max(now(),((y.talk||[]).at(-1)?.i||0)+1);y.out=[...(y.out||[]),{i:at,m}];y.talk=[...(y.talk||[]),{me:1,m,i:at,at:now()}].slice(-100);frSave();frSend(k,{},true);frTalk(y)};
- S.append(el("div","fr_ frchat","",el("div","frbar","",play,more),M,f));frTalk(x);
+ S.append(el("div","fr_ frchat","",el("div","frbar","",play,more),M,f));frGame();frTalk(x);
 }
 function frTalk(x){
  const M=$("frmsgs");if(!M)return;M.replaceChildren();const L=x.talk||[];
@@ -181,8 +205,9 @@ async function frUnpack(o){
  frOff();frKeys.clear();F={...F0,me:{k:o.me.k,j:o.me.j},seq:+o.seq||0,block:(Array.isArray(o.block)?o.block:[]).filter(b=>b&&okKey(b.k)).slice(0,200),reqs:F.reqs,
   list:o.list.filter(x=>x&&okKey(x.k)).slice(0,FMAX).map(x=>({k:x.k,n:tidy(x.n,12)||"Friend",f:cl(x.f|0,0,CH.length-1),id:tidy(x.id,16),lk:cleanLook(x.lk),at:+x.at||0,in:+x.in||0,out:Array.isArray(x.out)?x.out.slice(0,FHOLD):[],talk:[],un:0,since:+x.since||0}))};frSave();frOn();frDraw();
 }
-$("friB").onclick=()=>{tone(520,.06,.1);frList()};
-$("sheet").addEventListener("close",()=>{frPage=null;frAsk()});
+/* in a game, one tap opens the chat that has something new */
+$("friB").onclick=()=>{tone(520,.06,.1);const u=F.list.filter(x=>x.un);frPlaying()&&u.length==1&&!F.reqs.length?frChat(u[0].k):frList()};
+$("sheet").addEventListener("close",()=>{frPage=null;clearInterval(frGame.id);$("sheet").classList.remove("ingame");frAsk()});$("sheet").addEventListener("click",e=>{if(frPage&&e.target===$("sheet")&&frBusy&&e.clientY<$("sheet").getBoundingClientRect().top)$("sheet").close()});
 addEventListener("storage",e=>{if(e.key=="nst-friends"){F=frLoad();frOn();frDraw();const x=frOf(frPage);if(x)frTalk(x)}});
 addEventListener("pagehide",frOff);addEventListener("pageshow",e=>{if(e.persisted)frOn()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){fnet?.relays.forEach(r=>r.wake());const x=frOf(frPage);if(x&&x.un){x.un=0;frSave();frDraw()}}});

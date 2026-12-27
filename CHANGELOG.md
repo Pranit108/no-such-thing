@@ -2,6 +2,16 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.32: Chat with friends during a game
+
+2026-12-27
+
+- The Friends button is now in every game too. Open your friends and chat with them without leaving your game
+- If a friend writes to you while you play, you see a short note at the top. Tap the Friends button to open the chat
+- While the chat is open, one line shows what your game is doing, and tells you when it is your turn
+- Most games against the computer stop while you chat. Online games, parties, Face the Music, Next Station and Rare Find keep running
+- You can invite or join a friend when your game ends
+
 ## 4.31: AI players in a party
 
 2026-12-27

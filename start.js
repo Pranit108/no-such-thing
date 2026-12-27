@@ -10,7 +10,7 @@ addEventListener("keydown",e=>{if(cine||!$("notes").hidden||e.target.matches("in
 if(self.MOVED)unpack(self.MOVED).then(ok=>{if(ok)store("nst-moved",1)});stampStyle();meButton();coinButton();if(!openParty()&&!openLink()&&!openRide())home();setTimeout(lobbyOn,900);setTimeout(visited,1500);frButton();frOn();setInterval(frAsk,1500);addEventListener("hashchange",()=>{if(/^#(ride-|daily|rare$)/.test(location.hash))location.reload()});Object.assign(cur,{px:.7});
 const ro=new ResizeObserver(()=>{size();frame(0)});ro.observe($("game"));size();document.fonts?.ready.then(fit);
 let last=0;let slow_=0,seen_=0;const phone=matchMedia("(pointer:coarse)").matches;
-const tick=n=>{const gap=n-last,dt=min(gap/1000||0,.05);last=n;type();count();frame(dt);chatFrame();cardFrame();pFrame();
+const tick=n=>{const gap=n-last,dt=min(gap/1000||0,.05);last=n;frHold()?frame(0):(type(),count(),frame(dt));chatFrame();cardFrame();pFrame();
  /* a phone that can't keep up gets a slightly softer picture instead of a jerky one */
  if(phone&&gap<200&&sharp>1.250){seen_++;if(gap>24)slow_++;if(seen_>150){if(slow_>75){sharp=sharp>1.600?1.500:1.250;size()}seen_=slow_=0}}
  requestAnimationFrame(tick)};
