@@ -88,6 +88,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
 | `net.js` | Invite links and the live online match |
+| `codes.js` | Join codes: the box on the menu, making a code, and finding the match or party behind it |
 | `next.js` | The Change game button on the end screens, and how two players online agree on the next game |
 | `card.js` | The player card, past games and moving them to another phone |
 | `emo-sound.js` | The sound of each emote, made by the browser. No audio files |

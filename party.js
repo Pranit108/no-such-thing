@@ -168,6 +168,7 @@ function pEnter(){
 }
 function leaveParty(){
  const P=pty;if(!P)return;pty=null;clearInterval(P.tick);pBeat(P,true);if(P.S&&!P.S.list.some(u=>u!==P.u&&pAlive(P,u)))for(const r of P.relays)r.send("s",new Uint8Array(0),true);
+ if(codeOut?.key===P.key){if(P.S&&!P.S.list.some(u=>u!==P.u&&pAlive(P,u)))codeGone();else codeOut=null}
  setTimeout(()=>P.relays.forEach(r=>r.stop()),700);pStore({key:P.key,u:P.u,n:P.n,f:P.f,in:false,paid:P.paid});if(location.hash.startsWith("#party-"))history.replaceState(null,"",location.pathname);
  document.body.classList.remove("party","gco");$("game").classList.remove("pty","group","reveal");$("seats").replaceChildren();$("feed").replaceChildren();$("ptray").hidden=true;scene=null;if(cine)cine.end(true);size();
 }
@@ -205,7 +206,7 @@ function pRender(){
 const pScreens={
  lobby(P,S){
   pGroup("lobby");mood="wait";const h=pHost(P);
-  view(["h2","",h?"Your party":pName(S,S.host)+"'s party"],["p","note tight","",{id:"say",style:"min-height:0"}]);
+  view(["h2","",h?"Your party":pName(S,S.host)+"'s party"],["p","note tight","",{id:"say",style:"min-height:0"}]);$("say").before(codeCard(P.key));
   if(h)$("body").append(...(S.pro?[]:[topicRow()]),pRounds());
   $("body").querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>{S.tp=set0.topic;store("nst-set",set0);pPub(P)}));
   buttons([[["Invite friends","Send the link"],h?"":"go",pInvite],...(h?[[["Start",""],"go",()=>{audio();pStart()}]]:[])]);

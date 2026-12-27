@@ -2,6 +2,14 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.26: Join with a code
+
+2026-12-27
+
+- The main menu has a box for a code. Type a friend's code and you go straight into their 1v1 or party
+- Make a code: choose 1v1 or party, and send your friends a short code instead of a link
+- Every invite link now shows its code too. In a party, everyone can see the code and share it
+
 ## 4.25: Play inside Discord
 
 2026-12-27

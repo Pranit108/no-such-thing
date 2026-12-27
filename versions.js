@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.26",
+"2026-12-27",
+"Join with a code",
+[
+"The main menu has a box for a code. Type a friend's code and you go straight into their 1v1 or party",
+"Make a code: choose 1v1 or party, and send your friends a short code instead of a link",
+"Every invite link now shows its code too. In a party, everyone can see the code and share it"
+]
+],
+[
 "4.25",
 "2026-12-27",
 "Play inside Discord",
