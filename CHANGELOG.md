@@ -11,6 +11,16 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 - The page for playing a friend is shorter. The game is a drop-down, topic and rounds are folded away, and Get my link is always on the screen
 - On the main menu, the text says how the game works, How to play is a real button, and the code box is under the big buttons
 
+## 4.35: Voice chat
+
+2026-12-27
+
+- Talk with your voice in every online 1v1, Pro mode and party. Tap the microphone button to turn it on
+- Nobody hears you until you turn on your own microphone. You can mute yourself or stop at any time
+- A green ring shows who is talking, and the music gets quieter while voice is on
+- With a stranger, you can talk only if you both say yes. If you say no, they can't ask again in that match
+- Voice goes straight from phone to phone. On a few networks it can't connect, and the game tells you
+
 ## 4.34: Secret Country
 
 2026-12-27

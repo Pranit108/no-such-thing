@@ -51,18 +51,20 @@ function band(C,dest,place){
  return{bar,lp};
 }
 
+/* voG: voice.js turns the music down here while people talk */
+let voG=null;const musOut=()=>{if(!voG){voG=A.createGain();voG.connect(out)}return voG};
 let mus=null,musG=null,musBar=0,musAt=0,level=2;
 {const v=store_("nst-snd");if([0,1,2].includes(v))level=v}
 function store_(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{}return null}
 function musicOn(){
- if(!A||mus)return;musG=A.createGain();musG.gain.value=level==2?.85:0;musG.connect(out);mus=(tuneOf||HOUSE)(A,musG);musAt=A.currentTime+.25;musBar=0;
+ if(!A||mus)return;musG=A.createGain();musG.gain.value=level==2?.85:0;musG.connect(musOut());mus=(tuneOf||HOUSE)(A,musG);musAt=A.currentTime+.25;musBar=0;
  setInterval(()=>{if(A.state!="running")return;if(musAt<A.currentTime-.5)musAt=A.currentTime+.1;while(musAt<A.currentTime+.6){if(level==2)mus.bar(musBar,musAt);musBar++;musAt+=mus.len||BEAT*4}},150);
 }
 /* change the band. make(C,dest) returns {bar(i,time), lp, len: seconds per bar, stop()}. null brings back the menu tune */
 const HOUSE=(C,d)=>menuTune(C,d);let tuneOf=null;
 function musicSwap(make){
  if(tuneOf===make)return;tuneOf=make;if(!A||!mus)return;const old=musG,was=mus,n=A.currentTime;old.gain.cancelScheduledValues(n);old.gain.setTargetAtTime(0,n,.25);setTimeout(()=>{was.stop?.();old.disconnect()},1600);
- musG=A.createGain();musG.gain.value=level==2?.85:0;musG.connect(out);mus=(make||HOUSE)(A,musG);musAt=n+.5;musBar=0;
+ musG=A.createGain();musG.gain.value=level==2?.85:0;musG.connect(musOut());mus=(make||HOUSE)(A,musG);musAt=n+.5;musBar=0;
 }
 /* the band goes muffled in a tunnel */
 const muffle=on=>{if(mus)mus.lp.frequency.setTargetAtTime(on?480:9000,A.currentTime,.15)};

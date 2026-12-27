@@ -63,7 +63,7 @@ async function meetUp(L,q,mate,pk,mode,role){
 /* --- screens --- */
 function strangers(want="any"){
  blindTo=0;if(net)leaveNet();lobbyOn();mood="wait";const L=CARS.filter(c=>c.versus),opts=[{id:"any",name:"Any game"},...L];
- view(["h2","","Play a stranger"],["p","","You cannot see names or type messages. You can send faces and ready-made lines.",{style:"margin-top:6px"}]);
+ view(["h2","","Play a stranger"],["p","","You cannot see names or type messages. You can send faces and ready-made lines, and talk with voice if you both say yes.",{style:"margin-top:6px"}]);
  const d=gamePick(opts,want,id=>want=id);
  const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));$("body").append(aiSwitch());swap(ME.f);meOn=true;
  buttons([["Back","",upMenu],["Find someone","go",()=>{audio();brief(want=="any"?"any":want+"_net",()=>queueUp(want),()=>strangers(want))}]]);crowd();fit();
