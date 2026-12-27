@@ -2,6 +2,12 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.28: Faster start in Discord
+
+2026-12-27
+
+- Inside Discord, the game connects about 5 seconds faster
+
 ## 4.27: Join with a code
 
 2026-12-27

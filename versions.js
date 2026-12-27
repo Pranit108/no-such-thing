@@ -1,6 +1,14 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.28",
+"2026-12-27",
+"Faster start in Discord",
+[
+"Inside Discord, the game connects about 5 seconds faster"
+]
+],
+[
 "4.27",
 "2026-12-27",
 "Join with a code",
