@@ -1,7 +1,7 @@
 /* ---------- party: 3 to 8 friends, one link, one compartment ---------- */
 /* Everyone hears everyone through the same relays as a 1v1 match. One phone, the host, keeps the order of play and sends out
    the state S. The others send what they do: a story, a question, an answer, a vote. If the host goes quiet, the next person takes over. */
-const PMAX=8,PMIN=3,LESSON=[2.8,8,13.4,19.2],PSECS={intro:6,tell:75,ask:40,ans:60,vote:25,open:9,show:15,void:5};
+const PMAX=8,PMIN=3,LESSON=[2.8,8,13.4,19.2],PSECS={intro:6,tell:75,ask:45,ans:60,vote:25,open:9,show:20,void:5};
 const PH=["lobby","intro","tell","ask","ans","vote","open","show","void","end"];
 const HUES=["#ffb35c","#e2b8ff","#ff9d7a","#e8c9a0","#9be0b4","#f8dd8e","#8fd0ff","#ffa45e","#d9b8ff","#7fb0ff","#7fe8cd","#b9c5ff"];
 let pty=null;
@@ -26,17 +26,17 @@ async function pFree(u){
 
 /* --- the connection --- */
 async function pConnect(o){
- const P=pty={S:null,old:null,in:false,hear:{},got:{},chat:[],out:[],act:null,secret:null,deal:null,em:{i:0,k:""},emo:{},ty:0,relays:[],dl:0,at:"",sAt:now(),born:now(),n_:0,paid:0,unread:0,votes:{},bots:{},botPlan:{},...o};
+ const P=pty={S:null,old:null,in:false,hear:{},got:{},chat:[],out:[],act:null,secret:null,deal:null,em:{i:0,k:""},emo:{},ty:0,relays:[],dl:0,at:"",sAt:now(),born:now(),n_:0,paid:0,unread:0,votes:{},bots:{},botPlan:{},rx:{},myRx:[],...o};
  P.aes=await crypto.subtle.importKey("raw",await digest("nst key "+P.key),"AES-GCM",false,["encrypt","decrypt"]);
  const topic="nosuchthing/"+hex((await digest("nst party 1 "+P.key)).slice(0,12));if(pty!==P)return;
  P.relays=RELAYS.map(x=>relay(x,"nsp"+P.u.slice(0,8),topic,(t,p)=>pHear(P,t,p),()=>{if(P.relays.some(r=>r.ok)){pBeat(P);if(pHost(P))pSend(P)}pLull()}));
  P.tick=setInterval(()=>pTick(P),500);
 }
-const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),fl:flOk(ME.fl),in:P.in,ty:P.ty,em:P.em,vo:voFacts(P.key),a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),bye:bye?1:0});
+const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),fl:flOk(ME.fl),in:P.in,ty:P.ty,em:P.em,vo:voFacts(P.key),a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),r:P.myRx.slice(-14),bye:bye?1:0});
 const pBeat=(P,bye)=>{if(P.aes)post(P,"p/"+P.u,pMe(P,bye))};
 const pSend=P=>{const S=P.S;S.by=P.u;S.left=max(0,P.dl-now());P.sAt=now();if(P.aes)post(P,"s",S,true)};
 const pStore=(v,x)=>{try{if(v===undefined)return(x=sessionStorage.getItem("nst-party"))?JSON.parse(x):store("nst-party");sessionStorage.setItem("nst-party",JSON.stringify(v))}catch{}return store("nst-party",v)};
-const pKeep=P=>pStore({key:P.key,u:P.u,n:P.n,f:P.f,in:P.in,act:P.act,secret:P.secret,deal:P.deal,dealt:P.dealt,cutG:P.cutG,out:P.out.slice(-14),chat:P.chat.slice(-60),got:P.got,paid:P.paid,S:P.S});
+const pKeep=P=>pStore({key:P.key,u:P.u,n:P.n,f:P.f,in:P.in,act:P.act,secret:P.secret,deal:P.deal,dealt:P.dealt,cutG:P.cutG,out:P.out.slice(-14),chat:P.chat.slice(-60),rx:P.rx,myRx:P.myRx.slice(-14),got:P.got,paid:P.paid,S:P.S});
 /* people, not AI players. Only a person can run the party or keep it open */
 const pOther=(P,ms)=>P.S.list.some(u=>u!==P.u&&!isAI(u)&&pAlive(P,u,ms));
 /* someone we have not heard yet gets a few seconds, for example right after a reload */
@@ -49,8 +49,8 @@ async function pHear(P,t,p){
  if(t[0]!="p"||typeof o.u!="string"||o.u===P.u||isAI(o.u)&&(pHost(P)||!P.S?.pl[o.u]))return;const u=tidy(o.u,16),old=P.hear[u],a=o.a&&typeof o.a=="object"?o.a:null;
  P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),fl:flOk(o.fl),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye,vo:voRead(o.vo,old?.vo)};
  const k=o.em&&typeof o.em.k=="string"?o.em.k:"",i=+o.em?.i||0;if((old||isAI(u))&&i>(P.got["e"+u]||0)&&k)pEmo(P,u,k);if(i)P.got["e"+u]=i;
- if(Array.isArray(o.c)&&P.in)for(const x of o.c.slice(-14)){const i=+x?.i||0,m=tidy(x?.m,140);if(!m||i<=(P.got[u]||0))continue;P.got[u]=i;pLine(P,{u,m,n:P.S?.pl[u]?.n||tidy(o.n,12),f:P.S?.pl[u]?.f??cl(o.f|0,0,CH.length-1)},now()-i<20000||!!old)}
- if(pHost(P))pDrive(P);if(old?.ty!==P.hear[u].ty)pLull();
+ if(Array.isArray(o.c)&&P.in)for(const x of o.c.slice(-14)){const i=+x?.i||0,m=tidy(x?.m,140);if(!m||i<=(P.got[u]||0))continue;P.got[u]=i;pLine(P,{u,m,id:u+":"+i,n:P.S?.pl[u]?.n||tidy(o.n,12),f:P.S?.pl[u]?.f??cl(o.f|0,0,CH.length-1)},now()-i<20000||!!old)}
+ pRxHear(P,u,o.r);if(pHost(P))pDrive(P);if(old?.ty!==P.hear[u].ty){pLull();pSeats()}
 }
 /* a newer state wins. After a change of host the higher number wins, so two hosts never fight for long */
 function pAdopt(P,S){
@@ -99,15 +99,18 @@ function pDrive(P){
  for(const u of[...S.list]){if(u===P.u)continue;const gone=!pAlive(P,u,S.ph=="lobby"?45000:15000);if(S.ph=="lobby"&&gone){S.list=S.list.filter(x=>x!==u);delete S.pl[u]}else if(S.pl[u])S.pl[u].away=gone}
  const away=u=>!S.pl[u]||S.pl[u].away,late=q>P.dl+3500,A=u=>pDone(P,u);let a;
  if(S.ph=="intro"&&(q>P.dl||S.order.every(u=>away(u)||A(u)?.seen)))pGo(P,"tell");
- else if(S.ph=="tell"){if((a=A(S.teller))?.tell){S.c={n:tidy(a.tell.n,a.tell.c===OWN?OWNMAX:30)||"Nameless Thing",c:kindFrom(a.tell.c),h:tidy(a.tell.h,32)};pGo(P,"ask")}else if(late||away(S.teller))pVoid(P,pName(S,S.teller)+(away(S.teller)?" is away, so we skip this turn.":" ran out of time."))}
- else if(S.ph=="ask"){if((a=A(S.asker))?.ask){S.q={u:S.asker,q:tidy(a.ask,90)||"Really?"};pGo(P,"ans")}else if(late||away(S.asker)){S.q={u:"",q:S.pro?"When was this?":"Where's it from?"};pGo(P,"ans")}}
+ else if(S.ph=="tell"){if((a=A(S.teller))?.tell){S.c={n:tidy(a.tell.n,a.tell.c===OWN?OWNMAX:30)||"Nameless Thing",c:kindFrom(a.tell.c),h:tidy(a.tell.h,32)};S.rdy=[];pGo(P,"ask")}else if(late||away(S.teller))pVoid(P,pName(S,S.teller)+(away(S.teller)?" is away, so we skip this turn.":" ran out of time."))}
+ /* everybody asks in the chat and the storyteller answers there. It ends early when all people who vote are ready */
+ else if(S.ph=="ask"){
+  const V=pVoters(S).filter(u=>!away(u)),H=V.filter(u=>!isAI(u)),W=H.length?H:V;for(const u of V)if(A(u)?.go&&!S.rdy.includes(u))S.rdy.push(u);
+  if(away(S.teller))pVoid(P,pName(S,S.teller)+" left before answering.");else if(q>P.dl||q>P.dl-PSECS.ask*1000+6000&&W.every(u=>S.rdy.includes(u))){S.a={a:"",s:0,e:0};S.voted=[];S.rdy=[];P.votes={};pGo(P,"vote")}}
  else if(S.ph=="ans"){if((a=A(S.teller))?.ans){S.a={a:tidy(a.ans.a,140),s:cl(a.ans.s|0,0,999),e:cl(a.ans.e|0,0,99)};S.voted=[];P.votes={};pGo(P,"vote")}else if(away(S.teller))pVoid(P,pName(S,S.teller)+" left before answering.");else if(late){S.a={a:"",s:60,e:0};S.voted=[];P.votes={};pGo(P,"vote")}}
  else if(S.ph=="vote"){
   for(const u of pVoters(S)){const v=A(u)?.vote;if((v===0||v===1)&&!(u in P.votes)){P.votes[u]=v;if(!S.voted.includes(u))S.voted.push(u)}}
   const left=pVoters(S).filter(u=>!S.voted.includes(u)&&!away(u));if(S.voted.length&&!left.length||q>P.dl+1500)S.voted.length?pGo(P,"open"):pVoid(P,"Nobody voted, so no points.");
  }
  else if(S.ph=="open"){if((a=A(S.teller))?.open){if(!P.busy){P.busy=true;const k=S.g+"."+S.T,x=a.open;seal(tidy(x.salt,16),!!x.lie,S.c.n).then(h=>{P.busy=false;if(pty===P&&pHost(P)&&P.S.ph=="open"&&P.S.g+"."+P.S.T===k){pScore(P,x,h!==P.S.c.h);pPub(P)}})}}else if(late||away(S.teller))pVoid(P,pName(S,S.teller)+" left with the truth. No points.")}
- else if(S.ph=="show"){for(const u of S.order)if(A(u)?.next&&!S.rdy.includes(u))S.rdy.push(u);if(q>P.dl||S.order.every(u=>away(u)||S.rdy.includes(u)))pNext(P)}
+ else if(S.ph=="show"){for(const u of S.order)if(A(u)?.next&&!S.rdy.includes(u))S.rdy.push(u);/* a few seconds to laugh about it first */if(q>P.dl||q>P.dl-14000&&S.order.every(u=>away(u)||S.rdy.includes(u)))pNext(P)}
  else if(S.ph=="void"&&q>P.dl)pNext(P);
  if(JSON.stringify(P.S)!==before)pPub(P);
 }
@@ -126,7 +129,7 @@ function pNext(P){
   if(tells(S.order[S.i]))break;S.i++;
  }
  const alive=S.order.filter(up);if(alive.length<2||!tells(S.order[S.i]))return pGo(P,"end");
- S.teller=S.order[S.i];const c=alive.filter(u=>u!==S.teller);S.asker=c[(S.i+S.r)%c.length];pGo(P,"tell");
+ S.teller=S.order[S.i];S.asker="";pGo(P,"tell");
 }
 function pStart(){
  const P=pty,S=P.S,L=S.list.filter(u=>pAlive(P,u));if(!pHost(P)||L.length<PMIN)return;
@@ -137,7 +140,7 @@ function pStart(){
 /* --- what this phone does --- */
 function pAct(x){const P=pty,S=P.S,k=S.g+"."+S.T;P.act=P.act?.k===k?{...P.act,...x}:{k,...x};P.ty=0;pKeep(P);pBeat(P);if(pHost(P))pDrive(P)}
 /* is the party waiting for me? */
-const pNeeds=()=>{const P=pty,S=P.S;return S.ph=="tell"||S.ph=="ans"?S.teller===P.u:S.ph=="ask"?S.asker===P.u:S.ph=="vote"&&S.teller!==P.u&&S.order.includes(P.u)&&pMine("vote")===undefined};
+const pNeeds=()=>{const P=pty,S=P.S;return ["tell","ask","ans"].includes(S.ph)?S.teller===P.u:S.ph=="vote"&&S.teller!==P.u&&S.order.includes(P.u)&&pMine("vote")===undefined};
 const pMine=k=>{const P=pty,S=P.S;return P.act?.k===S.g+"."+S.T?P.act[k]:undefined};
 async function pTell(s){const P=pty,S=P.S,k=S.g+"."+S.T,salt=code();P.secret={k,lie:s.lie,mine:!!s.mine,salt,item:s.item,note:s.note};const h=await seal(salt,s.lie,s.item[0]);if(pty!==P||P.S.g+"."+P.S.T!==k)return;pAct({tell:{n:s.item[0],c:s.item[1],h}});P.at="";pRender()}
 /* when the clock runs out, do the obvious thing. The truth is opened by itself once the votes are in */
@@ -147,8 +150,7 @@ function pAuto(P){
  if(!out)return;
  if(S.ph=="tell"&&S.teller===me&&!pMine("tell")&&P.deal&&!S.pro&&!P.telling){P.telling=true;pTell({lie:false,item:P.deal,note:P.deal[2]+" "+P.deal[3]}).then(()=>P.telling=false);toast("Out of time, so you told the true one.",3)}
  if(S.ph=="tell"&&S.teller===me&&S.pro&&!pMine("tell"))$("own")?.send?.();
- if(S.ph=="ask"&&S.asker===me&&!pMine("ask"))pAct({ask:S.pro?"When was this?":"Where's it from?"});
- if(S.ph=="ans"&&S.teller===me&&!pMine("ans")){const i=$("ans");pAct({ans:{a:i?.value.trim()||"...",s:PSECS.ans,e:P.edits|0}})}
+ if(S.ph=="ans"&&S.teller===me&&!pMine("ans"))pAct({ans:{a:"...",s:PSECS.ans,e:0}});
 }
 
 /* --- getting in --- */
@@ -183,7 +185,7 @@ function leaveParty(){
 function openParty(){
  const m=ONLINE&&location.hash.match(/^#party-([a-z2-9]{16})$/);if(!m)return false;const key=m[1],o=pStore(),mine=o&&o.key===key&&/^[a-z2-9]{16}$/.test(o.u);home_();
  const go=ok=>{
-  if(ok&&mine&&o.in){const S=o.S&&cleanState(o.S);pConnect({key,u:o.u,n:o.n,f:cl(o.f|0,0,CH.length-1),in:true,act:o.act,secret:o.secret,deal:o.deal,dealt:o.dealt,cutG:o.cutG,out:o.out||[],chat:o.chat||[],got:o.got||{},paid:o.paid|0,S});if(S)pty.dl=now()+S.left;pEnter();return pRender()}
+  if(ok&&mine&&o.in){const S=o.S&&cleanState(o.S);pConnect({key,u:o.u,n:o.n,f:cl(o.f|0,0,CH.length-1),in:true,act:o.act,secret:o.secret,deal:o.deal,dealt:o.dealt,cutG:o.cutG,out:o.out||[],chat:o.chat||[],rx:o.rx||{},myRx:o.myRx||[],got:o.got||{},paid:o.paid|0,S});if(S)pty.dl=now()+S.left;pEnter();return pRender()}
   const u=ok&&mine?o.u:code();if(!(ok&&mine))pFree(u);pConnect({key,u,n:"",f:0,paid:ok&&mine?o.paid|0:0});pDoor();
  };mine?pFree(o.u).then(go):go(false);return true;
 }
@@ -195,12 +197,14 @@ function pChanged(P){
 }
 /* turns changes into lines in the chat */
 function pDiff(P,o,S){
- const say=(m,c="",flash=0)=>pLine(P,{m,sys:c||"i",flash},true);if(!o)return;
+ const say=(m,c="",flash=0,id="")=>pLine(P,{m,sys:c||"i",flash,id},true);if(!o)return;
  for(const u of S.list){if(!o.pl[u]){if(u!==P.u){say(S.pl[u].n+" got on the train","in");[523,784].forEach((f,i)=>tone(f,.12,.1,"triangle",i*.08))}}else if(S.pl[u].away!==o.pl[u].away&&u!==P.u)say(S.pl[u].n+(S.pl[u].away?" is away":" is back"),S.pl[u].away?"out":"in")}
  for(const u of o.list)if(!S.pl[u])say(o.pl[u].n+" got off","out");
  if(S.host!==o.host&&S.pl[S.host])say((S.host===P.u?"You run":S.pl[S.host].n+" runs")+" the party now");
- if(S.T===o.T&&S.ph=="vote")for(const u of S.voted)if(!o.voted.includes(u)){say((u===P.u?"You have":pName(S,u)+" has")+" voted","ok",1);tone(880,.06,.07)}
+ if(S.T===o.T&&S.ph=="vote")for(const u of S.voted)if(!o.voted.includes(u)){say((u===P.u?"You have":pName(S,u)+" has")+" voted","ok");tone(880,.06,.07)}
  if(S.ph=="tell"&&(o.ph!="tell"||o.T!==S.T)){if(S.r!==o.r||o.ph=="intro")say("Round "+S.r+" of "+S.R);say(S.teller===P.u?"It's your story":pName(S,S.teller)+" tells the next one")}
+ if(S.ph=="ask"&&o.ph!="ask")say("\u{1F4D6} "+pName(S,S.teller)+": "+S.c.n,"st",0,"t."+S.g+"."+S.T);
+ if(S.ph=="vote"&&o.ph!="vote"&&o.ph!="open")say("Time to vote: real, or a lie?","tm");
  if(S.ph=="show"&&o.ph!="show")P.shown=""
 }
 const pTurn=S=>["tell","ask","ans","vote","open","show"].includes(S.ph);
@@ -208,7 +212,7 @@ function pRender(){
  const P=pty;if(!P||!P.in||cine)return;const S=P.S;
  if(!S||!S.pl[P.u]){if(P.at!="wait"){P.at="wait";scene=null;view(["h2","",S&&S.list.length>=PMAX?"This party is full":"Finding your seat..."],["p","","",{id:"say",style:"margin-top:8px"}]);buttons([["Menu","",home]])}pLull();pSeats();return}
  const ph=S.ph=="open"?"vote":S.ph,k=S.g+"."+S.T+"."+ph+(ph=="lobby"?pHost(P):"");
- if(k!==P.at){P.at=k;tok++;typing=null;talk=0;timer=null;emo=null;$("stamp").className="";$("ptray").hidden=true;if($("dlg").open&&ph=="end")$("dlg").close();pBuild(P,S,ph)}
+ if(k!==P.at){P.at=k;tok++;typing=null;talk=0;timer=null;emo=null;$("stamp").className="";$("ptray").hidden=true;if($("dlg").open&&ph=="end")$("dlg").close();pBuild(P,S,ph);pQuick(P,S,ph)}
  pSeats();pLull();
 }
 const pScreens={
@@ -230,26 +234,14 @@ const pScreens={
  },
  ask(P,S){
   const n=pName(S,S.teller),it=[S.c.n,S.c.c,"","",""];
-  if(S.teller===P.u){mood="wait";return pStory(P,S)}
-  speak(n,claim(who,it),()=>{if(S.asker!==P.u||pMine("ask"))return pNote("");pNote("It is your turn to ask a question. Ask a good one.");tone(988,.14,.1);
-   const ask=q=>{$("acts").innerHTML="";pAct({ask:q});pNote("")};buttons([...asks(it,ask),["Ask your own question","wide",()=>own({item:it},ask)]],3)});
- },
- ans(P,S){
-  const a=S.q.u&&S.pl[S.q.u];mood="listen";
-  const top=()=>{view(["p","",a?(S.q.u===P.u?"You asked":a.n+" asks"):"Everyone wants to know",{id:"who"}],["p","tight",S.q.q,{id:"say"}])};
-  if(S.teller!==P.u){top();pNote("");$("acts").innerHTML="";return fit()}
-  top();const s=P.secret||{},i=el("input","f"),at=t;let len=0,back=false;P.edits=0;Object.assign(i,{id:"ans",maxLength:140,placeholder:"Your answer",autocomplete:"off"});i.setAttribute("aria-label","Your answer");
-  $("body").append(el("p","note",s.note?(s.lie?"Your lie: ":"What you know: ")+s.note:s.lie?"Make it up, and sound sure.":"You know this story. Just tell the truth."),i);
-  i.oninput=()=>{const l=i.value.length;if(l<len&&!back){back=true;P.edits++}else if(l>len)back=false;len=l;const v=l?1:0;if(P.ty!==v){P.ty=v;pBeat(P)}};
-  const go=()=>{if(!i.value.trim())return i.focus();$("acts").innerHTML="";i.disabled=true;pAct({ans:{a:i.value.trim(),s:max(1,round(t-at)),e:P.edits}})};i.onkeydown=e=>{if(e.key=="Enter")go()};
-  buttons([["Answer","go",go]]);tone(988,.14,.1);i.focus();
+  if(S.teller===P.u){mood="wait";tone(988,.14,.1);return pStory(P,S)}
+  speak(n,claim(who,it),()=>{pNote("");if(S.order.includes(P.u)&&!pMine("go")&&S.ph=="ask")buttons([["I'm ready to vote","go wide",()=>{$("acts").innerHTML="";tone(620,.08,.1);pAct({go:1});pLull();fit()}]]);pLull()});
  },
  vote(P,S){
-  const n=pName(S,S.teller),x=S.a,mine=S.teller===P.u;nerve=x.e>2||x.s>35?"sweaty":"calm";
-  const info=n+" took "+x.s+(x.s==1?" second":" seconds")+(x.e?" and rewrote it "+(x.e==1?"once":x.e==2?"twice":x.e+" times"):"")+".";
-  if(mine){view(["p","","Your answer",{id:"who"}],["p","tight",x.a||"...",{id:"say"}]);pNote("");$("acts").innerHTML="";return fit()}
-  speak(n,x.a||"...",()=>{$("say").className="tight";$("body").append(el("p","note",info));pNote("");
-   if(pMine("vote")===undefined&&S.order.includes(P.u)){guessQ();buttons([["It's real","real",()=>pVote(1)],["It's a lie","fake",()=>pVote(0)]])}pLull()});
+  const n=pName(S,S.teller),it=[S.c.n,S.c.c,"","",""];nerve="calm";
+  if(S.teller===P.u)return pStory(P,S);
+  view(["p","",n+" says",{id:"who"}],["p","tight","",{id:"say"}]);$("say").textContent=claim(who,it).replace(/[*]/g,"");pNote("");
+  if(pMine("vote")===undefined&&S.order.includes(P.u)){guessQ();buttons([["It's real","real",()=>pVote(1)],["It's a lie","fake",()=>pVote(0)]])}pLull();fit();
  },
  show(P,S){
   const n=pName(S,S.teller),it=[S.c.n,S.c.c,"","",S.o.fact],lie=S.o.lie,V=S.voted.filter(u=>S.pl[u]),f=V.filter(u=>!S.gain[u]).length,me=P.u;
@@ -262,7 +254,8 @@ const pScreens={
    $("body").querySelector("h2").textContent=lie?(all?(me===S.teller?"You fooled everyone!":n+" fooled everyone!"):f?`${n} fooled ${f===1?andList(V.filter(u=>!S.gain[u]).map(u=>u===me?"you":S.pl[u].n)):f+" people"}`:"Nobody fell for it"):f?"That was true":"Everyone believed it";
    V.forEach((u,i)=>{chips[i].classList.add(S.gain[u]?"ok":"no");if(S.gain[u])chips[i].append(el("em","","+"+S.gain[u]))});
    $("body").append(el("p","res_",(lie?nm+" was made up. ":S.o.mine?n+" says it's real"+(it[4]?': "'+it[4].replace(/[.]$/,"")+'". ':". "):it[4]+" ")+(S.gain[S.teller]?(me===S.teller?"You get ":n+" gets ")+S.gain[S.teller]+" points.":"")));
-   if(!lie&&!own1(it))lookUp(it);const lie_=lie?"made it up":"told the truth";pLine(P,{m:`${n} ${lie_}. ${f?f+" "+(f==1?"person":"people")+" got it wrong":"Everyone got it right"}`,sys:lie?"out":"ok",quiet:1},true);
+   if(!lie&&!own1(it))lookUp(it);pLine(P,{m:lie?(all?`${n} fooled everyone! \u{1F608}`:f?`It was a lie! ${n} fooled ${f} ${f==1?"person":"people"} \u{1F608}`:`It was a lie! Nobody believed ${n} \u{1F602}`):f?`It was true! ${f} ${f==1?"person":"people"} got it wrong \u{1F631}`:"It was true, and everyone knew \u{1F44F}",sys:"big",id:"s."+S.g+"."+S.T,quiet:1},true);
+   {const was=u=>S.pl[u].pts-(S.gain[u]|0),lead=g=>{const L=S.list.filter(u=>S.order.includes(u)),m=max(...L.map(g)),w=L.filter(u=>g(u)===m);return w.length==1&&m>0?w[0]:""},a=lead(u=>S.pl[u].pts);if(a&&a!==lead(was))pLine(P,{m:"\u{1F3C6} "+(a===me?"You are":S.pl[a].n+" is")+" in the lead!",sys:"tm",quiet:1},true)}
    $("live").textContent=$("body").innerText;P.shown=S.g+"."+S.T;pSeats();
    buttons([["Next","go",()=>{pAct({next:1});pLull()}]]);pLull();
   });
@@ -283,6 +276,7 @@ const pScreens={
   buttons([["Share","",b=>shareIt(b,txt,SITE)],...(pHost(P)?[[["Change game",S.pro?"To Original mode":"To Pro mode"],"",()=>again({pro:!S.pro})],["Play again","go wide",()=>again()]]:[["Leave","",home]])],2);
  }
 };
+pScreens.ans=pScreens.ask;
 const pBuild=(P,S,ph)=>{musicSwap(ph=="lobby"?null:RIDE_TUNE);$("game").classList.toggle("group",!pTurn(S));$("game").classList.toggle("reveal",ph=="show");if(pTurn(S)){scene=null;who=CH[S.pl[S.teller]?.f||0];P.lk=S.pl[S.teller]?.lk;nerve="calm";blindTo=0;darkTo=0;speaker=null}pScreens[ph](P,S)};
 const pHold=x=>{view(["p","","",{id:"who"}],["p","tight",x,{id:"say"}]);$("acts").innerHTML="";fit()};
 /* the teller's own view while the others wonder */
@@ -310,8 +304,8 @@ function pLull(){
   if(h&&b){b.disabled=L<PMIN;const sm=b.querySelector("small");if(sm)sm.textContent=L<PMIN?`Waiting for ${PMIN-L} more`:`${L} players`;else if(!sm)b.append(el("small","",L<PMIN?`Waiting for ${PMIN-L} more`:`${L} players`))}}
  pBotPaint(S);
  if(S.ph=="tell"&&S.teller!==me&&s)s.textContent=n+" is picking a story...";
- if(S.ph=="ask"&&st&&!st.dataset.x)st.textContent=S.asker===me?"":(S.asker===me?"You are":pName(S,S.asker)+" is")+" thinking of a question...";
- if(S.ph=="ans"&&st)st.textContent=typing_?n+" is typing...":n+" is working on an answer...";
+ if((S.ph=="ask"||S.ph=="ans")&&st){st.textContent=S.teller===me?"Everyone is asking you questions. Answer in the chat and make them believe you!":typing_?n+" is typing...":`Ask ${n} anything in the chat.`;
+  const b=$("a0"),H=V.filter(u=>!isAI(u));if(b&&S.teller!==me&&b.className.includes("go"))b.replaceChildren("I'm ready to vote",el("small","",`${H.filter(u=>S.rdy.includes(u)).length} of ${H.length} ready`))}
  if((S.ph=="vote"||S.ph=="open")&&st){const v=pMine("vote"),q=S.ph=="open"||!left.length?"The truth is on its way...":left.length==1?"Waiting for "+(left[0]===me?"you":pName(S,left[0]))+"...":`${S.voted.length} of ${V.length} have voted.`;
   st.textContent=S.teller===me?q:v===undefined?(S.order.includes(me)?(typing?"":"What do you say?"):"You're in from the next round. "+q):(v?"You said it's real. ":"You said no such thing. ")+q}
  if(S.ph=="show"){const b=$("a0");if(b&&b.className.includes("go")&&P.shown===S.g+"."+S.T){const w=S.order.filter(u=>!S.pl[u]?.away).length,d=pMine("next");b.disabled=!!d;b.replaceChildren(d?"Waiting for the others":"Next",el("small","",`${S.rdy.length} of ${w} ready`))}}
@@ -322,12 +316,12 @@ const seatEls={};
 function pSeats(){
  const P=pty,S=P?.S,box=$("seats");if(!S||!P.in)return;const L=S.list,hide=S.ph=="show"&&P.shown!==S.g+"."+S.T;
  for(const u in seatEls)if(!L.includes(u)){seatEls[u].remove();delete seatEls[u]}
- L.forEach((u,i)=>{const p=S.pl[u];let e=seatEls[u];if(!e||!e.isConnected){e=seatEls[u]=el("div","seat","",el("canvas"),el("b"),el("span"),el("i"));e.firstChild.width=e.firstChild.height=108}
+ L.forEach((u,i)=>{const p=S.pl[u];let e=seatEls[u];if(!e||!e.isConnected){e=seatEls[u]=el("div","seat","",el("canvas"),el("b"),el("span"),el("i"),el("u"));e.firstChild.width=e.firstChild.height=108}
   if(box.children[i]!==e)box.insertBefore(e,box.children[i]||null);
   const k=p.f+"|"+(p.lk||[]).join();if(e.k!==k){e.k=k;portrait(e.firstChild,p.f,{},"",.9,p.lk)}
   if(e.fl!==(p.fl||"")){e.fl=p.fl||"";e.querySelector(".fl")?.remove();e.append(flag(e.fl))}
-  const on=pTurn(S)&&S.teller===u,ask=(S.ph=="ask"||S.ph=="ans")&&S.asker===u,ok=(S.ph=="vote"||S.ph=="open")&&S.voted.includes(u)||S.ph=="show"&&S.rdy.includes(u);
-  e.className="seat"+(on?" tell":"")+(ask?" ask":"")+(ok?" ok":"")+(p.away?" away":"")+(u===P.u?" me":"");e.children[2].textContent=u===P.u?"You":p.n;e.children[3].textContent=on?"":ok?"✓":ask?"?":"";
+  const on=pTurn(S)&&S.teller===u,ask=u!==P.u&&!!P.hear[u]?.ty,ok=(S.ph=="vote"||S.ph=="open")&&S.voted.includes(u)||["show","ask"].includes(S.ph)&&S.rdy.includes(u);
+  e.className="seat"+(on?" tell":"")+(ask?" ask":"")+(ok?" ok":"")+(p.away?" away":"")+(u===P.u?" me":"");e.children[2].textContent=u===P.u?"You":p.n;e.children[3].textContent=ask?"\u2026":on?"":ok?"\u2713":"";
   const v=S.ph=="lobby"?"":hide?String(p.pts-(S.gain?.[u]|0)):String(p.pts);if(e.children[1].textContent!==v){const was=e.children[1].textContent;e.children[1].textContent=v;if(was!==""&&v!==""&&+v>+was){e.children[1].className="";void e.offsetWidth;e.children[1].className="up"}}
   e.children[1].hidden=v==="";
  });
@@ -337,7 +331,7 @@ function pEmo(P,u,k){if(!EMO[k]||!Object.hasOwn(TUNE,k))return;P.emo[u]={k,at:t}
 /* called on every frame: the clock, and the small portraits that are pulling a face */
 function pFrame(){
  const P=pty;if(!P||!P.in||!P.S)return;const S=P.S,T_=pSecs(S),b=$("ptime").firstChild,on=["tell","ask","ans","vote"].includes(S.ph);$("ptime").hidden=!on;
- if(on){const l=max(0,P.dl-now())/1000,mine=pNeeds();b.style.transform=`scaleX(${cl(l/T_)})`;$("ptime").className=mine?l<10?"hot":"my":"";if(mine&&l<6&&l>0&&floor(l)!==P.beep){P.beep=floor(l);tone(740,.05,.07)}}
+ if(on){const l=max(0,P.dl-now())/1000,mine=pNeeds();b.style.transform=`scaleX(${cl(l/T_)})`;$("ptime").className=mine?l<10?"hot":"my":"";if(l<10&&l>5&&(S.ph=="ask"||S.ph=="vote")&&P.ten!==S.g+"."+S.T+S.ph){P.ten=S.g+"."+S.T+S.ph;pLine(P,{m:"10 seconds left!",sys:"tm"},true)}if(mine&&l<6&&l>0&&floor(l)!==P.beep){P.beep=floor(l);tone(740,.05,.07)}}
  for(const u in P.emo){const x=P.emo[u],e=seatEls[u],p=S.pl[u],a=t-x.at;if(!e||!p){delete P.emo[u];continue}if(a>EMO_T){delete P.emo[u];e.firstChild.className="";portrait(e.firstChild,p.f,{},"",.9,p.lk)}else portrait(e.firstChild,p.f,{},x.k,a,p.lk)}
 }
 
@@ -366,7 +360,7 @@ function groupDraw(g,S){
 }
 /* the voice in the how-to-play scene: one short file for each shot. It is fetched in the lobby. If it does not come, the scene plays without it */
 const pVoice={raw:[],buf:[],now:null,
- load(){for(let i=0;i<LESSON.length;i++)this.raw[i]||=fetch(`voice/party-${i}.mp3`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{this.raw[i]=null})},
+ load(){for(let i=0;i<LESSON.length;i++)this.raw[i]||=fetch(`voice/party-${i}.mp3?v=2`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{this.raw[i]=null})},
  async ready(){if(!A)return;const C=A;this.load();await Promise.all(this.raw.map(async(p,i)=>{if(this.buf[i])return;try{const b=await p;if(b)this.buf[i]=await C.decodeAudioData(b.slice(0))}catch{}}))},
  /* the music gets quieter under the voice */
  duck(on){if(A&&musG)musG.gain.setTargetAtTime(level==2?(on?.22:.85):0,A.currentTime,.15)},
@@ -405,7 +399,7 @@ function pLesson(C,g,dt,a){
   const near=calm?0:k==1?cl(s/.9):k==2?1-cl(s/.8):0,e=near*near*(3-2*near),zoom=1+.28*e;
   if(jarK>.2){g.translate((random()-.5)*jarK*2,(random()-.5)*jarK*2);jarK*=exp(-dt*9)}
   const out=k==3&&s>.45;if(out&&!C.out){C.out=1;jarK=calm?0:8;hiss(.12,.3,500,.8);tone(150,.25,.25,"square")}
-  L.forEach(p=>{p.a.look=p.tl?[0,0]:[Math.sign(tx-(L.indexOf(p)-mid)*gap),0];p.a.mood=out?(p.tl?"won":p.fool?"caught":"glad"):p.tl?(k==1?"talk":"wait"):k==2&&s>2.5?"think":"listen";p.a.talk=p.tl&&k==1&&s>1&&s<4||k==2&&p.v===0&&s<1.8?1:0;p.a.step(dt)});
+  L.forEach(p=>{p.a.look=p.tl?[0,0]:[Math.sign(tx-(L.indexOf(p)-mid)*gap),0];p.a.mood=out?(p.tl?"won":p.fool?"caught":"glad"):p.tl?(k==1?"talk":"wait"):k==2&&s>2.9?"think":"listen";p.a.talk=p.tl&&k==1&&s>1&&s<4||k==2&&p.v>=0&&p.v<3&&s>.4+p.v*.65&&s<1.7+p.v*.65?1:0;p.a.step(dt)});
   const X=i=>(i-mid)*gap,top=-300*z;
   g.save();g.translate(0,-lift);g.translate(0,-170);g.scale(zoom,zoom);g.translate(-tx*e,170);
   cabin(g,{e:{},table(){},draw(g){g.translate(64,-2);L.forEach((p,i)=>{g.save();g.translate(X(i),0);g.scale(z,z);person(g,p.a.ch,p.a.e,t);g.restore()})}});
@@ -417,8 +411,8 @@ function pLesson(C,g,dt,a){
   const tag=(x,y,m,c,q,ink="#fff")=>{if(q<=0)return;g.save();g.translate(x,y);g.scale(pop(q),pop(q));g.font="700 17px Barlow,sans-serif";const w=max(46,g.measureText(m).width+20);fill(g,c,g=>rr(g,-w/2,-15,w,30,10));g.fillStyle=ink;g.fillText(m,0,1);g.restore()};
   if(k==1)bub(0,top*zoom+30,"My town has a pillow fight every year!",s-.9);
   L.forEach((p,i)=>{const x=X(i);
-   if(k==2&&p.v===0&&s<2.4)bub(x,top,"Who told you that?",s-.5);
-   if(p.v>=0){const q=k==3?9:s-2.7-p.v*.4;if(k>1){if(q>0&&!p.b){p.b=1;tone(p.fool?620:440,.08,.11,"triangle")}tag(x,top,p.fool?"Real":"Lie",p.fool?"#0d7672":"#d3294c",q)}}
+   if(k==2&&s<2.9&&p.v===0)bub(x,top,"Who told you?",s-.4);if(k==2&&s<2.9&&p.v===1)bub(x,top-56,"Proof?!",s-1.1);if(k==2&&s<2.9&&p.v===2)bub(x,top,"No way!",s-1.7);
+   if(p.v>=0){const q=k==3?9:s-3-p.v*.35;if(k>1){if(q>0&&!p.b){p.b=1;tone(p.fool?620:440,.08,.11,"triangle")}tag(x,top,p.fool?"Real":"Lie",p.fool?"#0d7672":"#d3294c",q)}}
    const pt=p.tl||!p.fool;if(k==3&&pt){const q=s-1.4-(p.tl?2.3:0);if(q>0&&!C["p"+p.tl]){C["p"+p.tl]=1;[523,659,784].forEach((f,i)=>tone(f*(p.tl?1.25:1),.14,.1,"triangle",i*.07))}tag(x,top-(p.tl?0:36),"+2","#8ff0cb",q,"#14232e")}
    g.font="700 13px Barlow,sans-serif";if(k>1&&!low){const w=min(gap-4,g.measureText(p.n).width+16);fill(g,p.n=="You"?"#d3294c":"#2a0f2ee0",g=>rr(g,x-w/2,-62,w,20,10));g.fillStyle="#fff";g.fillText(p.n,x,-51,w-10)}});
   if(out){const q=cl((s-.45)/.18);g.save();low?g.translate(-HW*.68,lift-H*.62):g.translate(0,top-104);g.rotate(-.1);g.scale(2-q,2-q);g.globalAlpha=q;g.font='400 27px "Bowlby One",Impact,sans-serif';const w=g.measureText("It was a lie!").width+36;fill(g,"#2a0f2ee8",g=>rr(g,-w/2,-27,w,54,13));line(g,"#ff7f95",5,g=>rr(g,-w/2,-27,w,54,13));g.fillStyle="#ff7f95";g.fillText("It was a lie!",0,2);g.restore()}
@@ -426,22 +420,3 @@ function pLesson(C,g,dt,a){
  }
  g.restore();
 }
-
-/* --- the group chat --- */
-function pLine(P,x,fresh_){
- if(!x.sys){const p=P.S?.pl[x.u];if(p){x.n=p.n;x.f=p.f}}if(!x.flash){P.chat.push({...x,i:now()});P.chat=P.chat.slice(-120)}const log=$("gclog"),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;if(!x.flash)log.append(pRow(x));while(log.children.length>120)log.firstChild.remove();if(end)log.scrollTop=log.scrollHeight;
- if(!fresh_)return;
- if(!x.sys){grp.bub[x.u]={m:x.m,at:t};if(x.u!==P.u){const c=CH[x.f||0];tone(c.pitch*1.5,.07,.09);tone(c.pitch*1.9,.07,.09,"triangle",.08);$("live").textContent=x.n+": "+x.m;if(P.S&&pTurn(P.S)&&P.S.teller===x.u)chat_=t+min(1.8,.5+x.m.length*.03);if(!document.body.classList.contains("gco")&&!wideChat()){P.unread++;pDot()}}}
- if(x.quiet||$("game").classList.contains("group"))return;const f=$("feed"),r=pRow(x);r.classList.add("in");f.append(r);while(f.children.length>4)f.firstChild.remove();setTimeout(()=>{r.classList.add("bye");setTimeout(()=>r.remove(),400)},x.sys?4200:8000);
-}
-const wideChat=()=>innerWidth>=900&&innerHeight>=500;
-function pRow(x){if(x.sys)return el("p","sys "+x.sys,x.m);const p=el("p","","",face_(x.f||0),el("b","",x.n||"Someone"),el("span","",x.m));p.style.setProperty("--c",HUES[x.f||0]);return p}
-function pChatDraw(){const L=$("gclog");L.replaceChildren(...(pty.chat.length?pty.chat:[{m:"Say hello. Everyone in the party sees this chat.",sys:"i"}]).map(pRow));L.scrollTop=L.scrollHeight;pty.unread=0;pDot()}
-function pDot(){const d=$("gcn"),n=pty?.unread|0;d.hidden=!n;d.textContent=n>9?"9+":n}
-function pToggle(on){const b=document.body.classList;b.toggle("gco",on);$("gcb").setAttribute("aria-expanded",on);if(on&&pty){pty.unread=0;pDot();$("gclog").scrollTop=1e6}}
-function pTray(){
- const T0=$("ptray");if(!T0.hidden){T0.hidden=true;return}const P=pty,p=P.S?.pl[P.u];T0.replaceChildren(...[...EMOS,...MORE_EMOS.filter(x=>has("emo-"+x[0]))].map(([k,n])=>{const b=el("button"),c=el("canvas");c.width=c.height=108;portrait(c,p?.f??ME.f,{},k,.9,myLook());b.append(c);b.setAttribute("aria-label",n);b.onclick=()=>{T0.hidden=true;if(t-(P.le||-9)<1)return;P.le=t;P.em={i:now(),k};pEmo(P,P.u,k);pBeat(P)};return b}));T0.hidden=false;
-}
-$("gcf").onsubmit=e=>{e.preventDefault();const P=pty,i=$("gci"),m=tidy(i.value,140);if(!m||!P||!P.in)return;audio();i.value="";tone(700,.05,.08);P.out.push({i:max(now(),(P.out.at(-1)?.i||0)+1),m});P.out=P.out.slice(-20);pLine(P,{u:P.u,m,n:P.n,f:P.f},true);pKeep(P);pBeat(P)};
-$("gcb").onclick=()=>pToggle(!document.body.classList.contains("gco"));$("gce").onclick=pTray;cv.addEventListener("pointerdown",()=>{$("ptray").hidden=true;pToggle(false)});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){document.title="No Such Thing";if(pty){pty.relays.forEach(r=>r.wake());pBeat(pty)}}});
