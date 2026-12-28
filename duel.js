@@ -35,7 +35,7 @@ function home(all){
  view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," One person tells a strange story. The other decides: is it real, or a lie?"));
  {const b=el("button","howto","How to play");b.onclick=()=>tut(home);$("body").append(b)}
  if(all===true)return moreGames();fromMenu=false;
- buttons([[["No Such Thing","Tell stories, catch lies, 1v1"],"go wide globe_ story_",nstPage],[["Secret Country","Find it on the globe, 1v1"],"go wide world globe_",globePage],[["Meet people","Find new friends, then play"],"go wide meet_ globe_",ONLINE?()=>{audio();meetPage()}:SITE],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Alone or party"],"go fun",()=>home(true)]],2);menuIcons();codeRow();
+ buttons([[["No Such Thing","Tell stories, catch lies, 1v1"],"go wide globe_ story_",nstPage],[["Secret Country","Find it on the globe, 1v1"],"go wide world globe_",globePage],[["Meet people","Find new friends, then play"],"go wide meet_ globe_",ONLINE?()=>{audio();meetPage()}:SITE],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Alone or party"],"go fun",()=>home(true)]],2);menuIcons();codeRow();waitRow();
 }
 
 /* the first game, the one everything grew from. Its name and badge go wherever it does */
@@ -120,7 +120,7 @@ function enter(){
  musicSwap(RIDE_TUNE);
  $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f,{},"",.9,lookOf(i));$("h"+i).querySelector("small").textContent=duel.P[i].n});flagsNow();
  blindTo=duel.mode=="ai"&&RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);tools();
- who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;welcomeBack();if(duel.mode=="net"){net.busy=false;pump()}else turn()});
+ who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;welcomeBack();if(duel.mode=="net"){net.busy=false;moved(net)}else turn()});
 }
 const later=(s,f)=>{const k=tok;after(s,()=>k==tok&&f())};
 function hud(tell){

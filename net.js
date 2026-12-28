@@ -11,9 +11,10 @@ const tidy=(s,n)=>String(s??"").replace(/[\u0000-\u001f*]/g," ").trim().slice(0,
 let net=null;
 
 /* the smallest useful MQTT 3.1.1 client: connect, subscribe, publish, ping, reconnect.
+   topic can be a list of names with the same length: hear() gets the right one as its last word.
    url can be a list: if the first address fails, the next one is tried. After a drop it starts from the first again */
 function relay(url,id,topic,hear,change){
- const U=[].concat(url);let turn=0,ws,ok=false,dead=false,buf=new Uint8Array(0),slow,again,gap=800,heard=0;
+ const U=[].concat(url),T_=[].concat(topic);let turn=0,ws,ok=false,dead=false,buf=new Uint8Array(0),slow,again,gap=800,heard=0;
  const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
  const pkt=(h,b)=>{const n=[];let l=b.length;do{const d=l%128;l=floor(l/128);n.push(l?d|128:d)}while(l);const p=new Uint8Array(1+n.length+b.length);p[0]=h;p.set(n,1);p.set(b,1+n.length);return p};
  const flip=v=>{if(ok!==v){ok=v;change()}};
@@ -27,9 +28,9 @@ function relay(url,id,topic,hear,change){
     let i=1,m=1,l=0,d=128;while(d&128&&i<buf.length){d=buf[i++];l+=(d&127)*m;m*=128}
     if(d&128||buf.length<i+l)break;
     const k=buf[0]>>4,b=buf.slice(i,i+l);buf=buf.slice(i+l);
-    if(k==2&&b[1]==0)s.send(pkt(130,[0,1,...str(topic+"/#"),0]));
+    if(k==2&&b[1]==0)s.send(pkt(130,[0,1,...T_.flatMap(x=>[...str(x+"/#"),0])]));
     if(k==9){clearTimeout(slow);gap=800;flip(true)}
-    if(k==3){const n=b[0]<<8|b[1];hear(dec.decode(b.subarray(2,2+n)).slice(topic.length+1),b.slice(2+n))}
+    if(k==3){const n=b[0]<<8|b[1];const w=dec.decode(b.subarray(2,2+n)),l=T_[0].length;hear(w.slice(l+1),b.slice(2+n),w.slice(0,l))}
    }};
   s.onclose=()=>{if(s!==ws)return;clearTimeout(slow);turn=ok?0:turn+1;flip(false);if(!dead)again=setTimeout(open,gap=min(gap*1.700,12000))};
  }
@@ -49,15 +50,15 @@ async function connect(o){
  N.relays=RELAYS.map(x=>relay(x,"nst"+N.u.slice(0,8),topic,(t,p)=>hear(N,t,p),()=>{if(N.relays.some(r=>r.ok)){share(N);beat(N)}lull()}));
  N.tick=setInterval(()=>{beat(N);lull()},4000);keep(N);
 }
-const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,fl:flOk(ME.fl),ab:myAb(),mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0,sl:1,rd:N.rd||0,fv:1,fq:N.fq,vo:voFacts(N.key),nx:N.want>N.g?N.nx||"":""});
+const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,fl:flOk(ME.fl),ab:myAb(),mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0,sl:1,rd:N.rd||0,fv:1,as:1,fq:N.fq,vo:voFacts(N.key),nx:N.want>N.g?N.nx||"":""});
 async function post(N,t,o,hold){if(N.bot)return;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},N.aes,enc.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);for(const r of N.relays)r.send(t,m,hold)}
 const beat=N=>post(N,"h"+N.role,facts(N));
 const share=N=>post(N,""+N.role,{...facts(N),log:N.log,sent:N.sent},true);
-const keep=N=>store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join,sent:N.sent,talk:N.talk,got:N.got,mode:N.mode,pro:N.pro,topic:N.topic,rnd:N.rnd,bot:N.bot,had:N.had,fr:N.fr,fq:N.fq});
+const keep=N=>{waitKeep(N);store("nst-room2",{key:N.key,role:N.role,u:N.u,n:N.n,f:N.f,rounds:N.rounds,g:N.g,log:N.log,secret:N.secret,join:N.join,sent:N.sent,talk:N.talk,got:N.got,mode:N.mode,pro:N.pro,topic:N.topic,rnd:N.rnd,bot:N.bot,had:N.had,fr:N.fr,fq:N.fq,saw:N.saw})};
 /* never trust the shape of what arrives */
-const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,CH.length-1);return k=="x"?{k,r:e.r?1:0,d:String(e.d||"").slice(0,2400)}:k=="start"?{k,mode:carOf(e.mode)?.versus?e.mode:"",pro:!!e.pro,sl:e.sl?1:0,nw:e.nw?1:0,tp:topicOf(e.tp)?.id||"",u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
+const clean=e=>{const k=e&&e.k,f=x=>cl(x|0,0,CH.length-1);return k=="x"?{k,r:e.r?1:0,d:String(e.d||"").slice(0,2400)}:k=="start"?{k,mode:carOf(e.mode)?.versus?e.mode:"",pro:!!e.pro,sl:e.sl?1:0,nw:e.nw?1:0,ft:e.ft?1:0,tp:topicOf(e.tp)?.id||"",u:tidy(e.u,16),rounds:[3,5,7].includes(e.rounds)?e.rounds:3,p:[0,1].map(i=>({n:tidy(e.p?.[i]?.n,12)||"Player",f:f(e.p?.[i]?.f),id:tidy(e.p?.[i]?.id,16)}))}
  :k=="claim"?{k,n:tidy(e.n,e.c===OWN?OWNMAX:30)||"Nameless Thing",c:kindFrom(e.c),h:tidy(e.h,32)}:k=="ask"?{k,q:tidy(e.q,90)||"Really?"}
- :k=="answer"?{k,a:tidy(e.a,140),oath:!!e.oath,s:cl(e.s|0,0,999),e:cl(e.e|0,0,99)}:k=="call"?{k,real:!!e.real}:k=="ok"?{k,d:!!e.d}:{k:"reveal",lie:!!e.lie,mine:!!e.mine,salt:tidy(e.salt,16),fact:tidy(e.fact,140)}};
+ :k=="answer"?{k,a:tidy(e.a,140),oath:!!e.oath,s:cl(e.s|0,0,999),e:cl(e.e|0,0,99),...(e.x?{x:tidy(e.x,1200)}:{})}:k=="call"?{k,real:!!e.real}:k=="ok"?{k,d:!!e.d}:{k:"reveal",lie:!!e.lie,mine:!!e.mine,salt:tidy(e.salt,16),fact:tidy(e.fact,140)}};
 async function hear(N,t,p){
  if(!p.length)return;let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:p.slice(0,12)},N.aes,p.slice(12))))}catch{return}
  if(t[0]=="v")return net===N?voHear(N.key,o):0;take(N,t,o);
@@ -66,30 +67,33 @@ async function hear(N,t,p){
 function take(N,t,o){
  if(net!==N||!o||o.u===N.u||o.r===N.role)return;
  if(N.role){if(N.host&&N.host!==o.u)return;N.host=o.u}else if(N.log[0]&&N.log[0].u!==o.u){if(o.join&&t[0]=="h")share(N);return}
- const fresh=!N.peer,fl_=N.peer?.fl,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.bot?aiName(aiOf(N.bot)):N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),fl:flOk(o.fl),ab:cleanAb(o.ab),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,sl:!!o.sl,rd:o.rd|0,g:o.g|0,cg:typeof o.nx=="string",nx:tidy(o.nx,12),vo:voRead(o.vo,N.peer?.vo),mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;if(P.fl!==fl_)flagsNow();frPeer(N,o);
+ const fresh=!N.peer,fl_=N.peer?.fl,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.bot?aiName(aiOf(N.bot)):N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),fl:flOk(o.fl),ab:cleanAb(o.ab),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,sl:!!o.sl,rd:o.rd|0,g:o.g|0,len:o.len|0,as:!!o.as,cg:typeof o.nx=="string",nx:tidy(o.nx,12),vo:voRead(o.vo,N.peer?.vo),mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;if(P.fl!==fl_)flagsNow();frPeer(N,o);
  if(t[0]=="h"){P.at=now();P.bye=!!o.bye}else if(o.bye)P.bye=true;
  hostWatch(N);
- if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",mode:N.mode,pro:N.pro,sl:o.sl?1:0,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
- if(Array.isArray(o.log)&&(o.g>N.g||o.g===N.g&&o.log.length>N.log.length)){
+ if(!N.role&&!N.log.length&&o.join&&!P.bye&&!(o.len>0)){P.at=now();N.log=[clean({k:"start",mode:N.mode,pro:N.pro,sl:o.sl?1:0,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
+ if(Array.isArray(o.log)&&(o.g>N.g||o.g===N.g&&(o.log.length>N.log.length||waitFirst(N,o)))){
   /* a stranger can only send words that are in the game */
   const L_=o.log.slice(0,600).map(clean);if(!L_.length||N.rnd&&!L_[0].mode&&!tapOk(L_))return;
-  const begin=o.g>N.g||!N.log.length;P.at=now();N.log=L_;if(N.rnd&&!N.bot&&N.log[0]?.p)for(const p of N.log[0].p)p.n=anon(p);N.g=o.g|0;
+  const begin=o.g>N.g||!N.log.length||waitFirst(N,o);P.at=now();N.log=L_;if(N.rnd&&!N.bot&&N.log[0]?.p)for(const p of N.log[0].p)p.n=anon(p);N.g=o.g|0;
   if(N.log[0].u!==N.u&&N.role){const n=P.n;leaveNet(true);return tooLate(n)}
-  if(begin){N.secret=null;N.rd=0}keep(N);if(document.hidden)document.title="Your move! No Such Thing";
+  if(begin){N.secret=null;N.rd=0;N.saw=0}keep(N);if(document.hidden)document.title="Your move! No Such Thing";
   if(begin)arrived(N);else{tone(740,.1,.1);moved(N)}
  }else if(o.g<N.g||o.g===N.g&&(o.len|0)<N.log.length){if(now()-(N.told||0)>1200){N.told=now();share(N)}}
  if(net===N)hearChat(N,o,t[0]=="h");if(net===N&&t[0]=="h"&&o.sig&&link&&car){const i=+o.sig.i||0;if(i>N.sigSeen){const old=!N.sigSeen&&now()-i>9000;N.sigSeen=i;if(!old)try{car.versus.signal?.(JSON.parse(String(o.sig.d).slice(0,600)),link)}catch{}}}rematch(N);if(fresh)greet(N);lull();
 }
-function move(N,e){N.log.push(clean(e));N.ty=0;keep(N);share(N);moved(N)}
+function move(N,e){if(e.k=="answer"&&canWait(N)&&N.secret)e.x=waitBox(N.secret);N.log.push(clean(e));N.ty=0;keep(N);share(N);moved(N)}
 /* a turn is six moves: claim, ask, answer, call, reveal, ok */
-const teller=(N,i)=>(floor((i-1)/6)+N.g-1)%2;
+/* the player who made the link starts, or the guest if the match began without the other one (ft) */
+const teller=(N,i)=>(floor((i-1)/6)+N.g-1+(N.log[0]?.ft||0))%2;
 const own_=(c,v)=>!v.lie&&(v.mine||!REAL.some(x=>x[0]===c.n));
 /* may the caller of the turn that move i belongs to still dispute it? */
 function disputable(N,i){const j=i-(i-1)%6,[c,,,l,v]=N.log.slice(j,j+5);if(!v||l.real||!own_(c,v))return false;for(let q=j-6;q>0;q-=6)if(N.log[q+5]?.d&&teller(N,q)===teller(N,j))return false;return true}
 /* the teller's phone reveals the truth by itself once the call is in */
-function moved(N){if(N.log[0]?.mode){if(link&&link.N===N&&car)car.versus.sync(link);return}const i=N.log.length,x=N.secret;const ph=(i-1)%6,mine=teller(N,i)===N.role;if(i>1&&ph==4&&mine&&x)return move(N,{k:"reveal",lie:x.lie,mine:!!x.mine,salt:x.salt,fact:x.lie?"":x.item[4]});if(i>1&&ph==5&&!mine&&!disputable(N,i))return move(N,{k:"ok"});pump()}
+function moved(N){if(N.log[0]?.mode){if(link&&link.N===N&&car)car.versus.sync(link);return}const i=N.log.length,x=N.secret;const ph=(i-1)%6,mine=teller(N,i)===N.role;if(i>1&&ph==4&&mine&&x)return move(N,{k:"reveal",lie:x.lie,mine:!!x.mine,salt:x.salt,fact:x.lie?"":x.item[4]});if(i>1&&ph==4&&!mine){const r=waitUnbox(N.log[i-2]);if(r)return move(N,r)}if(i>1&&ph==5&&!mine&&!disputable(N,i))return move(N,{k:"ok"});pump()}
 function leaveNet(quiet){
- const N=net;if(!N)return;if(voc?.id===N.key)voStop();if(codeOut?.key===N.key)codeGone();net=null;frClose();clearInterval(N.tick);if(!quiet&&N.aes){const o={...facts(N),bye:1};post(N,"h"+N.role,o);post(N,""+N.role,o,true)}
+ const N=net;if(!N)return;const wait=canWait(N);if(voc?.id===N.key)voStop();if(codeOut?.key===N.key)codeGone();net=null;frClose();clearInterval(N.tick);if(!quiet&&N.aes){
+  /* a match that can wait is only put away. One that has ended leaves its last moves behind, so the other player can still see how it went */
+  if(wait){keep(N);share(N)}else{const o={...facts(N),bye:1};post(N,"h"+N.role,o);post(N,""+N.role,N.log.length&&!N.log[0].mode&&!N.rnd?{...o,log:N.log,sent:N.sent}:o,true)}}
  setTimeout(()=>N.relays.forEach(r=>r.stop()),700);try{localStorage.removeItem("nst-room2")}catch{}history.replaceState(null,"",location.pathname);
 }
 
@@ -112,7 +116,8 @@ function lobby(){
  const url=location.href,M=carOf(net.mode),say=M?.versus.dare||"Can you tell when I'm lying? Play me at No Such Thing:";who=CH[net.f];meOn=true;mood="wait";blindTo=0;
  view(["h2","",frOf(net.fr)?`Invite sent to ${frOf(net.fr).n}`:byCode?"Send this code to your friend":"Send this link or code to your friend"],...(frOf(net.fr)?[["p","note","They can join from the game. You can also send them this link."]]:[]),["input","f",null,{readOnly:true,value:url,id:"url"}],["p","note tight","Connecting...",{id:"say"}]);const i=$("url");if(!frOf(net.fr)){i[byCode?"before":"after"](codeCard(net.key));$("say").before(frStrip())}i.setAttribute("aria-label","Invite link");i.onclick=()=>i.select();
  const copy=b=>(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>b.textContent="Copied",()=>{i.focus();i.select();b.textContent="Select and copy"});
- buttons(navigator.share?[["Cancel","",home],["Copy link","",copy],["Send link","go",()=>navigator.share({title:"No Such Thing",text:say,url}).catch(()=>{})]]:[["Cancel","",home],["Copy link","go",copy]]);const W=el("details","how_","",el("summary","","How it works"),steps(net.mode?net.mode+"_net":net.pro?"proNet":"net"));W.open=innerHeight>640;W.ontoggle=()=>fit();$("body").append(W);lull();fit();
+ const stop=()=>{net.gone=true;waitDrop(net.key);home()};
+ buttons(navigator.share?[["Cancel","",stop],["Copy link","",copy],["Send link","go",()=>navigator.share({title:"No Such Thing",text:say,url}).catch(()=>{})]]:[["Cancel","",stop],["Copy link","go",copy]]);const W=el("details","how_","",el("summary","","How it works"),steps(net.mode?net.mode+"_net":net.pro?"proNet":"net"));W.open=innerHeight>640;W.ontoggle=()=>fit();$("body").append(W);lull();fit();
 }
 function visit(key){connect({key,role:1,u:code(),n:"",f:0,rounds:3});visitPage()}
 function visitPage(){
@@ -125,7 +130,7 @@ const joining=N=>{if(!N.log.length){view(["h2","","You're in"],["p","","",{id:"s
 function greet(N){if($("by")&&N.peer){const h=$("by"),c=document.createElement("canvas");c.width=c.height=108;portrait(c,N.peer.f,{},"",.9,N.peer.lk);h.replaceChildren(c,el("span","",N.peer.n+" challenges you ",flag(N.peer.fl)));const L=against(N.peer.id);const M=carOf(N.peer.mode);if(M){$("vsT").textContent=`${M.name}. ${M.line}`;$("game").dataset.car=M.id}else if(!$("body").querySelector(".orig"))$("body").prepend(orig("",N.peer.pro));if(L.length&&!M)$("vsT").textContent=`You've played ${times(L.length)}. ${lead(N.peer.id,N.peer.n)}`;const T=!M&&(N.peer.pro?{n:"you type your own stories"}:topicOf(N.peer.tp));$("tpT")?.remove();if(T)$("vsT").after(el("p","tpT",N.peer.pro?"Pro mode: ":"Topic: ",el("b","",T.n)));if(T)$("vsT").nextSibling.id="tpT";if(set0.me.f===N.peer.f)asMe((N.peer.f+1)%CH.length);fit()}}
 function tooLate(n){if(cine)cine.end(true);tutOff();view(["h2","","This match is taken"],["p","",n+" is already playing someone. If that was you, open the link in the browser you used before.",{style:"margin-top:8px"}]);buttons([["Menu","",home],["Make my own","go",()=>{audio();invite()}]])}
 function arrived(N){[523,659,784].forEach((f,i)=>tone(f,.16,.13,"triangle",i*.09));const S=N.log[0],m=S.p[N.role],y=S.p[1-N.role];
- played(S.mode||(N.bot?"ai":S.pro?"pro":N.rnd?"stranger":"friend"),{host:!N.role||!!N.bot,friends:!N.bot});
+ played(S.mode||(N.bot?"ai":S.pro?"pro":N.rnd?"stranger":"friend"),{host:!N.role===!S.ft||!!N.bot,friends:!N.bot});
  /* a guest who has just watched how to play is spared the long scene, and so is the host, so they start together */
  if(N.g>1&&(duel?.car||"")!==S.mode)clearTable();
  arrive_(N,S,m,y,N.g>1||!!(N.hw||N.peer?.hw))}
@@ -161,14 +166,14 @@ function startNet(N){
  const S=N.log[0],o=S.p[1-N.role];if($("dlg").open)$("dlg").close();tok++;typing=null;talk=0;
  duel={mode:"net",pro:!!S.pro,topic:S.tp||"",id:N.key.slice(0,8)+"."+N.g,log:[],rounds:S.rounds,turn:0,extra:false,rival:o.f,P:[{n:"You",f:S.p[N.role].f},{n:o.n,f:o.f,id:o.id}]};for(const p of duel.P)blank(p);
  Object.assign(N,{seen:1,busy:true,at:-1,want:0,over:false});
- /* after a reload, count the finished turns without replaying them */
- while(N.log.length>=N.seen+6&&more(duel)){const[c,,a,l,v,o]=N.log.slice(N.seen,N.seen+6);duel.tell=teller(N,N.seen)===N.role?0:1;const r=tally(duel,{lie:v.lie,oath:a.oath,item:[c.n]},l.real);if(o.d){r.b.dis=true;duel.log.at(-1).d=1}else r.win.pts+=r.n;duel.turn++;N.seen+=6}
+ /* after a reload, count the finished turns without replaying them. A turn that ended while this player was away is shown */
+ while(N.log.length>=N.seen+6&&!(N.saw<N.seen+6)&&more(duel)){const[c,,a,l,v,o]=N.log.slice(N.seen,N.seen+6);duel.tell=teller(N,N.seen)===N.role?0:1;const r=tally(duel,{lie:v.lie,oath:a.oath,item:[c.n]},l.real);if(o.d){r.b.dis=true;duel.log.at(-1).d=1}else r.win.pts+=r.n;duel.turn++;N.seen+=6}
  enter();
 }
 function pump(){
  const N=net,D=duel;if(!N||!D||D.mode!="net"||D.car||N.busy)return;const i=N.seen,ph=(i-1)%6;
- if(ph==0&&N.at!==i){N.at=-1;wipe();if(!more(D)){N.over=true;N.at=i;return result()}D.tell=teller(N,i)===N.role?0:1;hud(D.tell);who=CH[D.rival];mood="wait"}
- if(i<N.log.length){N.seen++;N.busy=true;return present(N,N.log[i],ph,()=>{N.busy=false;pump()})}
+ if(ph==0&&N.at!==i){N.at=-1;wipe();if(!more(D)){N.over=true;N.at=i;keep(N);return result()}D.tell=teller(N,i)===N.role?0:1;hud(D.tell);who=CH[D.rival];mood="wait"}
+ if(i<N.log.length){N.seen++;N.busy=true;return present(N,N.log[i],ph,()=>{N.busy=false;N.saw=N.seen;if(canWait(N))waitKeep(N);pump()})}
  if(N.at===i)return;N.at=i;const me=ph==0||ph==2?!D.tell:ph>3?false:!!D.tell;
  if(!me)return waiting(N,ph);
  if(ph==0)(tapOnly(N)?tapCard:card)(async s=>{const salt=code();N.secret={lie:s.lie,mine:s.mine,salt,item:s.item,note:s.note};$("acts").innerHTML="";move(N,{k:"claim",n:s.item[0],c:s.item[1],h:await seal(salt,s.lie,s.item[0])})});
@@ -191,7 +196,7 @@ function present(N,e,ph,go){
 }
 function waiting(N,ph){
  const n=duel.P[1].n;N.lull=[n+" is picking a story",n+" is thinking of a question",n+" is working on an answer",n+" is making up their mind","The truth is on its way",n+" is checking it"][ph];mood=ph==3?"judge":ph==0?"idle":"listen";
- view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+(own1(N.secret.item)?N.secret.item[0]:The(N.secret.item)+N.secret.item[0]+"."):ph==2?"You asked: "+N.log[N.log.length-1].q:""]);talkButton(ph==0?`Tease ${n} in the chat`:ph==1||ph==3?`Defend your story in the chat`:`Ask ${n} more in the chat`);fit();lull();
+ view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+(own1(N.secret.item)?N.secret.item[0]:The(N.secret.item)+N.secret.item[0]+"."):ph==2?"You asked: "+N.log[N.log.length-1].q:""]);waitButtons(N);talkButton(ph==0?`Tease ${n} in the chat`:ph==1||ph==3?`Defend your story in the chat`:`Ask ${n} more in the chat`);fit();lull();
 }
 const D_car=()=>!!(duel&&duel.car);
 /* keeps every waiting screen honest about whether the other person is there */
@@ -199,21 +204,21 @@ function lull(){
  const N=net,s=$("say");if(!N||tutOn)return;if(N.wait)return ready_(N);const P=N.peer||{at:0,n:duel?duel.P[1].n:"your friend"},up=N.relays.some(r=>r.ok),n=P.n,dead="Can't connect on this network. Try mobile data or a different Wi-Fi.",away=now()-P.at>14000;
  if(up)N.lost=0;else N.lost=N.lost||now();const off=t=>!up&&now()-N.lost>15000?dead:t;
  $("h1").style.opacity=duel&&(away||P.bye)?.5:1;
- if(!duel){if($("url")&&s)s.textContent=up?away?"Waiting for them to open it. You can leave this page and come back.":(against(P.id).at(-1)?.o.n||"Your friend")+" "+(P.hs?"is watching how to play. It takes 10 seconds.":"has opened the link! Waiting for them to join."):off("Connecting..."),fit();
-  else if(N.join&&s)s.textContent=!up?off("Connecting..."):away&&now()-(N.since||0)>5000?"Waiting for "+n+" to come back to the game. They may still be in the chat where they sent the link.":"Starting...";return}
+ if(!duel){if($("url")&&s)s.textContent=up?away?canWait(N)?"Waiting for them to open it. You can close the game. It is saved in Unfinished Business.":"Waiting for them to open it. You can leave this page and come back.":(against(P.id).at(-1)?.o.n||"Your friend")+" "+(P.hs?"is watching how to play. It takes 10 seconds.":"has opened the link! Waiting for them to join."):off("Connecting..."),fit();
+  else if(N.join&&s){if(waitStart(N))return;s.textContent=!up?off("Connecting..."):away&&now()-(N.since||0)>5000?"Waiting for "+n+" to come back to the game. They may still be in the chat where they sent the link.":"Starting..."}return}
  if(D_car()&&!N.over){const b=$("netst"),m=P.bye?n+" left.":!up?off("Reconnecting..."):away?n+" is away. It carries on when they're back.":"";b.textContent=m;b.hidden=!m;if(P.bye&&!N.left){N.left=true;view(["h2","",n+" left the match"],["p","","That's the end of this one.",{style:"margin-top:8px"}]);buttons([["Menu","go",home]])}return}
  if(D_car())$("netst").hidden=true;
  if(N.over)return endScreen(N);
  if(N.at!==N.seen||N.busy||!s||!N.lull||$("a0")&&!P.bye)return;
- if(P.bye){if(!$("a0")){s.textContent=n+" left the match.";buttons([["Menu","go",home]])}return}
- s.textContent=!up?off("Reconnecting..."):away?n+" is away. The match carries on when they're back.":P.ty?n+" is typing...":N.lull+"...";
+ if(P.bye){if(!$("a0")){N.gone=true;keep(N);s.textContent=n+" left the match.";buttons([["Menu","go",home]])}return}
+ s.textContent=!up?off("Reconnecting..."):away?n+(canWait(N)?" is away. They can play their turn later.":" is away. The match carries on when they're back."):P.ty?n+" is typing...":N.lull+"...";
 }
 /* both have to ask for the same game; the page that made the link deals the new match */
-function rematch(N){if(!N.role&&N.over&&N.want>N.g&&myWish(N)===theirWish(N)){N.log=[dealNext(N,myWish(N))];N.g++;N.secret=null;N.rd=0;keep(N);share(N);arrived(N)}}
+function rematch(N){if(!N.role&&N.over&&N.want>N.g&&myWish(N)===theirWish(N)){N.log=[dealNext(N,myWish(N))];N.g++;N.secret=null;N.rd=0;N.saw=0;keep(N);share(N);arrived(N)}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){document.title="No Such Thing";if(net){net.relays.forEach(r=>r.wake());beat(net)}}});
 function openLink(){
  const m=ONLINE&&location.hash.match(/^#play-([a-z2-9]{16})$/);if(!m)return false;
- unread=0;const o=store("nst-room2");if(o?.bot&&!aiOf(o.bot))delete o.bot;if(!o||o.key!==m[1]){visit(m[1]);return true}
+ unread=0;let o=store("nst-room2");if(o?.key!==m[1])o=waitAll().find(w=>w.key===m[1])||o;if(o?.bot&&!aiOf(o.bot))delete o.bot;if(!o||o.key!==m[1]){visit(m[1]);return true}
  connect(o);if(o.log.length)startNet(net);else if(o.role)joining(net);else lobby();return true;
 }
 if(ONLINE)addEventListener("hashchange",()=>location.reload());

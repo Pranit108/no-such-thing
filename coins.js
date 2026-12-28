@@ -102,7 +102,7 @@ function use(x,on){if(x.k=="hat"||x.k=="eyes")bank[x.k]=on?x.id:"";if(x.k=="view
 /* --- the sheet: one tall page that slides over the train, for the shop and the daily puzzle --- */
 function sheet(title,...right){const S=$("sheet");S.innerHTML="";const x=el("button","x");x.setAttribute("aria-label","Close");x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=()=>S.close();S.append(el("header","","",el("h2","",title),...right,x));if(!S.open)S.showModal();S.scrollTop=0;return S}
 const purse=()=>el("span","purse","",coin(),el("b","",bank.c.toLocaleString()));
-function coinButton(){const b=$("coinB");b.replaceChildren(coin(),el("span","",bank.c.toLocaleString()));b.setAttribute("aria-label",bank.c+" coins. Open the luggage shop")}
+function coinButton(){const b=$("coinB");b.replaceChildren(icon("bag"),el("b","","Shop"),el("span","","",coin(),bank.c.toLocaleString()));b.setAttribute("aria-label","Open the shop. You have "+bank.c+" coins")}
 
 $("coinB").onclick=()=>{audio();tone(520,.06,.1);shop()};
 let tab_="Looks",pick_=null;

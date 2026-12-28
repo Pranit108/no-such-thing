@@ -40,7 +40,7 @@ if(DISCORD){
  const home1=home,invite1=invite,lobby1=lobby;
  home=function(all){
   home1(all);if(all===true)return;
-  buttons([[["No Such Thing","Tell stories, catch lies, 1v1"],"go full globe_ story_",nstPage],[["Secret Country","Find it on the globe, 1v1"],"go full world globe_",globePage],[["Meet people","Find new friends, then play"],"go full meet_ globe_",ONLINE?()=>{audio();meetPage()}:SITE],[["Party","3 to 8 people"],"go half fun",party],[["Pro mode","Your own stories"],"go half pro",proPage],[["More games","Alone, strangers and more"],"full",()=>home(true)]],12);menuIcons();codeRow();
+  buttons([[["No Such Thing","Tell stories, catch lies, 1v1"],"go full globe_ story_",nstPage],[["Secret Country","Find it on the globe, 1v1"],"go full world globe_",globePage],[["Meet people","Find new friends, then play"],"go full meet_ globe_",ONLINE?()=>{audio();meetPage()}:SITE],[["Party","3 to 8 people"],"go half fun",party],[["Pro mode","Your own stories"],"go half pro",proPage],[["More games","Alone, strangers and more"],"full",()=>home(true)]],12);menuIcons();codeRow();waitRow();
   $("body").append(slot());draw(true);
  };
  invite=function(mode){invite1(mode);if(!frOf(frFor)){$("body").querySelector("h2").textContent="Play someone in your call";$("a1").firstChild.textContent="Start"}};

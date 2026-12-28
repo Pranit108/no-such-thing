@@ -2,6 +2,17 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.43: Unfinished Business
+
+2026-12-28
+
+- You can now play No Such Thing and Pro mode with a friend even when you are not online at the same time. Play your turn, close the game, and your friend plays later
+- Your waiting games are on the main menu, under Unfinished Business. It shows when it is your turn
+- If your friend opens your link while you are away, they can start and tell the first story
+- You see if you were right as soon as you decide. You don't have to wait for your friend to come back
+- Tap Tell your friend to send them a message that it is their turn
+- The shop button at the top now says Shop and has a bag on it
+
 ## 4.42: Play No Such Thing with strangers
 
 2026-12-28
