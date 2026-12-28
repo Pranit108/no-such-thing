@@ -1,6 +1,17 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.41",
+"2026-12-28",
+"Add friends during a game",
+[
+"You can now add a friend while you play. Tap the friends button at the top, then Add friend",
+"It works in every online game for two, and in parties too",
+"The other player gets a short message, and the game does not stop. They can answer now or later",
+"A small plus on the friends button shows that you can add somebody"
+]
+],
+[
 "4.40",
 "2026-12-28",
 "A button for No Such Thing",

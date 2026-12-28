@@ -2,6 +2,15 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.41: Add friends during a game
+
+2026-12-28
+
+- You can now add a friend while you play. Tap the friends button at the top, then Add friend
+- It works in every online game for two, and in parties too
+- The other player gets a short message, and the game does not stop. They can answer now or later
+- A small plus on the friends button shows that you can add somebody
+
 ## 4.40: A button for No Such Thing
 
 2026-12-28

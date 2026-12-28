@@ -30,9 +30,9 @@ async function pConnect(o){
  P.aes=await crypto.subtle.importKey("raw",await digest("nst key "+P.key),"AES-GCM",false,["encrypt","decrypt"]);
  const topic="nosuchthing/"+hex((await digest("nst party 1 "+P.key)).slice(0,12));if(pty!==P)return;
  P.relays=RELAYS.map(x=>relay(x,"nsp"+P.u.slice(0,8),topic,(t,p)=>pHear(P,t,p),()=>{if(P.relays.some(r=>r.ok)){pBeat(P);if(pHost(P))pSend(P)}pLull()}));
- P.tick=setInterval(()=>pTick(P),500);
+ P.tick=setInterval(()=>pTick(P),500);frPtyKey(P);
 }
-const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),fl:flOk(ME.fl),in:P.in,ty:P.ty,em:P.em,vo:voFacts(P.key),a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),r:P.myRx.slice(-14),bye:bye?1:0});
+const pMe=(P,bye)=>({u:P.u,n:P.n,f:P.f,lk:myLook(),fl:flOk(ME.fl),in:P.in,ty:P.ty,em:P.em,vo:voFacts(P.key),id:ME.id,fk:P.fk,q:frOut(P),a:P.act,c:P.out.slice(-14).filter(x=>now()-x.i<12e4),r:P.myRx.slice(-14),bye:bye?1:0});
 const pBeat=(P,bye)=>{if(P.aes)post(P,"p/"+P.u,pMe(P,bye))};
 const pSend=P=>{const S=P.S;S.by=P.u;S.left=max(0,P.dl-now());P.sAt=now();if(P.aes)post(P,"s",S,true)};
 const pStore=(v,x)=>{try{if(v===undefined)return(x=sessionStorage.getItem("nst-party"))?JSON.parse(x):store("nst-party");sessionStorage.setItem("nst-party",JSON.stringify(v))}catch{}return store("nst-party",v)};
@@ -47,7 +47,7 @@ async function pHear(P,t,p){
  if(t=="s"){if(o.by===P.u&&P.S)return;const S=cleanState(o);if(S)pAdopt(P,S);return}
  if(t[0]=="v")return voHear(P.key,o);
  if(t[0]!="p"||typeof o.u!="string"||o.u===P.u||isAI(o.u)&&(pHost(P)||!P.S?.pl[o.u]))return;const u=tidy(o.u,16),old=P.hear[u],a=o.a&&typeof o.a=="object"?o.a:null;
- P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),fl:flOk(o.fl),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye,vo:voRead(o.vo,old?.vo)};
+ P.hear[u]={at:now(),n:tidy(o.n,12),f:cl(o.f|0,0,CH.length-1),lk:cleanLook(o.lk),fl:flOk(o.fl),in:!!o.in,ty:!!o.ty,act:a,bye:!!o.bye,vo:voRead(o.vo,old?.vo),id:tidy(o.id,16),fk:okKey(o.fk)?o.fk:""};frPtyHear(P,u,o);
  const k=o.em&&typeof o.em.k=="string"?o.em.k:"",i=+o.em?.i||0;if((old||isAI(u))&&i>(P.got["e"+u]||0)&&k)pEmo(P,u,k);if(i)P.got["e"+u]=i;
  if(Array.isArray(o.c)&&P.in)for(const x of o.c.slice(-14)){const i=+x?.i||0,m=tidy(x?.m,140);if(!m||i<=(P.got[u]||0))continue;P.got[u]=i;pLine(P,{u,m,id:u+":"+i,n:P.S?.pl[u]?.n||tidy(o.n,12),f:P.S?.pl[u]?.f??cl(o.f|0,0,CH.length-1)},now()-i<20000||!!old)}
  pRxHear(P,u,o.r);if(pHost(P))pDrive(P);if(old?.ty!==P.hear[u].ty){pLull();pSeats()}
