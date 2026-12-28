@@ -4,7 +4,7 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 
 ## 4.37: Party chat
 
-2026-12-27
+2026-12-28
 
 - Party mode is now about talking. After each story, everyone asks questions in the chat for 45 seconds, and the storyteller answers there
 - The chat is always open below the game on a phone. Messages also pop up next to the faces

@@ -2,7 +2,7 @@
 const VERSIONS=[
 [
 "4.37",
-"2026-12-27",
+"2026-12-28",
 "Party chat",
 [
 "Party mode is now about talking. After each story, everyone asks questions in the chat for 45 seconds, and the storyteller answers there",
