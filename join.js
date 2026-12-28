@@ -22,7 +22,7 @@ const tale=pro=>[
  {h:"Then fool them.",p:(pro?"Type your own story, true or a lie.":"You get a true story. Tell it, or make up a lie.")+" If they believe your lie, you get 3 points.",b:C=>stack(row(face(C.me.f,C.me.lk),said("In Bikaner, camels wear wool socks!")),tiles(["Tell the truth","Tell a lie"],"two rl")),at:[[1,tap(".jt div","Tell a lie")],[1.8,put(".js",()=>pts("They believed you! +3"))]]}];
 const crowd_=pro=>[
  {h:"One person tells a story.",p:pro?"They type it themselves. It may be true, or a lie.":"It may be true, or it may be a lie.",b:C=>row(face(C.you.f,C.you.lk),said(TALE))},
- {h:"Everyone else votes.",p:"One person asks a question. Then you all vote. A correct vote gets 2 points.",b:C=>stack(row(...[0,3,4].map(f=>{const w=el("div","jw","",face(f));return w})),tiles(["It's real","It's a lie"],"two rl")),at:[[1.2,tap(".jt div","It's a lie")],[2,put(".js",()=>pts("Correct! +2"))]]},
+ {h:"Everyone else votes.",p:"Ask questions in the chat. Then you all vote. A correct vote gets 2 points.",b:C=>stack(row(...[0,3,4].map(f=>{const w=el("div","jw","",face(f));return w})),tiles(["It's real","It's a lie"],"two rl")),at:[[1.2,tap(".jt div","It's a lie")],[2,put(".js",()=>pts("Correct! +2"))]]},
  {h:"Then it is your turn.",p:"Fool your friends. You get 2 points for each person who is wrong.",b:C=>stack(row(face(C.me.f,C.me.lk),said("In Bikaner, camels wear wool socks!"))),at:[[1.1,put(".js",()=>pts("2 friends were wrong! +4"))]]}];
 const dice=(L,k="")=>el("div","jd "+k,"",...L.map(x=>el("i","",x)));
 /* a small page with one link in it, for Next Station */

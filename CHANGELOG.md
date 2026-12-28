@@ -2,13 +2,35 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
-## 4.37: Secret Country on the main menu
+## 4.39: Secret Country on the main menu
 
 2026-12-28
 
 - Secret Country now has its own big button on the main menu, right under Play a friend
 - Its page has the turning globe. Play a friend, the computer or a stranger from there
 - It is also the first extra game in the lists under More games
+
+## 4.38: Meet people
+
+2026-12-28
+
+- A new page: Meet people. Choose a few fun answers for your card, and see the cards of people who are there now
+- Tap the heart on an answer you like. If they say yes, you play a game together, and after it you can become friends and chat
+- Choose a country flag. It shows next to your name in online games, parties and the friends list. You can also choose no flag
+- When you make a new friend, their chat gives you ideas for a first message
+- Everyone picks their answers from a list. Nobody sees your real name unless you both say yes to being friends
+
+## 4.37: Party chat
+
+2026-12-28
+
+- Party mode is now about talking. After each story, everyone asks questions in the chat for 45 seconds, and the storyteller answers there
+- The chat is always open below the game on a phone. Messages also pop up next to the faces
+- One-tap lines like "Proof?" and "No way", for people who don't want to type
+- Tap a message to react to it
+- The chat shows the story, the time, the votes, the result and who is in the lead, in colours
+- AI players chat too. They ask, answer, tease and react
+- You get a few seconds to laugh about the result before the next story
 
 ## 4.36: Menus that are easier to use
 

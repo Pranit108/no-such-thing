@@ -118,7 +118,7 @@ function startDuel(mode,again){
 }
 function enter(){
  musicSwap(RIDE_TUNE);
- $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f,{},"",.9,lookOf(i));$("h"+i).querySelector("small").textContent=duel.P[i].n});
+ $("line").classList.remove("on");$("top").dataset.m="duel";emo=null;[0,1].forEach(i=>{portrait($("h"+i).children[0],duel.P[i].f,{},"",.9,lookOf(i));$("h"+i).querySelector("small").textContent=duel.P[i].n});flagsNow();
  blindTo=duel.mode=="ai"&&RIVAL[duel.rival].blind?1:0;$("body").innerHTML="";$("acts").innerHTML="";darkTo=1;hud(-1);tools();
  who=CH[duel.mode=="human"?duel.P[0].f:duel.rival];mood="wait";later(.7,()=>{darkTo=0;welcomeBack();if(duel.mode=="net"){net.busy=false;pump()}else turn()});
 }

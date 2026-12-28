@@ -174,11 +174,11 @@ function botAnswer(q,it,f){
  if(/\b(where|from|country|place|city)\b/i.test(q))return it[2];
  return(/\b(odd|strange|special|unusual)\b/i.test(q)?"":"I'm not sure about that. I only know this: ")+it[3];
 }
-/* the vote. They never look at the secret. They may have read about the story, and they notice slow and changed answers, like a person does */
+/* the vote. They never look at the secret. They may have read about the story, and they trust a storyteller less who hardly answers */
 function botVote(P,u){
  const S=P.S,R=botR(P,u,"vote"),s=aiIn(u).s,n=S.c.n.toLowerCase(),is=L=>L.some(x=>x[0].toLowerCase()===n);
  let p=S.pro||S.c.c===OWN?.5:is(REAL)?.52+.28*s:is(FAKE)?.48-.28*s:.42;
- if(S.a.s>35)p-=.12;if(S.a.e>1)p-=.1;if(S.a.a.length<5)p-=.12;return R()<p?1:0;
+ if(!(P.tellSaid?.[S.g+"."+S.T]>1))p-=.14;return R()<p?1:0;
 }
 /* true once this many seconds have gone by since the first time it was asked about this move */
 function botWait(P,u,what,secs){const k=[P.S.g,P.S.T,what].join("."),b=P.botPlan[u];if(b?.k!==k)P.botPlan[u]={k,at:now()+secs*1000};return now()>=P.botPlan[u].at}
@@ -187,27 +187,76 @@ function botDo(P,u,x){const S=P.S,k=S.g+"."+S.T;P.bots[u]=P.bots[u]?.k===k?{...P
 function botShow(P,u,ty,em){
  const S=P.S,p=S.pl[u],h=P.hear[u]||{};if(!em&&!!h.ty===!!ty)return;const e=em?{i:max(now(),(h.em?.i||0)+1),k:em}:h.em||{i:0,k:""};
  P.hear[u]={at:now(),n:p.n,f:p.f,lk:p.lk,in:true,ty:!!ty,act:null,bye:false,em:e};if(em)pEmo(P,u,em);
- if(P.aes)post(P,"p/"+u,{u,n:p.n,f:p.f,lk:p.lk,in:true,ty:ty?1:0,em:e});
+ botPost(P,u);
+}
+function botPost(P,u){const p=P.S.pl[u],h=P.hear[u];if(P.aes&&p)post(P,"p/"+u,{u,n:p.n,f:p.f,lk:p.lk,in:true,ty:h?.ty?1:0,em:h?.em||{i:0,k:""},c:(P.botOut?.[u]||[]).filter(x=>now()-x.i<6e4).slice(-6),r:(P.botRx?.[u]||[]).slice(-6)})}
+
+/* --- AI players in the group chat --- */
+/* There is no real AI behind the words: they pick from these lines, and an AI storyteller answers from the two details of its story */
+const TALK={
+ hi:["Hello! \u{1F44B}","Hi! Ready to lose?","Hey hey!","Hello, I never lie \u{1F607}"],
+ ask:["Where is this from?","Who told you about it?","What is odd about it?","Any proof?","Are you sure about this?","Tell us more!","Which place was it?"],
+ own:["When was this?","Where was this?","How do you know?","Who was with you?","Any proof?","What happened next?"],
+ doubt:["Hmm, I'm not sure...","That sounds like a lie \u{1F602}","Okay, that's a good answer","I don't trust you \u{1F440}","Maybe...","Good try!","Now I believe you a little"],
+ banter:["Haha \u{1F602}","So true","Focus on the game!","I heard that \u{1F440}","You talk like a liar"],
+ trust:["I swear it's true!","Would I lie to you?","Believe me, or don't \u{1F607}","Look at this honest face!","Why does nobody trust me?"],
+ again:["I already told you! Look above \u{1F604}","Same answer as before!","You asked that already \u{1F602}"],
+ bored:["Come on, ask me something!","Nobody has a question?"],
+ vote:["Hmm, this is hard","I voted!","I'm so confused","Easy one"],
+ right:["I knew it! \u{1F60E}","Too easy!","I saw that coming","Nobody fools me"],
+ wrong:["What?! \u{1F631}","You got me \u{1F602}","No way!","I was so sure..."],
+ got:["Got you! \u{1F608}","Too easy \u{1F602}","Thank you for believing me"],
+ caught:["Okay, okay, you got me \u{1F605}","How did you know?!"],
+ told:["I told you it was true! \u{1F604}","See? I never lie"],
+ end:["Good game! \u{1F44F}","One more?","That was fun!"]};
+/* s seconds from now it starts to type, and then it says the line. Only while the party is still at the same point */
+function botSay(P,u,m,s=0){
+ const S=P.S,at=S.g+"."+S.T+S.ph,ok=()=>pty===P&&pHost(P)&&P.S.pl[u]&&P.S.g+"."+P.S.T+P.S.ph===at;
+ setTimeout(()=>{if(!ok())return;botShow(P,u,true);setTimeout(()=>{if(pty!==P||!P.S.pl[u])return;if(!ok())return botShow(P,u,false);if(P.hear[u])P.hear[u].ty=false;
+  const L=(P.botOut=P.botOut||{})[u]=P.botOut?.[u]||[],i=max(now(),(L.at(-1)?.i||0)+1),x=typeof m=="function"?m():m;L.push({i,m:x});if(L.length>8)L.shift();
+  pLine(P,{u,m:x,id:u+":"+i,n:P.S.pl[u].n,f:P.S.pl[u].f},true);botPost(P,u);pSeats();pLull();if(P.S.ph=="ask"&&isAI(P.S.teller)&&u!==P.S.teller)botAsked(P,u,x);
+ },900+x_(m)*28)},s*1000);
+}
+const x_=m=>typeof m=="string"?m.length:30;
+/* a line that this AI player has not used lately */
+function botLine(P,k){const L=TALK[k],o=P.botOld=P.botOld||[],F=L.filter(x=>!o.includes(x)),m=pick(F.length?F:L);o.push(m);if(o.length>16)o.shift();return m}
+function botAsked(P,u,m){const k=P.S.g+"."+P.S.T;if(P.botQ?.k!==k)P.botQ={k,L:[],n:0,free:0,said:{}};const Q=P.botQ;if(Q.n<10){Q.L.push([u,m]);Q.L=Q.L.slice(-4)}}
+/* a person said something. The host's phone decides if an AI player says something back */
+function pBotHear(P,x){
+ const S=P.S,k=S.g+"."+S.T,B=S.list.filter(u=>isAI(u)&&!S.pl[u].away),low=x.m.toLowerCase();if(x.u===S.teller&&S.ph=="ask")(P.tellSaid=P.tellSaid||{})[k]=(P.tellSaid[k]|0)+1;if(!B.length)return;
+ if(S.ph=="ask"&&isAI(S.teller))return botAsked(P,x.u,x.m);
+ const u=B.find(u=>low.includes(aiIn(u).n.toLowerCase()))||pick(B),named=low.includes(aiIn(u).n.toLowerCase()),a=aiIn(u);
+ if(random()<.22*a.chat&&x.id){const L=(P.botRx=P.botRx||{})[u]=P.botRx?.[u]||[];setTimeout(()=>{if(pty===P&&P.S.pl[u]){const r={d:x.id,k:pick([0,0,1,2])};L.push(r);pRxSet(P,u,r.d,r.k);botPost(P,u)}},900+random()*1500);if(!named)return}
+ if(now()-(P.botAt||0)<3500&&!named)return;const go=k=>{P.botAt=now();botSay(P,u,botLine(P,k),.4+random()*1.4)};
+ if(S.ph=="lobby"||S.ph=="end"){if(named||/\b(hi|hey|hello|hii+|namaste|yo)\b/.test(low))go("hi")}
+ else if(S.ph=="ask"&&x.u===S.teller){if(named||random()<.45*a.chat)go("doubt")}
+ else if(named||random()<.2*a.chat)go("banter");
+}
+/* called with every step of the game: what an AI player says by itself */
+function pBotTalk(P){
+ const S=P.S,k=S.g+"."+S.T,B=S.order.filter(u=>isAI(u)&&S.pl[u]),D=P.botDid?.k===k+S.ph?P.botDid:P.botDid={k:k+S.ph,S:new Set(),at:now()},s=(now()-D.at)/1000,once_=(id,at,f)=>{if(s>=at&&!D.S.has(id)){D.S.add(id);f()}};
+ if(S.ph=="end"&&B.length){once_("end",3,()=>botSay(P,pick(B),botLine(P,"end")));return}if(S.ph=="lobby")return;
+ for(const u of B){const R=botR(P,u,"talk"+S.ph),a=aiIn(u),tells=u===S.teller;
+  if(S.ph=="ask"&&!tells){const few=B.length<4;once_("q"+u,2+R()*(few?9:22),()=>botSay(P,u,botLine(P,S.pro||S.c.c===OWN?"own":"ask")));const at=17+R()*14;if(R()<(few?.75:.3)*a.chat)once_("r"+u,at,()=>botSay(P,u,botLine(P,R()<.5?"doubt":S.pro?"own":"ask")))}
+  if(S.ph=="ask"&&tells){
+   const Q=P.botQ?.k===k?P.botQ:null;if(!Q)once_("bored",15,()=>botSay(P,u,botLine(P,"bored")));
+   if(Q?.L.length&&now()>Q.free){const[who_,m]=Q.L.shift(),st=botStory(P,u);let x=/\b(true|real|lie|liar|lying|fake|sure|swear|joking|believe|proof)\b/i.test(m)&&!/\b(where|who)\b/i.test(m)?"":/[?]|\b(where|who|what|when|how|why|which|more|odd)\b/i.test(m)?botAnswer(m,st.item,S.pl[u].f):"";
+    if(x&&Q.said[x])x=botLine(P,"again");else if(x)Q.said[x]=1;if(!x)x=botLine(P,"trust");Q.n++;const len=(1+random()*1.8+(st.lie?random()*1.2:0))*a.slow;Q.free=now()+len*1000+1500+x.length*28;const H=S.order.length>3&&S.pl[who_]?"@"+S.pl[who_].n.replace(" (AI)","")+" ":"";botSay(P,u,H+x,len)}
+  }
+  if(S.ph=="vote"&&!tells&&R()<.3*a.chat)once_("v"+u,3+R()*9,()=>botSay(P,u,botLine(P,"vote")));
+  if(S.ph=="show"){const at=S.voted.length*.45+1.6+R()*3.5,f=S.voted.some(v=>!S.gain?.[v]);if(R()<(tells?.9:.6)*a.chat)once_("s"+u,at,()=>botSay(P,u,botLine(P,tells?S.o?.lie?f?"got":"caught":"told":S.gain?.[u]?"right":"wrong")))}
+ }
 }
 /* called by the host before every step of the game */
 function pBots(P){
- const S=P.S;if(S.ph=="lobby"||S.ph=="end")return;const k=S.g+"."+S.T;
+ const S=P.S;pBotTalk(P);if(S.ph=="lobby"||S.ph=="end")return;const k=S.g+"."+S.T;
  for(const u of S.order){
   if(!isAI(u)||!S.pl[u])continue;const a=aiIn(u),did=x=>P.bots[u]?.k===k?P.bots[u][x]:undefined,R=botR(P,u,S.ph),tells=S.teller===u;
   if(S.ph=="intro"){if(!did("seen"))botDo(P,u,{seen:1})}
   else if(S.ph=="tell"&&tells){
    if(!did("tell")&&botWait(P,u,"tell",3+R()*4)&&P.botSeal!==k){P.botSeal=k;const s=botStory(P,u);seal(s.salt,s.lie,s.item[0]).then(h=>{if(pty===P&&P.S.g+"."+P.S.T===k&&P.S.ph=="tell"){botDo(P,u,{tell:{n:s.item[0],c:s.item[1],h}});if(pHost(P))pDrive(P)}})}
   }
-  else if(S.ph=="ask"&&S.asker===u){
-   if(!did("ask")&&botWait(P,u,"ask",(4+R()*4)*a.slow)){const q=R.pick(asks([S.c.n,S.c.c],()=>{}))[0];botDo(P,u,{ask:q=="Who told you?"?"Who told you about it?":q})}
-  }
-  else if(S.ph=="ans"&&tells){
-   if(did("ans"))continue;
-   /* a lie often takes a little longer, so there is something to notice. The time shown to the voters is the time it really took */
-   const s=botStory(P,u),secs=max(4,round((6+R()*8+(s.lie?R()*7:0))*a.slow)),e=R()<(s.lie?.45:.25)?R.int(1,s.lie?3:2):0;
-   if(botWait(P,u,"ans",secs)){botDo(P,u,{ans:{a:botAnswer(S.q.q,s.item,S.pl[u].f),s:secs,e}});botShow(P,u,false)}
-   else if(P.botPlan[u].at-now()<secs*700)botShow(P,u,true);
-  }
+  else if(S.ph=="ask"&&!tells){if(!did("go")&&botWait(P,u,"go",26+R()*12))botDo(P,u,{go:1})}
   else if(S.ph=="vote"&&!tells){if(did("vote")===undefined&&(S.voted.includes(u)||botWait(P,u,"vote",(3+R()*6)*a.slow)))botDo(P,u,{vote:botVote(P,u)})}
   else if(S.ph=="open"&&tells){if(!did("open")){const s=botStory(P,u);botDo(P,u,{open:{lie:s.lie,mine:false,salt:s.salt,fact:s.lie?"":s.item[4]||""}})}}
   else if(S.ph=="show"&&!did("next")){

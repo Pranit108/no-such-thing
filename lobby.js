@@ -22,7 +22,7 @@ function lobTick(L){
  const n=now();for(const[i,a]of L.seen)if(n-a>50000)L.seen.delete(i);for(const[i,w]of L.line)if(n-w.at>8000)L.line.delete(i);for(const[i,a]of skipped)if(n-a>90000)skipped.delete(i);
  if(n-L.last>20000){L.last=n;tell_(L,{k:"p",f:L.id})}
  /* nobody turned up in the private room: back in the queue */
- if(net&&net.rnd&&!net.log.length&&n-net.born>13000){const w=net.wants;if(net.mate)skipped.set(net.mate,n);leaveNet();queueUp(w)}
+ if(net&&net.rnd&&!net.log.length&&n-net.born>13000){const w=net.wants,m=net.meet;if(net.mate)skipped.set(net.mate,n);leaveNet();m?meetPage("The connection did not work. Try again."):queueUp(w)}
  if(L.q&&!net&&!L.q.pend&&aiLeft(L,L.q)===0)aiJoin(L,L.q);
  const q=L.q;if(q&&q.pk){
   if(n-q.sent>3000){q.sent=n;tell_(L,{k:"q",f:L.id,m:q.want,s:q.since})}
@@ -37,12 +37,13 @@ const agree=(a,b)=>a=="any"&&b=="any"?pick(CARS.filter(c=>c.versus)).id:a=="any"
 function lobHear(L,p){
  if(lob!==L||p.length>420)return;let o;try{o=JSON.parse(dec.decode(p))}catch{return}
  const ok=s=>typeof s=="string"&&/^[a-z2-9]{16}$/.test(s),n=now();if(!o||!ok(o.f)||o.f===L.id)return;
- if(o.k=="b"){L.seen.delete(o.f);L.line.delete(o.f);return crowd()}
+ if(o.k=="b"){L.seen.delete(o.f);L.line.delete(o.f);mtCards.delete(o.f);return crowd()}
  if(L.seen.size<2000||L.seen.has(o.f))L.seen.set(o.f,n);
  /* somebody new asked who is here. In a crowd only some of us answer */
  if(o.k=="p"&&o.hi&&n-L.last>2500&&random()<30/max(30,L.seen.size))setTimeout(()=>{if(lob===L){L.last=now();tell_(L,{k:"p",f:L.id})}},random()*1500);
  const M=o.m=="any"||carOf(o.m)?.versus?o.m:"";
  if(o.k=="q"&&M&&L.line.size<500)L.line.set(o.f,{at:n,m:M,s:+o.s||n});
+ if(o.k=="c"||o.k=="w"||o.k=="y")return mtHear(L,o);
  const q=L.q,pk=typeof o.pk=="string"&&o.pk.length<120?o.pk:"";
  if(o.k=="o"&&o.to===L.id&&pk&&M){
   if(L.done&&L.done.to===o.f)return tell_(L,L.done);
@@ -54,10 +55,10 @@ function lobHear(L,p){
 async function meetUp(L,q,mate,pk,mode,role){
  L.q=null;L.line.delete(mate);let key;
  try{const pub=await crypto.subtle.importKey("raw",un64(pk),{name:"ECDH",namedCurve:"P-256"},false,[]),bits=await crypto.subtle.deriveBits({name:"ECDH",public:pub},q.keys.privateKey,256);
-  key=[...await digest("nst pair "+hex(new Uint8Array(bits))+mode)].slice(0,16).map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")}catch{return queueUp(q.want)}
+  key=[...await digest("nst pair "+hex(new Uint8Array(bits))+mode)].slice(0,16).map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")}catch{return q.meet?meetPage("The connection did not work. Try again."):queueUp(q.want)}
  if(lob!==L||net||!q.live)return;q.live=false;history.replaceState(null,"","#play-"+key);
  view(["h2","","Found someone"],["p","","",{id:"say",style:"margin-top:8px"}]);tone(660,.12,.12);tone(880,.16,.12,"triangle",.12);emo={k:"shock",at:t};
- connect({key,role,u:code(),n:anon(ME),f:ME.f,rounds:3,mode,rnd:true,join:!!role,born:now(),wants:q.want,mate});
+ connect({key,role,u:code(),n:anon(ME),f:ME.f,rounds:3,mode,rnd:true,join:!!role,born:now(),wants:q.want,mate,meet:!!q.meet});
 }
 
 /* --- screens --- */
@@ -65,7 +66,7 @@ function strangers(want="any"){
  blindTo=0;if(net)leaveNet();lobbyOn();mood="wait";const L=CARS.filter(c=>c.versus),opts=[{id:"any",name:"Any game"},...L];
  view(["h2","","Play a stranger"],["p","","You cannot see names or type messages. You can send faces and ready-made lines, and talk with voice if you both say yes.",{style:"margin-top:6px"}]);
  const d=gamePick(opts,want,id=>want=id);
- const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,row,Object.assign(el("p","note"),{id:"crowd2"}));$("body").append(aiSwitch());swap(ME.f);meOn=true;
+ const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,flagB(),row,Object.assign(el("p","note"),{id:"crowd2"}));$("body").append(aiSwitch());swap(ME.f);meOn=true;
  buttons([["Back","",upMenu],["Find someone","go",()=>{audio();brief(want=="any"?"any":want+"_net",()=>queueUp(want),()=>strangers(want))}]]);crowd();fit();
 }
 async function queueUp(want){
