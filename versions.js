@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.37",
+"2026-12-28",
+"Secret Country on the main menu",
+[
+"Secret Country now has its own big button on the main menu, right under Play a friend",
+"Its page has the turning globe. Play a friend, the computer or a stranger from there",
+"It is also the first extra game in the lists under More games"
+]
+],
+[
 "4.36",
 "2026-12-27",
 "Menus that are easier to use",

@@ -2,6 +2,14 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.37: Secret Country on the main menu
+
+2026-12-28
+
+- Secret Country now has its own big button on the main menu, right under Play a friend
+- Its page has the turning globe. Play a friend, the computer or a stranger from there
+- It is also the first extra game in the lists under More games
+
 ## 4.36: Menus that are easier to use
 
 2026-12-27
