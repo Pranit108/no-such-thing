@@ -45,7 +45,7 @@ function tut(leave){
   step(1.8,()=>speak(N,l?"Camels in socks? How sweet. I believe you!":"Burning fruit? No, love. That is a lie.",()=>step(.7,()=>{
    mood=l?"glad":"hurt";stamp(l?"No such thing":"It's real",true);win_();
    tell(l?"You fooled her! You get 3 points":"She was wrong! You get 2 points",l?"You made it up, and Nana believed you.":"Your story was true, but Nana did not believe you.","That is the whole game. Catch their lies, and hide yours.");
-   buttons([["Play alone","",()=>{tutOff();soloPage()}],["Play a friend","go",()=>{tutOff();ONLINE?invite():home()}]]);
+   buttons([["Play the computer","",()=>{tutOff();pickRival()}],["Play a friend","go",()=>{tutOff();ONLINE?invite():home()}]]);
   })));
  }
 }

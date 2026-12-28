@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://nosuchthing.vercel.app/
 
-Current version: 4.36. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.43. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -12,8 +12,7 @@ Current version: 4.36. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 Someone tells you about something odd. Is it real, or did they make it up? Then it's your turn to lie.
 
-- **Play a friend online:** one invite link, no sign-up
-- **Solo ride:** five strangers, some of them lying. Send a friend the exact same ride to beat
+- **Play a friend online:** one invite link, no sign-up. Play live, or one turn at a time: waiting games are under Unfinished Business (later.js)
 - **1v1 vs computer** and **1v1 on one phone**
 
 Pick what a match is about: India, History, Movies, Money, Places, Wild things, India pop culture, Indian memes or Anime, or a mix of everything.
@@ -54,13 +53,13 @@ A new puzzle every day, the same for everyone. Six passengers, three are lying, 
 
 A queue that pairs you with whoever is waiting, for Dead Man's Dice or Face the Music, with a live count of who's on.
 
-### Walk the train
+### Other carriages
+
+Solo ride, The Last Course, Not Them and Walk the train are off the menus since 4.43. Their code is still here: the script tags of cars/supper and cars/sleeper were taken out of index.html.
 
 | Carriage | What it is |
 |---|---|
 | No Such Thing | The original mode |
-| The Last Course | A murder mystery. Find two stories that can't both be true |
-| Not Them | Horror. After each tunnel, is that still the same person? |
 | Dead Man's Dice | A western bluffing game with a stare-down, solo or online |
 | Face the Music | A rhythm battle of faces, solo or online. When the light turns red, lie |
 | Blind Date Express | Speed dates with people who are secretly something else |

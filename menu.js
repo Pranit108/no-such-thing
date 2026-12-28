@@ -30,11 +30,10 @@ function menuRows(tab){
   row("pro","Pro mode party","You type your own stories",online(()=>{pro=true;brief("proParty",partyPage,()=>home(true))}))];
  if(tab=="stranger")return[row("meet","Meet people","Make a card, find new friends, then play",online(()=>meetPage()),mtCards.size?`${mtCards.size} here now`:null),row("any","Any game","The fastest way to find someone",online(()=>strangers())),row("nst","No Such Thing","Tell stories. Catch each other's lies",online(()=>strangers("nst"))),...V.map(c=>row(c.id,c.name,says(c,1),online(()=>strangers(c.id))))];
  const quiz=V.filter(c=>c.id!="rare"&&c.id!="cabaret");
- return[["Start here"],nst("Five strangers. Catch the lies","solo",soloPage),
+ return[["Start here"],nst("Tell stories and catch lies","ai",pickRival),
   ["New every day"],row("liars","Three Liars","Six people. Find the three who lie",daily,[dailyLine(),!liarsDay().done]),{...alone(carOf("rare")),badge:[Rare.dayLine(),!Rare.dayDone()]},
-  ["Against the computer"],nst("Tell stories and catch lies","ai",pickRival),...quiz.map(alone),
-  ["Only for one player"],...[carOf("cabaret"),...X].map(alone),
-  row("train","Walk the train","See all the games, one carriage at a time",()=>carriages())];
+  ["Against the computer"],...quiz.map(alone),
+  ["Only for one player"],...[carOf("cabaret"),...X].map(alone)];
 }
 /* the page itself */
 function moreGames(){

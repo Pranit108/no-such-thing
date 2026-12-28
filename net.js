@@ -110,7 +110,7 @@ function gameRow(mode){
 function invite(mode=""){
  unqueue();
  const M=carOf(mode);if(M)$("game").dataset.car=mode;blindTo=0;view(["h2","",frOf(frFor)?"Play with "+frOf(frFor).n:"Play a friend online"]);if(pro)$("body").prepend(orig());$("body").append(...(pro?[]:gameRow(mode)),...(frOf(frFor)?[]:[frStrip(true)]),...meRow());if(!M||M.versus.rounds!==false)$("body").append(moreOptions(...(M||pro?[]:[topicRow()]),roundsRow()));asMe(set0.me.f);
- buttons([["Back","",fromMenu?upMenu:M?()=>carriages(CARS.indexOf(M)):pro?proPage:home],[frOf(frFor)?"Invite "+frOf(frFor).n:byCode?"Get my code":"Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds,mode,pro:pro&&!M,topic:M||pro?"":set0.topic,fr:frOf(frFor)?.k||""});if(net.fr)frChosen.add(net.fr);frOpen();lobby()}]]);
+ buttons([["Back","",fromMenu?upMenu:M?home:pro?proPage:home],[frOf(frFor)?"Invite "+frOf(frFor).n:byCode?"Get my code":"Get my link","go",()=>{store("nst-set",set0);const key=code();history.replaceState(null,"","#play-"+key);connect({key,role:0,u:code(),n:nick(),f:set0.me.f,rounds:set0.rounds,mode,pro:pro&&!M,topic:M||pro?"":set0.topic,fr:frOf(frFor)?.k||""});if(net.fr)frChosen.add(net.fr);frOpen();lobby()}]]);
 }
 function lobby(){
  const url=location.href,M=carOf(net.mode),say=M?.versus.dare||"Can you tell when I'm lying? Play me at No Such Thing:";who=CH[net.f];meOn=true;mood="wait";blindTo=0;

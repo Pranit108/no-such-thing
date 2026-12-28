@@ -18,7 +18,7 @@ function pickNext(ids,yes,go){
 /* --- alone, or two people on one phone --- */
 /* was: the game that has just ended. two: two people share this phone, so only the games they can both play */
 function changeGame(was,two){
- const L=two?["nst","pro"]:["nst","solo",...CARS.filter(c=>!c.classic).map(c=>c.id)];
+ const L=two?["nst","pro"]:["nst",...CARS.filter(c=>!c.classic).map(c=>c.id)];
  pickNext(L.filter(w=>w!==was),"Play",w=>{
   audio();home();const c=carOf(w);
   if(two){pro=w=="pro";return brief(pro?"proPhone":"phone",()=>startDuel("human"),home)}

@@ -10,7 +10,8 @@ const VERSIONS=[
 "If your friend opens your link while you are away, they can start and tell the first story",
 "You see if you were right as soon as you decide. You don't have to wait for your friend to come back",
 "Tap Tell your friend to send them a message that it is their turn",
-"The shop button at the top now says Shop and has a bag on it"
+"The shop button at the top now says Shop and has a bag on it",
+"Four modes are gone from the menus: Solo ride, The Last Course, Not Them and Walk the train. The game now opens faster"
 ]
 ],
 [

@@ -12,6 +12,7 @@ Every update of No Such Thing, newest first. The first number changes for a big 
 - You see if you were right as soon as you decide. You don't have to wait for your friend to come back
 - Tap Tell your friend to send them a message that it is their turn
 - The shop button at the top now says Shop and has a bag on it
+- Four modes are gone from the menus: Solo ride, The Last Course, Not Them and Walk the train. The game now opens faster
 
 ## 4.42: Play No Such Thing with strangers
 
