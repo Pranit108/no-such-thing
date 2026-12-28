@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.40",
+"2026-12-28",
+"A button for No Such Thing",
+[
+"No Such Thing now has a big button on the main menu, in the same style as Secret Country",
+"Tap it to play a friend, the computer, five strangers alone, or two people on one phone",
+"To play a friend in any other game, open More games and choose Friend"
+]
+],
+[
 "4.39",
 "2026-12-28",
 "Secret Country on the main menu",

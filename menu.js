@@ -64,10 +64,18 @@ function moreOptions(...rows){
  d.append(s,...rows);say();d.addEventListener("click",()=>setTimeout(say));d.ontoggle=()=>{fit();if(d.open)$("panel").scrollTop=9999};return d;
 }
 
+/* the two big games on the main menu look the same: a picture on the left, the name, and one short line */
+const menuIcons=()=>{for(const b of $("acts").querySelectorAll(".globe_"))b.prepend(icon(b.classList.contains("story_")?"say":"globe"))};
+/* No Such Thing, opened from the main menu */
+function nstPage(){
+ home();$("line").classList.remove("on");swap(0);mood="talk";const go=(id,f)=>()=>{audio();pro=false;brief(id,f,nstPage)};
+ view(["h2","","No Such Thing"],["p","","Someone tells you a strange story. Is it real, or a lie? Then it is your turn to fool them.",{style:"margin-top:6px;font-size:18px"}]);
+ buttons([[["Play a friend","Send one link"],"go full hot",ONLINE?()=>{audio();invite()}:SITE],[["Play now","vs computer"],"go third",go("ai",pickRival)],[["Solo ride","5 strangers"],"go third",go("solo",soloPage)],[["1v1","one phone"],"go third",go("phone",()=>pickPlayer(0))],["Back","full",()=>home()]],12);
+}
 /* Secret Country has its own page, opened from the main menu, with the globe turning behind it */
 function globePage(){
  home();$("line").classList.remove("on");const c=carOf("globe");$("game").dataset.car="globe";scene=stage((g,dt)=>c.poster(g,dt));
  view(["h2","","Secret Country"],["p","",c.line,{style:"margin-top:6px;font-size:18px"}]);
  buttons([[["Play a friend","Send one link"],"go wide hot",ONLINE?()=>{audio();invite("globe")}:SITE],[["Play now","vs computer"],"go",()=>{audio();brief("globe",()=>enterCar(c),globePage)}],[["Play a stranger","Whoever is on"],"go world",ONLINE?()=>{audio();strangers("globe")}:SITE],["Back","wide",()=>home()]],2);
 }
-css(`#acts .go.wide.globe_{background:#0b4f8a!important;color:#fff}@media(hover:hover){#acts .go.wide.globe_:hover{background:#1263a8!important}}#acts .globe_{position:relative;min-height:62px;font-size:21px!important}#acts .globe_ svg{position:absolute;left:16px;top:50%;width:36px;height:36px;margin-top:-18px;fill:none;stroke:#8ff0cb;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}@media(max-height:700px){#acts .globe_{min-height:54px;font-size:19px!important}#acts .globe_ svg{width:30px;height:30px;margin-top:-15px}}`);
+css(`#acts .go.world.globe_{background:#0b4f8a!important;color:#fff}@media(hover:hover){#acts .go.world.globe_:hover{background:#1263a8!important}}#acts .globe_{position:relative;min-height:62px;font-size:21px!important}#acts .globe_ svg{position:absolute;left:16px;top:50%;width:36px;height:36px;margin-top:-18px;fill:none;stroke:#8ff0cb;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}#acts .story_ svg{stroke:#ffd98a}@media(max-height:700px){#acts .globe_{min-height:54px;font-size:19px!important}#acts .globe_ svg{width:30px;height:30px;margin-top:-15px}}`);
