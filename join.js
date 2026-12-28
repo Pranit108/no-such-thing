@@ -18,7 +18,7 @@ const duo=(C,a,b)=>row(el("div","jw","",face(C.me.f,C.me.lk),el("small","","You"
 const TALE="In Lucknow, two streets have a pillow fight every year!";
 const tale=pro=>[
  {h:"Hear a story.",p:"It is strange. It may be true, or it may be a lie.",b:C=>row(face(C.you.f,C.you.lk),said(TALE))},
- {h:"Real, or a lie?",p:"Ask one question. Then decide.",b:C=>stack(row(face(C.you.f,C.you.lk),said("My uncle told me. He won it two times!")),tiles(["It's real","It's a lie"],"two rl")),at:[[1.3,tap(".jt div","It's a lie")],[2,put(".js",()=>pts("Correct! +2"))]]},
+ {h:"Real, or a lie?",p:pro?"Ask one question. Talk in the chat for up to 1 minute. Then decide.":"Ask one question. Then decide.",b:C=>stack(row(face(C.you.f,C.you.lk),said("My uncle told me. He won it two times!")),tiles(["It's real","It's a lie"],"two rl")),at:[[1.3,tap(".jt div","It's a lie")],[2,put(".js",()=>pts("Correct! +2"))]]},
  {h:"Then fool them.",p:(pro?"Type your own story, true or a lie.":"You get a true story. Tell it, or make up a lie.")+" If they believe your lie, you get 3 points.",b:C=>stack(row(face(C.me.f,C.me.lk),said("In Bikaner, camels wear wool socks!")),tiles(["Tell the truth","Tell a lie"],"two rl")),at:[[1,tap(".jt div","Tell a lie")],[1.8,put(".js",()=>pts("They believed you! +3"))]]}];
 const crowd_=pro=>[
  {h:"One person tells a story.",p:pro?"They type it themselves. It may be true, or a lie.":"It may be true, or it may be a lie.",b:C=>row(face(C.you.f,C.you.lk),said(TALE))},

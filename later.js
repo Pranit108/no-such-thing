@@ -41,7 +41,7 @@ const waitTell=(b,key,n)=>shareIt(b,`${n}, it's your turn in No Such Thing. Our 
 /* --- on the main menu, and the list --- */
 function waitRow(){
  if(!ONLINE)return;waitWatch();$("waitB")?.remove();const L=waitAll();if(!L.length)return;
- const S=L.map(waitState),m=S.filter(s=>s.me),b=el("button","go wide wait_"+(m.length?" on":""),"Unfinished Business",el("small","",m.length>1?`Your turn in ${m.length} games`:m.length?m[0].say.endsWith("ended this game")?m[0].say:m[0].say.startsWith("Your turn")||m[0].end||m[0].open?`${m[0].n}: ${m[0].say}`:`Your turn with ${m[0].n}`:L.length>1?`${L.length} games are waiting for your friends`:S[0].say));
+ const S=L.map(waitState),m=S.filter(s=>s.me),noted=S[L.findIndex(w=>w.un)],b=el("button","go wide wait_"+(m.length?" on":""),"Unfinished Business",el("small","",m.length>1?`Your turn in ${m.length} games`:m.length?m[0].say.endsWith("ended this game")?m[0].say:m[0].say.startsWith("Your turn")||m[0].end||m[0].open?`${m[0].n}: ${m[0].say}`:`Your turn with ${m[0].n}`:noted?`${noted.n} left you a note`:L.length>1?`${L.length} games are waiting for your friends`:S[0].say));
  b.id="waitB";b.onclick=()=>{tone(520,.06,.1);waitPage()};if(m.length)b.append(el("i","",String(m.length)));$("acts").prepend(b);fit();
 }
 function waitPage(){
@@ -49,7 +49,7 @@ function waitPage(){
  view(["h2","","Unfinished Business"],["p","",L.length?"Play your turn at any time. Your friend can play later.":"No games are waiting. Start a No Such Thing game with a friend, and you can both play at any time.",{style:"margin-top:6px"}]);
  const D=el("div","waits");$("body").append(D);
  for(const[w,s]of L.map(w=>[w,waitState(w)]).sort((a,b)=>b[1].me-a[1].me)){
-  const b=el("button","opp"+(s.me?" me_":""),"",face_(s.f==null?w.f:s.f),el("span","",s.open&&!w.came&&!w.role?"New game":s.n,el("small","",s.say)));b.onclick=()=>waitOpen(w.key);
+  const b=el("button","opp"+(s.me?" me_":""),"",face_(s.f==null?w.f:s.f),el("span","",s.open&&!w.came&&!w.role?"New game":s.n,el("small","",s.say),...(w.un?[el("small","wnote",`Note: ${w.nt}`)]:[])));b.onclick=()=>waitOpen(w.key);
   const x=el("button","wx","×");x.setAttribute("aria-label",`End the game with ${s.n}`);
   /* the first tap asks, the second one ends it */
   x.onclick=()=>{if(!x.classList.contains("sure")){x.classList.add("sure");x.textContent="End it?";return}waitEnd(w.key);waitPage()};D.append(el("div","wrow","",b,x))}
@@ -75,6 +75,8 @@ async function waitHear(W,k,t,p){
  if(wnet!==W||net?.key===k.key||!o||o.r===k.role)return;const L=waitAll(),w=L.find(w=>w.key===k.key);if(!w||o.u===w.u)return;
  const S=w.log[0],guest=w.role?null:S?.u;if(guest&&guest!==o.u)return;const was=waitState(w);
  if(!w.role&&!S&&!o.join)return;
+ /* notes the other player left. The match itself picks them up when it is opened */
+ const S_=Array.isArray(o.sent)?o.sent.slice(-30).filter(x=>(+x?.i||0)>(w.got||0)&&tidy(x?.m,120)):[],note=S_.length>(w.un|0);if(note){w.un=S_.length;w.nt=tidy(S_.at(-1).m,120);waitPut(L)}
  if(Array.isArray(o.log)&&o.log.length&&(o.g>w.g||(o.g|0)===w.g&&(o.log.length>w.log.length||waitFirst(w,o)))){
   const l=o.log.slice(0,600).map(clean);if(l[0].k!="start"||l[0].mode||w.role&&l[0].u!==w.u)return;
   if(o.g>w.g||!w.log.length||waitFirst(w,o)){w.secret=null;w.saw=0}w.log=l;w.len=l.length;w.g=o.g|0;w.at=now();
@@ -84,6 +86,7 @@ async function waitHear(W,k,t,p){
  if(o.bye&&!waitState(w).end)w.bye=1;
  waitPut(L);const s=waitState(w);if(s.me&&(!was.me||s.say!==was.say)){
   if(document.hidden)document.title="Your move! No Such Thing";else if(!cine&&!tutOn&&!$("sheet").open){toast(w.bye?s.say+".":s.end||s.open?`${s.n}: ${s.say}.`:`${s.n} has played. It's your turn.`,5);tone(740,.1,.1)}}
+ else if(note&&!document.hidden&&!cine&&!tutOn&&!$("sheet").open){toast(`${s.n} left you a note.`,5);tone(740,.1,.1)}
  if($("waitB")||$("acts").querySelector(".story_"))waitRow();else if($("body").querySelector(".waits")&&!$("body").querySelector(".sure"))waitPage();
 }
 /* both pages may have started the match at the same moment. Then the guest's start counts, on both */
@@ -102,10 +105,10 @@ const waitBox=x=>b64(enc.encode(JSON.stringify({lie:!!x.lie,mine:!!x.mine,salt:x
 function waitUnbox(e){try{const o=e?.x?JSON.parse(dec.decode(un64(e.x))):null;return o&&typeof o=="object"?{k:"reveal",lie:o.lie,mine:o.mine,salt:o.salt,fact:o.fact}:null}catch{return null}}
 /* under a waiting screen: go and do something else, or tell the other player */
 function waitButtons(N){
- if(!canWait(N)||!N.log.length)return;const n=duel.P[1].n,a=$("acts"),mk=(t,s,f)=>{const b=el("button","",t,el("small","",s));b.onclick=()=>{tone(520,.06,.1);f(b)};return b};
+ if(!canWait(N)||!N.log.length)return;const n=duel.P[1].n,a=$("acts"),mk=(t,s,f)=>{const b=el("button","idle_",t,el("small","",s));b.onclick=()=>{tone(520,.06,.1);f(b)};return b};
  a.style.gridTemplateColumns="";a.style.setProperty("--n",2);a.replaceChildren(mk("Play later","Your game is saved",()=>home()),mk("Tell "+n,"Send a message",b=>waitTell(b,N.key,n)));fit();
 }
-css(`#top #coinB{flex:none}#top[data-m=""] #meB{flex:0 1 auto;min-width:44px}@media(max-width:400px){#top[data-m=""] #meB{padding:4px}#top[data-m=""] #meB span{display:none}}@media(max-width:350px){#top[data-m=""]{gap:5px}#coinB{padding:0 5px 0 8px;gap:4px;font-size:14px!important}#coinB .coin{display:none}#coinB span{padding:0 9px}}
+css(`.wrow .opp .wnote{color:var(--ink);background:#fff3c4;border-radius:8px;padding:3px 8px 4px;margin-top:5px;width:fit-content;max-width:100%;overflow-wrap:anywhere}#top #coinB{flex:none}#top[data-m=""] #meB{flex:0 1 auto;min-width:44px}@media(max-width:400px){#top[data-m=""] #meB{padding:4px}#top[data-m=""] #meB span{display:none}}@media(max-width:350px){#top[data-m=""]{gap:5px}#coinB{padding:0 5px 0 8px;gap:4px;font-size:14px!important}#coinB .coin{display:none}#coinB span{padding:0 9px}}
 #acts .wait_{position:relative;background:#6d2f60!important;min-height:58px}#acts .wait_.on{background:#ffc94d!important;color:var(--ink)}#acts .wait_ i{position:absolute;right:14px;top:50%;translate:0 -50%;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--tomato);color:#fff;font:700 16px/28px Barlow,sans-serif}
 .waits{display:grid;gap:8px;margin-top:12px}.wrow{display:flex;gap:6px;align-items:stretch}.wrow .opp{flex:1;color:var(--ink);font-weight:700;font-size:18px;line-height:1.2}.wrow .opp small{display:block;line-height:1.25;margin-top:2px}.wrow .me_{box-shadow:inset 0 0 0 3px #ffc94d,inset 0 0 0 5px var(--ink)}
 .wx{flex:none;min-width:44px;border-radius:14px;font-size:22px;color:#6d2f60}.wx.sure{background:var(--tomato);color:#fff;font-size:15px;padding:0 10px}`);

@@ -43,14 +43,14 @@ function relay(url,id,topic,hear,change){
 
 /* role 0 made the link, role 1 opened it. Both keep the same list of moves; the longer list wins */
 async function connect(o){
- const N=net={g:1,log:[],secret:null,join:false,sent:[],talk:[],got:0,em:{i:0,k:""},emSeen:null,...o,seen:0,busy:false,at:-1,ty:0,want:0,peer:null,host:"",over:false,relays:[],sig:null,sigSeen:0};N.mode=o.mode||"";
+ const N=net={born:now(),g:1,log:[],secret:null,join:false,sent:[],talk:[],got:0,em:{i:0,k:""},emSeen:null,...o,seen:0,busy:false,at:-1,ty:0,want:0,peer:null,host:"",over:false,relays:[],sig:null,sigSeen:0};N.mode=o.mode||"";
  N.aes=await crypto.subtle.importKey("raw",await digest("nst key "+N.key),"AES-GCM",false,["encrypt","decrypt"]);
  const topic="nosuchthing/"+hex((await digest("nst room 2 "+N.key)).slice(0,12));if(net!==N)return;
  if(N.bot){N.relays=[aiLine()];N.tick=setInterval(lull,4000);keep(N);return aiStart(N)}
  N.relays=RELAYS.map(x=>relay(x,"nst"+N.u.slice(0,8),topic,(t,p)=>hear(N,t,p),()=>{if(N.relays.some(r=>r.ok)){share(N);beat(N)}lull()}));
  N.tick=setInterval(()=>{beat(N);lull()},4000);keep(N);
 }
-const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,fl:flOk(ME.fl),ab:myAb(),mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0,sl:1,rd:N.rd||0,fv:1,as:1,fq:N.fq,vo:voFacts(N.key),nx:N.want>N.g?N.nx||"":""});
+const facts=N=>({u:N.u,r:N.role,n:N.n,f:N.f,g:N.g,len:N.log.length,ty:N.ty,want:N.want,rounds:N.rounds,join:N.join,em:N.em,id:ME.id,fl:flOk(ME.fl),ab:myAb(),mode:N.mode,pro:N.pro?1:0,tp:N.topic,sig:N.sig,lk:myLook(),hs:N.hs?1:0,hw:N.hw?1:0,tk:N.tk?max(0,round((N.tk-now())/1000)):0,sl:1,rd:N.rd||0,fv:1,as:1,fq:N.fq,vo:voFacts(N.key),nx:N.want>N.g?N.nx||"":""});
 async function post(N,t,o,hold){if(N.bot)return;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},N.aes,enc.encode(JSON.stringify(o)))),m=new Uint8Array(12+c.length);m.set(iv);m.set(c,12);for(const r of N.relays)r.send(t,m,hold)}
 const beat=N=>post(N,"h"+N.role,facts(N));
 const share=N=>post(N,""+N.role,{...facts(N),log:N.log,sent:N.sent},true);
@@ -67,7 +67,7 @@ async function hear(N,t,p){
 function take(N,t,o){
  if(net!==N||!o||o.u===N.u||o.r===N.role)return;
  if(N.role){if(N.host&&N.host!==o.u)return;N.host=o.u}else if(N.log[0]&&N.log[0].u!==o.u){if(o.join&&t[0]=="h")share(N);return}
- const fresh=!N.peer,fl_=N.peer?.fl,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.bot?aiName(aiOf(N.bot)):N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),fl:flOk(o.fl),ab:cleanAb(o.ab),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,sl:!!o.sl,rd:o.rd|0,g:o.g|0,len:o.len|0,as:!!o.as,cg:typeof o.nx=="string",nx:tidy(o.nx,12),vo:voRead(o.vo,N.peer?.vo),mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;if(P.fl!==fl_)flagsNow();frPeer(N,o);
+ const fresh=!N.peer,fl_=N.peer?.fl,P=N.peer=Object.assign(N.peer||{at:0},{u:o.u,n:N.bot?aiName(aiOf(N.bot)):N.rnd?anon({f:cl(o.f|0,0,CH.length-1),id:o.id}):tidy(o.n,12)||"Your friend",f:cl(o.f|0,0,CH.length-1),ty:o.ty,want:o.want|0,rounds:o.rounds,lk:cleanLook(o.lk),fl:flOk(o.fl),ab:cleanAb(o.ab),id:tidy(o.id,16),tp:topicOf(o.tp)?.id||"",pro:!!o.pro,hs:!!o.hs,hw:!!o.hw,tk:cl(o.tk|0,0,60),sl:!!o.sl,rd:o.rd|0,g:o.g|0,len:o.len|0,as:!!o.as,cg:typeof o.nx=="string",nx:tidy(o.nx,12),vo:voRead(o.vo,N.peer?.vo),mode:carOf(o.mode)?.versus?o.mode:""});if(N.role)N.mode=P.mode;if(P.fl!==fl_)flagsNow();frPeer(N,o);
  if(t[0]=="h"){P.at=now();P.bye=!!o.bye}else if(o.bye)P.bye=true;
  hostWatch(N);
  if(!N.role&&!N.log.length&&o.join&&!P.bye&&!(o.len>0)){P.at=now();N.log=[clean({k:"start",mode:N.mode,pro:N.pro,sl:o.sl?1:0,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
@@ -180,7 +180,19 @@ function pump(){
  if(ph==1){const ask=q=>move(N,{k:"ask",q});if(tapOnly(N))buttons(ASKS.map(q=>[q,"",()=>ask(q)]),3);else buttons([...asks(N.s.item,ask),["Ask your own question","wide",()=>own(N.s,ask)]],3)}
  if(ph==2&&tapOnly(N))tapAnswer(N.secret,N.log[i-1].q,(a,s,e,oath)=>move(N,{k:"answer",a,s,e,oath}));
  else if(ph==2)answerForm(N.secret,(a,s,e,oath)=>move(N,{k:"answer",a:a||"...",s,e,oath}),v=>{if(N.ty!==v){N.ty=v;beat(N)}});
- if(ph==3){guessQ();buttons([["It's real","real",()=>move(N,{k:"call",real:true})],["It's a lie","fake",()=>move(N,{k:"call",real:false})]])}
+ if(ph==3){const say=real=>()=>{timer=null;N.tk=0;move(N,{k:"call",real})};talkTime(N);guessQ();buttons([["It's real","real",say(true)],["It's a lie","fake",say(false)]])}
+}
+/* Pro mode: after the answer, two friends who are both here get up to a minute to talk about it in the chat. The one who decides can do so at any time.
+   This phone keeps the time and tells the other one how much is left (tk). Nobody waits for a player who is away */
+const TALK_S=60,canTalk=N=>!!duel?.pro&&!N.rnd&&!N.bot&&!!N.peer&&!N.peer.bye&&now()-N.peer.at<14000;
+function talkTime(N){
+ N.tk=0;if(!canTalk(N))return;const n=duel.P[1].n;N.tk=now()+TALK_S*1000;beat(N);talkButton(`Talk about it with ${n} in the chat`);
+ clock(TALK_S,()=>{timer=null;N.tk=0;beat(N);openGame();const q=$("isit");if(q)q.textContent="Time is up. Is this true?";tone(880,.1,.1);tone(660,.16,.1,"triangle",.1)});
+}
+/* the storyteller's side of that minute */
+function talkWait(N,s){
+ const k=N.peer.tk;if(!k||s.dataset.tk||!N.log[N.log.length-1]||N.log[N.log.length-1].k!="answer")return;s.dataset.tk=1;const n=duel.P[1].n;N.lull=n+" is deciding";
+ talkButton("Defend your story in the chat");clock(k,()=>{timer=null});fit();tone(740,.1,.1);
 }
 const seal=async(salt,lie,n)=>hex(await digest(salt+"|"+!!lie+"|"+tidy(n,30))).slice(0,32);
 function present(N,e,ph,go){
@@ -196,7 +208,7 @@ function present(N,e,ph,go){
 }
 function waiting(N,ph){
  const n=duel.P[1].n;N.lull=[n+" is picking a story",n+" is thinking of a question",n+" is working on an answer",n+" is making up their mind","The truth is on its way",n+" is checking it"][ph];mood=ph==3?"judge":ph==0?"idle":"listen";
- view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+(own1(N.secret.item)?N.secret.item[0]:The(N.secret.item)+N.secret.item[0]+"."):ph==2?"You asked: "+N.log[N.log.length-1].q:""]);waitButtons(N);talkButton(ph==0?`Tease ${n} in the chat`:ph==1||ph==3?`Defend your story in the chat`:`Ask ${n} more in the chat`);fit();lull();
+ view(["p","",n,{id:"who"}],["p","tight",N.lull+"...",{id:"say"}],["p","note",ph==1||ph==3?"Your story: "+(own1(N.secret.item)?N.secret.item[0]:The(N.secret.item)+N.secret.item[0]+"."):ph==2?"You asked: "+N.log[N.log.length-1].q:""]);waitButtons(N);fit();lull();
 }
 const D_car=()=>!!(duel&&duel.car);
 /* keeps every waiting screen honest about whether the other person is there */
@@ -211,7 +223,7 @@ function lull(){
  if(N.over)return endScreen(N);
  if(N.at!==N.seen||N.busy||!s||!N.lull||$("a0")&&!P.bye)return;
  if(P.bye){if(!$("a0")){N.gone=true;keep(N);s.textContent=n+" left the match.";buttons([["Menu","go",home]])}return}
- s.textContent=!up?off("Reconnecting..."):away?n+(canWait(N)?" is away. They can play their turn later.":" is away. The match carries on when they're back."):P.ty?n+" is typing...":N.lull+"...";
+ talkWait(N,s);if(away&&canWait(N)&&!s.dataset.nt){s.dataset.nt=1;talkButton(`Leave a note for ${n}`);fit()}s.textContent=!up?off("Reconnecting..."):away?n+(canWait(N)?" is away. They can play their turn later.":" is away. The match carries on when they're back."):P.ty?n+" is typing...":N.lull+"...";
 }
 /* both have to ask for the same game; the page that made the link deals the new match */
 function rematch(N){if(!N.role&&N.over&&N.want>N.g&&myWish(N)===theirWish(N)){N.log=[dealNext(N,myWish(N))];N.g++;N.secret=null;N.rd=0;N.saw=0;keep(N);share(N);arrived(N)}}

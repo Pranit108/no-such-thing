@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="move.js?v=wait443"></script>
-<script src="discord.js?v=wait443"></script>
+<script src="move.js?v=calm444"></script>
+<script src="discord.js?v=calm444"></script>
 <title>No Such Thing</title>
 <meta name="description" content="A bluffing game on a night train. Lie to a friend, catch their lies, find the secret country and win at dice.">
 <meta property="og:title" content="Can you tell when I'm lying?">
@@ -103,21 +103,22 @@ dialog::backdrop{background:#180820b3}
 #notes{position:absolute;z-index:1;inset:auto 0 0;height:var(--ph,280px);max-width:620px;margin:auto;padding:16px 14px calc(8px + env(safe-area-inset-bottom,0px));background:var(--paper);color:var(--ink);display:flex;flex-direction:column;gap:7px;
 -webkit-mask:radial-gradient(circle 7px at 11px 0,#0000 97%,#000) 0 0/22px 100%;mask:radial-gradient(circle 7px at 11px 0,#0000 97%,#000) 0 0/22px 100%}
 #notes[hidden]{display:none}#game.noted #panel{visibility:hidden}
-#peek{flex:none;width:100%;text-align:left;font-size:14.5px;font-weight:600;line-height:1.25;background:var(--paper2);border-radius:10px;padding:6px 11px 7px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#peek[hidden]{display:none}#peek b{margin-right:5px}
 #msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:5px}#msgs::-webkit-scrollbar{display:none}
 #msgs p{margin:0;width:fit-content;max-width:84%;padding:6px 12px 7px;border-radius:15px 15px 15px 4px;background:#fff;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}#msgs p:first-child{margin-top:auto}
 #msgs p.me{align-self:flex-end;background:var(--ink);color:#fff;border-radius:15px 15px 4px 15px}
 #msgs p.none{align-self:center;background:none;text-align:center;max-width:34ch;margin:auto}
 #notes.busy #msgs::after{content:"...";padding-left:12px;font-weight:700}
-#banter{flex:none;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}#banter::-webkit-scrollbar{display:none}
+#banter[hidden]{display:none!important}#banter{flex:none;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}#banter::-webkit-scrollbar{display:none}
 #banter button{flex:none;min-height:40px;padding:0 13px;border-radius:20px;background:#ffc94d;color:#35123a;font-size:15px;white-space:nowrap}#banter button:active{transform:scale(.96)}
 #say2{flex:none;display:flex;align-items:center;gap:7px}
 #msg{flex:1;height:44px;border:2px solid var(--ink);border-radius:22px;background:#fff;padding:0 16px;color:var(--ink);font:600 17px Barlow,system-ui,sans-serif}
 #msg::placeholder{color:#94708c}#msg:focus{outline:3px solid var(--teal);outline-offset:1px}
-#say2 button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tomato);color:#fff;display:grid;place-items:center}#say2 svg{width:21px;height:21px}
+#say2 button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tomato);color:#fff;display:grid;place-items:center}#say2 #linesB{width:36px;margin-left:-6px;background:none;color:var(--ink)}#say2 #linesB[aria-expanded=true]{background:#ffc94d}#say2 #linesB svg{width:24px;height:24px}
+/* in the chat, the round buttons over the picture step aside. Emotes stay, and voice chat when it is on */
+#game.noted:not(:has(#pg)) #friB{display:none!important}#game.noted:not(:has(#pg)) #vocB{top:calc(100% + 8px)!important;right:60px!important}#game.noted:not(:has(#pg)) #vocB:not([data-v=on],[data-v=wait],[data-v=mute],.ask){display:none!important}#say2 svg{width:21px;height:21px}
 button.talk_{display:block;margin-top:10px;padding:8px 14px;min-height:40px;border-radius:20px;background:#ffc94d;color:#35123a;font-size:15.5px;text-align:left}
 #game.tabbed #stamp{bottom:calc(var(--ph,280px) + 50px)}
-@media(max-height:640px){#notes{gap:5px;padding-top:13px}#peek{display:block;white-space:nowrap;text-overflow:ellipsis}#banter button{min-height:36px}}
+@media(max-height:640px){#notes{gap:5px;padding-top:13px}#banter button{min-height:36px}}
 #stamp{z-index:1}
 #mute .n,#mute .w,#mute .x{display:none}#mute[data-l="2"] .n{display:block}#mute[data-l="1"] .w{display:block}#mute[data-l="0"] .x{display:block}#mute[data-l="2"] .s{display:none}
 #chud{display:none;flex:1;align-items:center;justify-content:center;gap:8px;color:#ffd6de;min-height:44px}
@@ -416,10 +417,9 @@ body.kchat :is(#panel,#ptime,#tbub){display:none!important}body.kown #gc{display
 </div>
 <button id="bub" aria-hidden="true" tabindex="-1" hidden></button>
 <section id="notes" aria-label="Chat" hidden>
-<button id="peek" title="Back to the game" hidden></button>
 <div id="msgs" aria-live="polite"></div>
 <div id="banter" role="group" aria-label="Quick lines"></div>
-<form id="say2"><input id="msg" maxlength="120" placeholder="Say something" aria-label="Write a message" autocomplete="off" enterkeyhint="send"><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></form>
+<form id="say2"><button type="button" id="linesB" aria-label="Ready-made lines" aria-controls="banter" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/></svg></button><input id="msg" maxlength="120" placeholder="Say something" aria-label="Write a message" autocomplete="off" enterkeyhint="send"><button aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 4l18 8-18 8 3-8z"/></svg></button></form>
 </section>
 <section id="panel" aria-live="off">
 <div id="body">
@@ -445,71 +445,71 @@ body.kchat :is(#panel,#ptime,#tbub){display:none!important}body.kown #gc{display
 </aside>
 
 <script>const SITE="https://nosuchthing.vercel.app/";</script>
-<script src="stories.js?v=wait443"></script>
-<script src="train.js?v=wait443"></script>
-<script src="guests.js?v=wait443"></script>
-<script src="scenery.js?v=wait443"></script>
-<script src="music.js?v=wait443"></script>
-<script src="tune-menu.js?v=wait443"></script>
-<script src="tune-ride.js?v=wait443"></script>
-<script src="duel.js?v=wait443"></script>
-<script src="pro.js?v=wait443"></script>
-<script src="net.js?v=wait443"></script>
-<script src="numbers.js?v=wait443"></script>
-<script src="next.js?v=wait443"></script>
-<script src="card.js?v=wait443"></script>
-<script src="emo-sound.js?v=wait443"></script>
-<script src="chat.js?v=wait443"></script>
-<script src="lobby.js?v=wait443"></script>
-<script src="bots.js?v=wait443"></script>
-<script src="cars.js?v=wait443"></script>
-<script src="how.js?v=wait443"></script>
-<script src="tut.js?v=wait443"></script>
-<script src="coins.js?v=wait443"></script>
-<script src="liars.js?v=wait443"></script>
-<script src="cut.js?v=wait443"></script>
-<script src="join.js?v=wait443"></script>
-<script src="party.js?v=wait443"></script>
-<script src="party-chat.js?v=wait443"></script>
-<script src="friends.js?v=wait443"></script>
-<script src="later.js?v=wait443"></script>
-<script src="flags.js?v=wait443"></script>
-<script src="meet.js?v=wait443"></script>
-<script src="voice.js?v=wait443"></script>
-<script src="versions.js?v=wait443"></script>
-<script src="cars/cabaret/data.js?v=wait443"></script>
-<script src="cars/cabaret/rules.js?v=wait443"></script>
-<script src="cars/cabaret/art.js?v=wait443"></script>
-<script src="cars/cabaret/sound.js?v=wait443"></script>
-<script src="cars/cabaret/play.js?v=wait443"></script>
-<script src="cars/dates/data.js?v=wait443"></script>
-<script src="cars/dates/rules.js?v=wait443"></script>
-<script src="cars/dates/art.js?v=wait443"></script>
-<script src="cars/dates/sound.js?v=wait443"></script>
-<script src="cars/dates/play.js?v=wait443"></script>
-<script src="cars/saloon/data.js?v=wait443"></script>
-<script src="cars/saloon/rules.js?v=wait443"></script>
-<script src="cars/saloon/art.js?v=wait443"></script>
-<script src="cars/saloon/sound.js?v=wait443"></script>
-<script src="cars/saloon/play.js?v=wait443"></script>
-<script src="cars/crowd/data.js?v=wait443"></script>
-<script src="cars/crowd/sound.js?v=wait443"></script>
-<script src="cars/crowd/play.js?v=wait443"></script>
-<script src="cars/rare/data.js?v=wait443"></script>
-<script src="cars/rare/rules.js?v=wait443"></script>
-<script src="cars/rare/play.js?v=wait443"></script>
-<script src="cars/texts/data.js?v=wait443"></script>
-<script src="cars/texts/play.js?v=wait443"></script>
-<script src="cars/race/rules.js?v=wait443"></script>
-<script src="cars/race/data.js?v=wait443"></script>
-<script src="cars/race/play.js?v=wait443"></script>
-<script src="cars/globe/map.js?v=wait443"></script>
-<script src="cars/globe/rules.js?v=wait443"></script>
-<script src="cars/globe/play.js?v=wait443"></script>
-<script src="taps.js?v=wait443"></script>
-<script src="menu.js?v=wait443"></script>
-<script src="codes.js?v=wait443"></script>
-<script src="call.js?v=wait443"></script>
-<script src="start.js?v=wait443"></script>
+<script src="stories.js?v=calm444"></script>
+<script src="train.js?v=calm444"></script>
+<script src="guests.js?v=calm444"></script>
+<script src="scenery.js?v=calm444"></script>
+<script src="music.js?v=calm444"></script>
+<script src="tune-menu.js?v=calm444"></script>
+<script src="tune-ride.js?v=calm444"></script>
+<script src="duel.js?v=calm444"></script>
+<script src="pro.js?v=calm444"></script>
+<script src="net.js?v=calm444"></script>
+<script src="numbers.js?v=calm444"></script>
+<script src="next.js?v=calm444"></script>
+<script src="card.js?v=calm444"></script>
+<script src="emo-sound.js?v=calm444"></script>
+<script src="chat.js?v=calm444"></script>
+<script src="lobby.js?v=calm444"></script>
+<script src="bots.js?v=calm444"></script>
+<script src="cars.js?v=calm444"></script>
+<script src="how.js?v=calm444"></script>
+<script src="tut.js?v=calm444"></script>
+<script src="coins.js?v=calm444"></script>
+<script src="liars.js?v=calm444"></script>
+<script src="cut.js?v=calm444"></script>
+<script src="join.js?v=calm444"></script>
+<script src="party.js?v=calm444"></script>
+<script src="party-chat.js?v=calm444"></script>
+<script src="friends.js?v=calm444"></script>
+<script src="later.js?v=calm444"></script>
+<script src="flags.js?v=calm444"></script>
+<script src="meet.js?v=calm444"></script>
+<script src="voice.js?v=calm444"></script>
+<script src="versions.js?v=calm444"></script>
+<script src="cars/cabaret/data.js?v=calm444"></script>
+<script src="cars/cabaret/rules.js?v=calm444"></script>
+<script src="cars/cabaret/art.js?v=calm444"></script>
+<script src="cars/cabaret/sound.js?v=calm444"></script>
+<script src="cars/cabaret/play.js?v=calm444"></script>
+<script src="cars/dates/data.js?v=calm444"></script>
+<script src="cars/dates/rules.js?v=calm444"></script>
+<script src="cars/dates/art.js?v=calm444"></script>
+<script src="cars/dates/sound.js?v=calm444"></script>
+<script src="cars/dates/play.js?v=calm444"></script>
+<script src="cars/saloon/data.js?v=calm444"></script>
+<script src="cars/saloon/rules.js?v=calm444"></script>
+<script src="cars/saloon/art.js?v=calm444"></script>
+<script src="cars/saloon/sound.js?v=calm444"></script>
+<script src="cars/saloon/play.js?v=calm444"></script>
+<script src="cars/crowd/data.js?v=calm444"></script>
+<script src="cars/crowd/sound.js?v=calm444"></script>
+<script src="cars/crowd/play.js?v=calm444"></script>
+<script src="cars/rare/data.js?v=calm444"></script>
+<script src="cars/rare/rules.js?v=calm444"></script>
+<script src="cars/rare/play.js?v=calm444"></script>
+<script src="cars/texts/data.js?v=calm444"></script>
+<script src="cars/texts/play.js?v=calm444"></script>
+<script src="cars/race/rules.js?v=calm444"></script>
+<script src="cars/race/data.js?v=calm444"></script>
+<script src="cars/race/play.js?v=calm444"></script>
+<script src="cars/globe/map.js?v=calm444"></script>
+<script src="cars/globe/rules.js?v=calm444"></script>
+<script src="cars/globe/play.js?v=calm444"></script>
+<script src="taps.js?v=calm444"></script>
+<script src="menu.js?v=calm444"></script>
+<script src="codes.js?v=calm444"></script>
+<script src="call.js?v=calm444"></script>
+<script src="start.js?v=calm444"></script>
 </body>
 </html>

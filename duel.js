@@ -106,7 +106,7 @@ function dispute(win,n,by,it,next){
  view(["h2","",by.n=="You"?"You disputed it":by.n+" disputed it"],["p","",x,{style:"margin-top:8px;font-size:18px"}]);$("live").textContent=x;tone(262,.25,.13);undo=JSON.stringify(D);
  buttons([[more(JSON.parse(undo))?"Next turn":"See who won","go",next]]);
 }
-function wipe(){tok++;told_=false;hintAt=null;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
+function wipe(){tok++;told_=false;if(net)net.tk=0;hintAt=null;$("stamp").className="";lie=false;habit="";nerve="calm";timer=null;setTun(false)}
 function startDuel(mode,again){
  ride=null;meOn=false;const R=RIVAL[set0.rival],n=set0.rounds,k=cl(round(n*R.lies),1,n-1);
  duel={mode,pro:pro&&mode=="human",topic:pro?"":set0.topic,id:code().slice(0,12),log:[],rounds:n,turn:0,extra:false,smart:!!(sample&&set0.smart),rival:set0.rival,habit:pick(HABIT),seq:shuf([...Array(n)].map((_,i)=>i<k)),

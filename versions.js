@@ -1,6 +1,20 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.44",
+"2026-12-28",
+"A calmer chat, notes and time to talk",
+[
+"In Pro mode with a friend, you get up to 1 minute to talk in the chat after the answer. The player who decides can do it sooner. This is only when you are both online",
+"In Unfinished Business, you can leave a note for your friend. They see it on the list and when they open the game",
+"The chat in 1v1 has much more room for your messages",
+"The line about the story at the top of the chat is gone. Tap Game to read the story",
+"The ready-made lines show when the chat is empty. After that, tap the lightning button beside the box to see them",
+"The Friends button hides while you chat. So does the voice button, if nobody is using voice chat",
+"The Game tab no longer says Your turn when you are only waiting for the other player"
+]
+],
+[
 "4.43",
 "2026-12-28",
 "Unfinished Business",
