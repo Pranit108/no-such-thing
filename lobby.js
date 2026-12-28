@@ -33,7 +33,8 @@ function lobTick(L){
  crowd();
 }
 /* which game two people both want */
-const agree=(a,b)=>a=="any"&&b=="any"?pick(CARS.filter(c=>c.versus)).id:a=="any"?b:b=="any"||a==b?a:"";
+const withStrangers=m=>m=="nst"||!!carOf(m)?.versus,anyGame=()=>pick(["nst",...CARS.filter(c=>c.versus).map(c=>c.id)]);
+const agree=(a,b)=>a=="any"&&b=="any"?anyGame():a=="any"?b:b=="any"||a==b?a:"";
 function lobHear(L,p){
  if(lob!==L||p.length>420)return;let o;try{o=JSON.parse(dec.decode(p))}catch{return}
  const ok=s=>typeof s=="string"&&/^[a-z2-9]{16}$/.test(s),n=now();if(!o||!ok(o.f)||o.f===L.id)return;
@@ -41,7 +42,7 @@ function lobHear(L,p){
  if(L.seen.size<2000||L.seen.has(o.f))L.seen.set(o.f,n);
  /* somebody new asked who is here. In a crowd only some of us answer */
  if(o.k=="p"&&o.hi&&n-L.last>2500&&random()<30/max(30,L.seen.size))setTimeout(()=>{if(lob===L){L.last=now();tell_(L,{k:"p",f:L.id})}},random()*1500);
- const M=o.m=="any"||carOf(o.m)?.versus?o.m:"";
+ const M=o.m=="any"||withStrangers(o.m)?o.m:"";
  if(o.k=="q"&&M&&L.line.size<500)L.line.set(o.f,{at:n,m:M,s:+o.s||n});
  if(o.k=="c"||o.k=="w"||o.k=="y")return mtHear(L,o);
  const q=L.q,pk=typeof o.pk=="string"&&o.pk.length<120?o.pk:"";
@@ -58,12 +59,12 @@ async function meetUp(L,q,mate,pk,mode,role){
   key=[...await digest("nst pair "+hex(new Uint8Array(bits))+mode)].slice(0,16).map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("")}catch{return q.meet?meetPage("The connection did not work. Try again."):queueUp(q.want)}
  if(lob!==L||net||!q.live)return;q.live=false;history.replaceState(null,"","#play-"+key);
  view(["h2","","Found someone"],["p","","",{id:"say",style:"margin-top:8px"}]);tone(660,.12,.12);tone(880,.16,.12,"triangle",.12);emo={k:"shock",at:t};
- connect({key,role,u:code(),n:anon(ME),f:ME.f,rounds:3,mode,rnd:true,join:!!role,born:now(),wants:q.want,mate,meet:!!q.meet});
+ connect({key,role,u:code(),n:anon(ME),f:ME.f,rounds:3,mode:mode=="nst"?"":mode,rnd:true,join:!!role,born:now(),wants:q.want,mate,meet:!!q.meet});
 }
 
 /* --- screens --- */
 function strangers(want="any"){
- blindTo=0;if(net)leaveNet();lobbyOn();mood="wait";const L=CARS.filter(c=>c.versus),opts=[{id:"any",name:"Any game"},...L];
+ blindTo=0;if(net)leaveNet();lobbyOn();mood="wait";const L=CARS.filter(c=>c.versus),opts=[{id:"any",name:"Any game"},{id:"nst",name:"No Such Thing"},...L];
  view(["h2","","Play a stranger"],["p","","You cannot see names or type messages. You can send faces and ready-made lines, and talk with voice if you both say yes.",{style:"margin-top:6px"}]);
  const d=gamePick(opts,want,id=>want=id);
  const row=faces(()=>ME.f,null,i=>{ME.f=i;saveMe();swap(i);meOn=true;meButton()});$("body").append(d,flagB(),row,Object.assign(el("p","note"),{id:"crowd2"}));$("body").append(aiSwitch());swap(ME.f);meOn=true;
@@ -72,7 +73,7 @@ function strangers(want="any"){
 async function queueUp(want){
  lobbyOn();const L=lob;if(!L)return home();const q=L.q={want,since:now(),sent:0,pk:"",keys:null,pend:null,live:true};L.done=null;who=CH[ME.f];meOn=true;mood="idle";
  view(["h2","","Looking for someone"],["p","","",{id:"say",style:"margin-top:8px"}],["p","note","",{id:"crowd2"}]);$("body").append(aiSwitch());
- buttons([["Stop","",upMenu],["Send a friend a link","go",()=>{const m=want=="any"?"":want;home();invite(m)}]]);crowd();fit();
+ buttons([["Stop","",upMenu],["Send a friend a link","go",()=>{const m=want=="any"||want=="nst"?"":want;home();invite(m)}]]);crowd();fit();
  try{q.keys=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},false,["deriveBits"]);q.pk=b64(new Uint8Array(await crypto.subtle.exportKey("raw",q.keys.publicKey)))}catch{if(L.q===q){L.q=null;const s=$("say");if(s)s.textContent="This browser can't do it. Try sending a friend a link."}}
 }
 function unqueue(){if(lob&&lob.q){lob.q.live=false;lob.q=null;}}

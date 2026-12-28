@@ -28,7 +28,7 @@ function menuRows(tab){
  if(tab=="group")return[
   row("party","Party","One tells a story, the others vote",online(()=>brief("party",partyPage,()=>home(true)))),
   row("pro","Pro mode party","You type your own stories",online(()=>{pro=true;brief("proParty",partyPage,()=>home(true))}))];
- if(tab=="stranger")return[row("meet","Meet people","Make a card, find new friends, then play",online(()=>meetPage()),mtCards.size?`${mtCards.size} here now`:null),row("any","Any game","The fastest way to find someone",online(()=>strangers())),...V.map(c=>row(c.id,c.name,says(c,1),online(()=>strangers(c.id))))];
+ if(tab=="stranger")return[row("meet","Meet people","Make a card, find new friends, then play",online(()=>meetPage()),mtCards.size?`${mtCards.size} here now`:null),row("any","Any game","The fastest way to find someone",online(()=>strangers())),row("nst","No Such Thing","Tell stories. Catch each other's lies",online(()=>strangers("nst"))),...V.map(c=>row(c.id,c.name,says(c,1),online(()=>strangers(c.id))))];
  const quiz=V.filter(c=>c.id!="rare"&&c.id!="cabaret");
  return[["Start here"],nst("Five strangers. Catch the lies","solo",soloPage),
   ["New every day"],row("liars","Three Liars","Six people. Find the three who lie",daily,[dailyLine(),!liarsDay().done]),{...alone(carOf("rare")),badge:[Rare.dayLine(),!Rare.dayDone()]},
@@ -55,7 +55,7 @@ function moreGames(){
 function gamePick(L,id,go){
  const s=el("select","f"),d=el("div","gpick","",s,el("p","note"));s.setAttribute("aria-label","Which game");
  for(const c of L){const o=el("option","",c.name);o.value=c.id;s.append(o)}s.value=id;
- const say=()=>d.lastChild.textContent=(s.value?s.value=="any"?"The fastest way to find someone":SAYS[s.value]?.[1]||SAYS[s.value]?.[0]||carOf(s.value).genre:"Tell stories. Catch each other's lies")+".";say();
+ const say=()=>d.lastChild.textContent=(s.value?s.value=="any"?"The fastest way to find someone":s.value=="nst"?"Tell stories. Catch each other's lies":SAYS[s.value]?.[1]||SAYS[s.value]?.[0]||carOf(s.value).genre:"Tell stories. Catch each other's lies")+".";say();
  s.onchange=()=>{tone(560,.06,.1);say();go(s.value);fit()};return d;
 }
 /* topic and rounds, folded away. The line says what is chosen now */
@@ -64,13 +64,13 @@ function moreOptions(...rows){
  d.append(s,...rows);say();d.addEventListener("click",()=>setTimeout(say));d.ontoggle=()=>{fit();if(d.open)$("panel").scrollTop=9999};return d;
 }
 
-/* the two big games on the main menu look the same: a picture on the left, the name, and one short line */
-const menuIcons=()=>{for(const b of $("acts").querySelectorAll(".globe_"))b.prepend(icon(b.classList.contains("story_")?"say":"globe"))};
+/* the big buttons on the main menu look the same: a picture on the left, the name, and one short line */
+const menuIcons=()=>{for(const b of $("acts").querySelectorAll(".globe_"))b.prepend(icon(b.classList.contains("story_")?"say":b.classList.contains("meet_")?"heart":"globe"))};
 /* No Such Thing, opened from the main menu */
 function nstPage(){
  home();$("line").classList.remove("on");swap(0);mood="talk";const go=(id,f)=>()=>{audio();pro=false;brief(id,f,nstPage)};
  view(["h2","","No Such Thing"],["p","","Someone tells you a strange story. Is it real, or a lie? Then it is your turn to fool them.",{style:"margin-top:6px;font-size:18px"}]);
- buttons([[["Play a friend","Send one link"],"go full hot",ONLINE?()=>{audio();invite()}:SITE],[["Play now","vs computer"],"go third",go("ai",pickRival)],[["Solo ride","5 strangers"],"go third",go("solo",soloPage)],[["1v1","one phone"],"go third",go("phone",()=>pickPlayer(0))],["Back","full",()=>home()]],12);
+ buttons([[["Play a friend","Send one link"],"go hot",ONLINE?()=>{audio();pro=false;invite()}:SITE],[["Play a stranger","Whoever is on"],"go world",ONLINE?()=>{audio();pro=false;strangers("nst")}:SITE],[["Play now","vs computer"],"go",go("ai",pickRival)],[["1v1","one phone"],"go",go("phone",()=>pickPlayer(0))],["Back","wide",()=>home()]],2);
 }
 /* Secret Country has its own page, opened from the main menu, with the globe turning behind it */
 function globePage(){
@@ -78,4 +78,4 @@ function globePage(){
  view(["h2","","Secret Country"],["p","",c.line,{style:"margin-top:6px;font-size:18px"}]);
  buttons([[["Play a friend","Send one link"],"go wide hot",ONLINE?()=>{audio();invite("globe")}:SITE],[["Play now","vs computer"],"go",()=>{audio();brief("globe",()=>enterCar(c),globePage)}],[["Play a stranger","Whoever is on"],"go world",ONLINE?()=>{audio();strangers("globe")}:SITE],["Back","wide",()=>home()]],2);
 }
-css(`#acts .go.world.globe_{background:#0b4f8a!important;color:#fff}@media(hover:hover){#acts .go.world.globe_:hover{background:#1263a8!important}}#acts .globe_{position:relative;min-height:62px;font-size:21px!important}#acts .globe_ svg{position:absolute;left:16px;top:50%;width:36px;height:36px;margin-top:-18px;fill:none;stroke:#8ff0cb;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}#acts .story_ svg{stroke:#ffd98a}@media(max-height:700px){#acts .globe_{min-height:54px;font-size:19px!important}#acts .globe_ svg{width:30px;height:30px;margin-top:-15px}}`);
+css(`#acts .go.world.globe_{background:#0b4f8a!important;color:#fff}@media(hover:hover){#acts .go.world.globe_:hover{background:#1263a8!important}}#acts .go.meet_.globe_{background:#8e2f9e!important}@media(hover:hover){#acts .go.meet_.globe_:hover{background:#a23fb3!important}}#acts .globe_{position:relative;min-height:62px;font-size:21px!important}#acts .globe_ svg{position:absolute;left:16px;top:50%;width:36px;height:36px;margin-top:-18px;fill:none;stroke:#8ff0cb;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}#acts .story_ svg{stroke:#ffd98a}#acts .meet_ svg{stroke:#ffd6e6}@media(max-height:820px){#acts .globe_{min-height:49px;padding-block:4px;font-size:20px!important}#acts .globe_ small{margin-top:1px}}@media(max-height:700px){#acts .globe_{min-height:46px;font-size:18px!important}#acts .globe_ svg{width:30px;height:30px;margin-top:-15px}}`);

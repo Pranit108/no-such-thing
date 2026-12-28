@@ -100,6 +100,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `menu.js` | More games: every game sorted by who you play with, the drop-down for choosing a game, and the folded topic and rounds |
 | `lobby.js` | The live count and the queue for playing a stranger |
 | `bots.js` | The AI players: the strangers who join when no real person comes, how they play each game, and the ones the host adds to a party |
+| `taps.js` | No Such Thing between strangers: every story, question and answer is picked from a list, so nobody types |
 | `how.js` | The instruction card for every game |
 | `tut.js` | The practice round for new players, and the sign that points at the window |
 | `coins.js` | Coins, the shop, hats and glasses, and the monthly postcard |

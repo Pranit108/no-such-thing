@@ -28,8 +28,8 @@ function changeGame(was,two){
 }
 
 /* --- online --- */
-/* can these two play it? Strangers never type to each other, so they get only the carriages */
-const canPlay=(N,w)=>w=="nst"||w=="pro"?!N.rnd:!!carOf(w)?.versus;
+/* can these two play it? Strangers never type to each other, so they get the carriages, and No Such Thing without typing (taps.js) */
+const canPlay=(N,w)=>w=="nst"?true:w=="pro"?!N.rnd:!!carOf(w)?.versus;
 const nowOn=N=>gameOf(N.log[0]?.mode,N.log[0]?.pro);
 /* what each player has asked for, or "" */
 const myWish=N=>N.want>N.g?N.nx||nowOn(N):"";
@@ -62,6 +62,6 @@ function clearTable(){leaveCar();wipe();todo.length=0;typing=null;talk=0;emo=nul
 /* a game that is new to these two starts with its how-to-play pictures. The newer modes have their own, with the I'm ready button */
 function explain(N,go){
  const S=N.log[0],m=S.p[N.role],y=S.p[1-N.role],id=S.mode?S.mode+"_net":S.pro?"proNet":"net";
- if(!S.nw||JOIN_.has(S.mode+"_vs"))return go();
+ if(!S.nw||tapOnly(N)||JOIN_.has(S.mode+"_vs"))return go();
  JOIN_.play(id,{me:{n:m.n,f:m.f,lk:myLook()},you:{...plain_({n:y.n,f:y.f}),lk:peerLook()}},go);
 }

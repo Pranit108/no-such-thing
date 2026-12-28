@@ -35,7 +35,7 @@ function home(all){
  view(["h1","","No Such Thing"],["p","","Catch the liars, or become one.",{style:"margin-top:10px"}]);$("body").querySelector("h1+p").append(el("span",""," One person tells a strange story. The other decides: is it real, or a lie?"));
  {const b=el("button","howto","How to play");b.onclick=()=>tut(home);$("body").append(b)}
  if(all===true)return moreGames();fromMenu=false;
- buttons([[["No Such Thing","Tell stories, catch lies, 1v1"],"go wide globe_ story_",nstPage],[["Secret Country","Find it on the globe, 1v1"],"go wide world globe_",globePage],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Alone or party"],"go fun",()=>home(true)]],2);menuIcons();codeRow();
+ buttons([[["No Such Thing","Tell stories, catch lies, 1v1"],"go wide globe_ story_",nstPage],[["Secret Country","Find it on the globe, 1v1"],"go wide world globe_",globePage],[["Meet people","Find new friends, then play"],"go wide meet_ globe_",ONLINE?()=>{audio();meetPage()}:SITE],[["Pro mode","Your own stories"],"go pro",proPage],[["More games","Alone or party"],"go fun",()=>home(true)]],2);menuIcons();codeRow();
 }
 
 /* the first game, the one everything grew from. Its name and badge go wherever it does */

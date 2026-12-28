@@ -71,7 +71,9 @@ function take(N,t,o){
  hostWatch(N);
  if(!N.role&&!N.log.length&&o.join&&!P.bye){P.at=now();N.log=[clean({k:"start",mode:N.mode,pro:N.pro,sl:o.sl?1:0,tp:N.topic,u:o.u,rounds:N.rounds,p:[{n:N.n,f:N.f,id:ME.id},{n:P.n,f:P.f,id:P.id}]})];keep(N);share(N);arrived(N);return}
  if(Array.isArray(o.log)&&(o.g>N.g||o.g===N.g&&o.log.length>N.log.length)){
-  const begin=o.g>N.g||!N.log.length;P.at=now();N.log=o.log.slice(0,600).map(clean);if(N.rnd&&!N.bot&&N.log[0]?.p)for(const p of N.log[0].p)p.n=anon(p);N.g=o.g|0;
+  /* a stranger can only send words that are in the game */
+  const L_=o.log.slice(0,600).map(clean);if(!L_.length||N.rnd&&!L_[0].mode&&!tapOk(L_))return;
+  const begin=o.g>N.g||!N.log.length;P.at=now();N.log=L_;if(N.rnd&&!N.bot&&N.log[0]?.p)for(const p of N.log[0].p)p.n=anon(p);N.g=o.g|0;
   if(N.log[0].u!==N.u&&N.role){const n=P.n;leaveNet(true);return tooLate(n)}
   if(begin){N.secret=null;N.rd=0}keep(N);if(document.hidden)document.title="Your move! No Such Thing";
   if(begin)arrived(N);else{tone(740,.1,.1);moved(N)}
@@ -169,9 +171,10 @@ function pump(){
  if(i<N.log.length){N.seen++;N.busy=true;return present(N,N.log[i],ph,()=>{N.busy=false;pump()})}
  if(N.at===i)return;N.at=i;const me=ph==0||ph==2?!D.tell:ph>3?false:!!D.tell;
  if(!me)return waiting(N,ph);
- if(ph==0)card(async s=>{const salt=code();N.secret={lie:s.lie,mine:s.mine,salt,item:s.item,note:s.note};$("acts").innerHTML="";move(N,{k:"claim",n:s.item[0],c:s.item[1],h:await seal(salt,s.lie,s.item[0])})});
- if(ph==1){const ask=q=>move(N,{k:"ask",q});buttons([...asks(N.s.item,ask),["Ask your own question","wide",()=>own(N.s,ask)]],3)}
- if(ph==2)answerForm(N.secret,(a,s,e,oath)=>move(N,{k:"answer",a:a||"...",s,e,oath}),v=>{if(N.ty!==v){N.ty=v;beat(N)}});
+ if(ph==0)(tapOnly(N)?tapCard:card)(async s=>{const salt=code();N.secret={lie:s.lie,mine:s.mine,salt,item:s.item,note:s.note};$("acts").innerHTML="";move(N,{k:"claim",n:s.item[0],c:s.item[1],h:await seal(salt,s.lie,s.item[0])})});
+ if(ph==1){const ask=q=>move(N,{k:"ask",q});if(tapOnly(N))buttons(ASKS.map(q=>[q,"",()=>ask(q)]),3);else buttons([...asks(N.s.item,ask),["Ask your own question","wide",()=>own(N.s,ask)]],3)}
+ if(ph==2&&tapOnly(N))tapAnswer(N.secret,N.log[i-1].q,(a,s,e,oath)=>move(N,{k:"answer",a,s,e,oath}));
+ else if(ph==2)answerForm(N.secret,(a,s,e,oath)=>move(N,{k:"answer",a:a||"...",s,e,oath}),v=>{if(N.ty!==v){N.ty=v;beat(N)}});
  if(ph==3){guessQ();buttons([["It's real","real",()=>move(N,{k:"call",real:true})],["It's a lie","fake",()=>move(N,{k:"call",real:false})]])}
 }
 const seal=async(salt,lie,n)=>hex(await digest(salt+"|"+!!lie+"|"+tidy(n,30))).slice(0,32);

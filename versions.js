@@ -1,6 +1,18 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.41",
+"2026-12-28",
+"Play No Such Thing with strangers",
+[
+"Meet people now has its own big button on the main menu. It is still in More games, under Stranger",
+"The No Such Thing page now has a Play a stranger button. Nobody types: you choose your story, your question and your answer from a list",
+"If nobody comes, an AI player joins, like in the other games",
+"You will also find No Such Thing in the Stranger tab, in Any game, and in Change game after a match with a stranger",
+"Solo ride is no longer on the No Such Thing page. It is still in More games, under Alone"
+]
+],
+[
 "4.40",
 "2026-12-28",
 "A button for No Such Thing",

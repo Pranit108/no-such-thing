@@ -25,9 +25,9 @@ function aiLeft(L,q){
  return max(0,Math.ceil(AIWAIT+(real?10:0)-(n-q.since)/1000));
 }
 function aiJoin(L,q){
- const a=pick(AIS.filter(a=>a.f!==ME.f&&a.id!==aiLast)),key=code(),mode=q.want=="any"?pick(CARS.filter(c=>c.versus)).id:q.want;aiLast=a.id;L.q=null;q.live=false;history.replaceState(null,"","#play-"+key);
+ const a=pick(AIS.filter(a=>a.f!==ME.f&&a.id!==aiLast)),key=code(),mode=q.want=="any"?anyGame():q.want;aiLast=a.id;L.q=null;q.live=false;history.replaceState(null,"","#play-"+key);
  view(["h2","","An AI player is joining"],["p","",`${aiName(a)} will play with you. It is a computer player, not a real person.`,{id:"say",style:"margin-top:8px"}]);$("acts").innerHTML="";fit();tone(660,.12,.12);tone(880,.16,.12,"triangle",.12);emo={k:"shock",at:t};
- connect({key,role:0,u:code(),n:anon(ME),f:ME.f,rounds:3,mode,rnd:true,join:false,born:now(),wants:q.want,bot:a.id});
+ connect({key,role:0,u:code(),n:anon(ME),f:ME.f,rounds:3,mode:mode=="nst"?"":mode,rnd:true,join:false,born:now(),wants:q.want,bot:a.id});
 }
 
 /* --- the other end of the match --- */
@@ -53,6 +53,7 @@ async function aiTick(B){
   const w=myWish(N);if(!w)B.asked=0;else if(theirWish(N)!==w){B.asked=B.asked||n;if(n-B.asked>1400){B.want=N.g+1;B.nx=w;B.asked=0;aiSay(B)}}
   return;
  }
+ if(tapOnly(N)){B.busy=true;try{await tapBot(B)}finally{B.busy=false}return}
  if(!car||!link||link.N!==N||!AIPLAY[car.id])return;
  B.busy=true;try{await AIPLAY[car.id](B,link)}finally{B.busy=false}
 }
