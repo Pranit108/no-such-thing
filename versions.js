@@ -1,7 +1,7 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
-"4.41",
+"4.42",
 "2026-12-28",
 "Play No Such Thing with strangers",
 [
@@ -10,6 +10,17 @@ const VERSIONS=[
 "If nobody comes, an AI player joins, like in the other games",
 "You will also find No Such Thing in the Stranger tab, in Any game, and in Change game after a match with a stranger",
 "Solo ride is no longer on the No Such Thing page. It is still in More games, under Alone"
+]
+],
+[
+"4.41",
+"2026-12-28",
+"Add friends during a game",
+[
+"You can now add a friend while you play. Tap the friends button at the top, then Add friend",
+"It works in every online game for two, and in parties too",
+"The other player gets a short message, and the game does not stop. They can answer now or later",
+"A small plus on the friends button shows that you can add somebody"
 ]
 ],
 [

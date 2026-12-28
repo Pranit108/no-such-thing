@@ -1,11 +1,11 @@
 /* ---------- friends ---------- */
-/* Two players who both say yes after a match become friends. There are no accounts: every browser has its own pair of keys (ECDH).
+/* Two players who both say yes, during a game or after it, become friends. There are no accounts: every browser has its own pair of keys (ECDH).
    Two friends work out one shared key that is never sent, so nobody else can read what they send or pretend to be one of them.
    Everyone has an inbox on the same public relays as the matches. A friend leaves one note there, always the newest one:
    name, character, whether they are on, and the messages the other side has not confirmed yet. The relay holds it while the other is away */
 const FBOX="nosuchthing/f1/",FMAX=50,FHOLD=30,FAWAY=75000;
-const F0={me:null,list:[],asked:[],reqs:[],block:[],seq:0};
-const frLoad=()=>{const o=store("nst-friends"),F=Object.assign({},F0,o&&typeof o=="object"&&!Array.isArray(o)?o:{});for(const k of["list","asked","reqs","block"])F[k]=(Array.isArray(F[k])?F[k]:[]).filter(x=>x&&typeof x=="object");F.seq=+F.seq||0;return F};
+const F0={me:null,list:[],asked:[],reqs:[],block:[],no:[],seq:0};
+const frLoad=()=>{const o=store("nst-friends"),F=Object.assign({},F0,o&&typeof o=="object"&&!Array.isArray(o)?o:{});for(const k of["list","asked","reqs","block","no"])F[k]=(Array.isArray(F[k])?F[k]:[]).filter(x=>x&&typeof x=="object");F.seq=+F.seq||0;return F};
 let F=frLoad(),fnet=null,frFor=null,frPage=null;
 const frSave=()=>store("nst-friends",F),frOf=k=>F.list.find(x=>x.k===k),frSeen=new Map,frKeys=new Map,frLost=new Map,frShown=new Set;
 const okKey=k=>typeof k=="string"&&/^[A-Za-z0-9+/]{87}=$/.test(k),okTok=s=>typeof s=="string"&&/^[a-z2-9]{16}$/.test(s);
@@ -83,19 +83,52 @@ function frNote(k,o,live){
 }
 
 /* --- asking, saying yes, saying no --- */
-/* the request goes through the match itself, with a one-time word that the answer is locked with */
-async function frAskFor(N){
+/* the people in this match or party who are not friends yet. can: their game is new enough to get a request */
+function frMates(){
+ const L=[],N=net,P=pty;
+ if(N&&N.peer&&!N.bot)L.push({id:N.peer.id,n:N.peer.n,f:N.peer.f,lk:N.peer.lk,can:!!N.peer.fv,sent:!!N.fq,ask:()=>frAskFor(N)});
+ else if(P&&P.in&&P.S)for(const u of P.S.list){const h=P.hear[u],p=P.S.pl[u];if(u!==P.u&&!isAI(u)&&h&&!h.bye&&p)L.push({id:h.id,n:p.n,f:p.f,lk:p.lk,can:!!h.fk,sent:!!P.fq?.[u],ask:()=>frAskIn(P,u)})}
+ return L.filter(m=>m.can&&!F.list.some(x=>x.id===m.id));
+}
+/* a new request, with a one-time word that the answer is locked with. Or a yes, if they have asked me already */
+async function frNew(p,still){
  if(F.list.length>=FMAX)return toast(`You have ${FMAX} friends. Remove one first.`,4);
- const me=await frMe();if(net!==N||!N.peer||N.fq)return;const r=F.reqs.find(r=>r.id===N.peer.id);if(r)return frAccept(r);
- N.fq={k:me.k,tk:code(),a:frStamp()};F.asked=[...F.asked.filter(x=>now()-x.at<2592e6),{tk:N.fq.tk,n:N.peer.n,f:N.peer.f,id:N.peer.id,at:now()}].slice(-30);F.block=F.block.filter(b=>b.id!==N.peer.id);frSave();frOn();keep(N);beat(N);share(N);frRow();
+ const me=await frMe();if(!still())return;const r=F.reqs.find(r=>r.id===p.id);if(r)return frAccept(r);
+ const q={k:me.k,tk:code(),a:frStamp()};F.asked=[...F.asked.filter(x=>now()-x.at<2592e6),{tk:q.tk,n:p.n,f:p.f,id:p.id,at:now()}].slice(-30);F.block=F.block.filter(b=>b.id!==p.id);frSave();frOn();return q;
+}
+/* in a match the request goes through the match itself */
+async function frAskFor(N){const q=await frNew(N.peer,()=>net===N&&N.peer&&!N.fq);if(!q)return;N.fq=q;keep(N);beat(N);share(N);frRow();frDraw()}
+/* everybody in a party can read what is sent there, so a request is locked for one player, with a key each phone makes for this party */
+async function frAskIn(P,u){
+ const h=P.hear[u],s=P.S?.pl[u];if(!h||!s)return;const q=await frNew({n:s.n,f:s.f,id:h.id},()=>pty===P&&!P.fq?.[u]);if(!q)return;
+ (P.fq??={})[u]=q;frDraw();await frLock(P,u);pBeat(P);
+}
+async function frPtyKey(P){const p=await crypto.subtle.generateKey(EC,false,["deriveBits"]);P.fkS=p.privateKey;P.fk=b64(new Uint8Array(await crypto.subtle.exportKey("raw",p.publicKey)));if(pty===P)pBeat(P)}
+const frPtyAes=async(P,k)=>aesOf("nst party ask "+hex(new Uint8Array(await crypto.subtle.deriveBits({name:"ECDH",public:await crypto.subtle.importKey("raw",un64(k),EC,false,[])},P.fkS,256))));
+async function frLock(P,u){
+ const q=P.fq?.[u],k=P.hear[u]?.fk;if(!q||!k||!P.fkS||P.fqS?.[u]?.to===k)return;
+ try{const s=b64(await seal_(await frPtyAes(P,k),q));(P.fqS??={})[u]={to:k,s}}catch{}
+}
+/* the locked requests that go out with everything else I say in the party */
+const frOut=P=>{const o={};for(const u in P.fqS||{})if(P.S?.pl[u]&&!F.list.some(x=>x.id===P.hear[u]?.id))o[u]=P.fqS[u].s;return o};
+/* called for everything another player sends in a party */
+async function frPtyHear(P,u,o){
+ const h=P.hear[u];frLock(P,u);const s=o.q&&typeof o.q=="object"&&Object.hasOwn(o.q,P.u)?o.q[P.u]:null;
+ if(typeof s!="string"||s.length>900||!h.fk||!P.fkS||!P.in)return;const id=h.fk+s;P.fqGot??=new Set;if(P.fqGot.has(id))return;P.fqGot.add(id);
+ let q;try{q=await open_(await frPtyAes(P,h.fk),un64(s))}catch{return}
+ const p=P.S?.pl[u];if(pty===P&&!isAI(u))frGot(q,{n:p?.n||h.n||"Player",f:p?p.f:h.f,id:h.id},!!P.fq?.[u]);
 }
 /* called for everything the other page in a match sends */
 function frPeer(N,o){
  const q=o.fq;N.peer.fv=!!o.fv;if(N.peer.fv!==N.fv_){N.fv_=N.peer.fv;frRow()}
- if(!q||!okKey(q.k)||!okTok(q.tk)||N.fqSeen===q.tk||q.k===F.me?.k)return;N.fqSeen=q.tk;
- if(F.block.some(b=>b.k===q.k||b.id===N.peer.id)||frOf(q.k))return;
- const r={k:q.k,tk:q.tk,a:+q.a||0,n:N.peer.n,f:N.peer.f,id:N.peer.id,at:now()};
- if(N.fq)return frAccept(r);F.reqs=[...F.reqs.filter(x=>x.k!==q.k),r].slice(-30);frSave();frDraw();frRow();frAsk();
+ if(q&&N.fqSeen!==q.tk){N.fqSeen=q.tk;frGot(q,N.peer,!!N.fq)}
+}
+/* a request from p. asked: I have asked them too, so that is a yes */
+function frGot(q,p,asked){
+ if(!q||!okKey(q.k)||!okTok(q.tk)||q.k===F.me?.k||F.no.some(x=>x.tk===q.tk))return;
+ if(F.block.some(b=>b.k===q.k||b.id===p.id)||frOf(q.k))return;
+ const r={k:q.k,tk:q.tk,a:+q.a||0,n:p.n,f:p.f,id:p.id,at:now()};
+ if(asked)return frAccept(r);F.reqs=[...F.reqs.filter(x=>x.k!==q.k),r].slice(-30);frSave();frDraw();frRow();frAsk();
 }
 function frAdd(k,n,f,id,a){
  if(!frOf(k)&&F.list.length<FMAX)F.list.push({k,n:tidy(n,12)||"Friend",f:cl(f|0,0,CH.length-1),id:tidy(id,16),at:+a||0,in:0,out:[],talk:[],un:0,since:now()});
@@ -116,11 +149,11 @@ async function frYes(slot,p){
  for(const q of[...F.asked]){if(hex((await digest("nst yes "+q.tk)).slice(0,10))!==slot)continue;
   let o;try{o=await open_(await aesOf("nst ask "+q.tk),p)}catch{return}if(!okKey(o.k)||o.k===F.me.k||!F.asked.some(x=>x.tk===q.tk))return;
   F.asked=F.asked.filter(x=>x.tk!==q.tk);const had=!!frOf(o.k);frAdd(o.k,o.n,o.f,o.id,o.a);
-  if(!had&&frOf(o.k)){const m=`${frOf(o.k).n} said yes. You are friends now.`;if(frFree()&&!$("sheet").open)toast(m,5);$("live").textContent=m;[659,784,988].forEach((f,i)=>tone(f,.12,.1,"triangle",i*.08))}
+  if(!had&&frOf(o.k)){const m=`${frOf(o.k).n} said yes. You are friends now.`;if(!cine&&!$("sheet").open)toast(m,5);$("live").textContent=m;[659,784,988].forEach((f,i)=>tone(f,.12,.1,"triangle",i*.08))}
   frDraw();return frRow()}
 }
 /* they are not told */
-function frNo(r,block){F.reqs=F.reqs.filter(x=>x.k!==r.k);if(block)frBan(r);frSave();frCard();frDraw();frRow()}
+function frNo(r,block){F.reqs=F.reqs.filter(x=>x.k!==r.k);F.no=[...F.no,{tk:r.tk}].slice(-40);if(block)frBan(r);frSave();frCard();frDraw();frRow()}
 const frBan=x=>F.block=[...F.block.filter(b=>b.k!==x.k),{k:x.k,id:x.id,n:x.n,f:x.f}].slice(-200);
 async function frDrop(k,block){
  const x=frOf(k);if(!x)return;await frSend(k,{gone:1,out:[],inv:null,pin:null,on:0},true);F.list=F.list.filter(y=>y.k!==k);if(block)frBan(x);frSeen.delete(k);frSave();frList();frDraw();frRow();
@@ -142,8 +175,12 @@ function frRow(){
 
 /* --- the small card at the top: a request or an invite --- */
 function frCard(){$("fcard").hidden=true;$("fcard").dataset.k=""}
+const frTold=new Set;
 function frAsk(){
- frClose();const at=pIn()&&pty.in?pty.key:"";if(at!==frAt){if(frAt!==null)for(const x of F.list)if(frUp(x.k))frSend(x.k);frAt=at;frParty().then(frDraw)}
+ frClose();frDraw();
+ /* in a game a request is only a short line at the top. The button keeps its number until it is answered */
+ if(!frFree()&&!cine&&!tutOn&&!$("sheet").open){const r=F.reqs.find(r=>!frTold.has(r.tk)&&now()-r.at<6e5);if(r){frTold.add(r.tk);const m=`${r.n} wants to be your friend. Tap the friends button to answer.`;toast(m,5);$("live").textContent=m;tone(660,.1,.08)}}
+const at=pIn()&&pty.in?pty.key:"";if(at!==frAt){if(frAt!==null)for(const x of F.list)if(frUp(x.k))frSend(x.k);frAt=at;frParty().then(frDraw)}
  const C=$("fcard");let on=null;
  for(const x of F.list){const v=frUp(x.k)&&!frHere(x.k)&&frSeen.get(x.k).inv;if(v&&!frShown.has(v.key)){on={k:v.key,x,t:`${x.n} invites you to ${frWhat(v)}.`,yes:["Join",()=>frJoin(x.k)],no:["Not now",()=>frShown.add(v.key)]};break}}
  if(!on){const r=F.reqs.find(r=>!frShown.has(r.tk)&&!(net&&net.over&&net.peer?.id===r.id));if(r)on={k:r.tk,x:r,t:`${r.n} wants to be your friend.`,yes:["Accept",()=>{frShown.add(r.tk);frAccept(r)}],no:["Decline",()=>{frShown.add(r.tk);frNo(r)}]}}
@@ -158,7 +195,7 @@ function frInvite(k){if(frRoom())return frCall(k);if($("sheet").open)$("sheet").
 
 /* --- the friends page --- */
 const frState=x=>{const v=frUp(x.k)&&frSeen.get(x.k);return!v?"Offline":frHere(x.k)?"In your party":v.inv?"Invites you to "+frWhat(v.inv):v.on==2?"Online, in a game":"Online"};
-function frButton(){const b=$("friB"),n=frCount(),u=F.list.filter(x=>frUp(x.k)).length,d=b.querySelector("i"),l=b.querySelector("b");d.hidden=!n;d.textContent=n>9?"9+":n;l.hidden=!u;l.textContent=u;$("game").classList.toggle("hasfr",!!(F.list.length||F.reqs.length));b.setAttribute("aria-label",`Friends. ${u} online${n?`, ${n} new`:""}`)}
+function frButton(){const b=$("friB"),n=frCount(),mt=frMates(),add=mt.find(m=>!m.sent),u=F.list.filter(x=>frUp(x.k)).length,d=b.querySelector("i"),l=b.querySelector("b");d.hidden=!n&&!add;d.className=n?"":"add";d.textContent=n>9?"9+":n||"+";l.hidden=!u;l.textContent=u;$("game").classList.toggle("hasfr",!!(F.list.length||F.reqs.length||mt.length));b.setAttribute("aria-label",`Friends. ${u} online${n?`, ${n} new`:""}${add?". You can add "+add.n:""}`)}
 /* the row of friends on the pages where a link is made (before) and shown (after). before: a tap chooses them, and the invite goes out with the link */
 function frStrip(before){const d=el("div");d.id="frpick";d.dataset.b=before?1:"";setTimeout(frPick);return d}
 function frPick(){
@@ -193,13 +230,14 @@ function frNow(first){
 }
 function frList(){frPage="list";sheet("Friends").append(el("div","fr_","",Object.assign(el("div"),{id:"frlist"})));frGame();frFill()}
 function frFill(){
- const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),play=frPlaying(),room=frRoom(),key=JSON.stringify([play,room?.key,[...frGuests.who],F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.fl,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
+ const D=$("frlist"),L=[...F.list].sort((a,b)=>frUp(b.k)-frUp(a.k)||(b.un|0)-(a.un|0)||a.n.localeCompare(b.n)),play=frPlaying(),room=frRoom(),mt=frMates().filter(m=>!F.reqs.some(r=>r.id===m.id)),key=JSON.stringify([play,mt.map(m=>[m.id,m.n,m.f,m.lk,m.sent]),room?.key,[...frGuests.who],F.reqs.map(r=>r.k),F.block.map(b=>b.k),L.map(x=>[x.k,x.n,x.f,x.lk,x.fl,x.un,frState(x)])]);if(D.dataset.k===key)return;D.dataset.k=key;D.replaceChildren();
  const btn=(t,c,f,l)=>{const b=el("button",c,t);if(l)b.setAttribute("aria-label",l);b.onclick=()=>{tone(520,.06,.1);f()};return b};
  if(F.reqs.length){D.append(el("h3","","Friend requests"));for(const r of F.reqs)D.append(el("div","frq","",face_(r.f),el("span","",r.n),btn("Accept","yes",()=>frAccept(r)),btn("Decline","",()=>frNo(r)),btn("Block","",()=>frNo(r,true))))}
+ if(mt.length){D.append(el("h3","","Playing with you now"));for(const m of mt){const b=btn(m.sent?"Request sent":"Add friend",m.sent?"":"yes",()=>{b.disabled=true;m.ask()},m.sent?"":`Add ${m.n} as a friend`);b.disabled=m.sent;D.append(el("div","frq","",face_(m.f,"",m.lk),el("span","",m.n),b))}}
  if(L.length){D.append(el("h3","",`Your friends (${L.length})`));
   for(const x of L){const up=frUp(x.k),v=up&&frSeen.get(x.k).inv,b=btn(null,"frm",()=>frChat(x.k),`${x.n}, ${frState(x)}. Open chat`);b.append(face_(x.f,up?"on":"",x.lk),el("span","","",el("b","",x.n+" ",flag(x.fl)),el("small",up?"on":"",frState(x))));if(x.un)b.append(el("i","",x.un>9?"9+":x.un));
    D.append(el("div","frq","",b,v&&!play?btn("Join","yes",()=>frJoin(x.k)):frInv(x.k)?btn("Invited","",()=>frChat(x.k)):up&&(room||!play)&&!frHere(x.k)?btn("Invite","yes",()=>frInvite(x.k),"Invite "+x.n):btn("Chat","",()=>frChat(x.k),"Chat with "+x.n)))}}
- else D.append(el("p","lead","You have no friends here yet."),el("ol","steps","",el("li","","Play an online match, with a friend or a stranger."),el("li","","When it ends, tap Add as a friend."),el("li","","When they accept, you can chat and invite each other to games.")));
+ else D.append(el("p","lead","You have no friends here yet."),el("ol","steps","",el("li","","Play an online match or a party."),el("li","","During the game, tap the friends button, then Add friend."),el("li","","When they accept, you can chat and invite each other to games.")));
  if(play&&!room&&L.length)D.append(el("p","note","You can invite or join a friend when your game ends."));
  D.append(el("p","note","Friends can see your name and when you are online. Your friends are saved in this browser. To take them to a new phone, use the code on your player card."));
  if(F.block.length){const d=el("details","move","",el("summary","",`Blocked (${F.block.length})`));for(const b of F.block)d.append(el("div","frq","",face_(b.f|0),el("span","",b.n),btn("Unblock","",()=>{F.block=F.block.filter(x=>x.k!==b.k);frSave();frFill()})));D.append(d)}
