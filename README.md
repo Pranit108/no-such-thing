@@ -4,7 +4,7 @@ A bluffing game on a night train, for two people or a party of eight. Tell a tru
 
 Play: https://nosuchthing.vercel.app/
 
-Current version: 4.44. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
+Current version: 4.45. Every update is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Modes
 
@@ -87,7 +87,7 @@ There is no build step. Everything is plain HTML, CSS and JavaScript.
 | `scenery.js` | The places outside the window and how they change |
 | `music.js` | The band, played live by the browser. No audio files |
 | `tune-menu.js` | The main menu music, Full Steam and Midnight to Mumbai |
-| `tune-ride.js` | The ticking-clock music for No Such Thing matches |
+| `tune-ride.js` | Plays the two recorded tracks in `music/` while you play, and says which game gets which. Made with VSCO 2 Community Edition samples (CC0) |
 | `duel.js` | Menus, turns, points and the computer rivals |
 | `pro.js` | Pro mode: its menu, the box for typing a story, and the ready-made lies |
 | `net.js` | Invite links and the live online match |

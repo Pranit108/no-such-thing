@@ -1,6 +1,16 @@
 /* ---------- every version so far. Made from versions.json by build.py ---------- */
 const VERSIONS=[
 [
+"4.45",
+"2027-01-01",
+"Two bangers",
+[
+"The ticking clock music is gone. Two new tracks take its place, with real strings, horns, timpani and piano",
+"Undercover, a spy tune, plays in No Such Thing, Pro mode, parties and the practice round",
+"The Palace Job, a heist tune with big drums, plays in Secret Country and Next Station"
+]
+],
+[
 "4.44",
 "2026-12-28",
 "A calmer chat, notes and time to talk",

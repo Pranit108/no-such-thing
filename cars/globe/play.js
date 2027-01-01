@@ -204,7 +204,7 @@ let pa=null;
 carriage({id:"globe",ready:[ROUNDS+" rounds",SECS,SECS],no:10,name:"Secret Country",genre:"A race on the globe",line:"Find the secret country on the globe. Each guess shows how close you are. Be the first to find it.",
  theme:{paper:"#eef6fb",paper2:"#ffffff",ink:"#10243e",hot:"#c22a35",cool:"#0b5f8a",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[4],{mood:"think"}),actor(CH[10],{mood:"glad"})];night(g);if(!S){V.z=1;V.goal=null;V.spin=true;move_(dt);const q=place(),C={ind:0,chn:900,pak:0,irn:700,sau:2100,rus:1500,egy:3400,fra:5200,bra:9000,idn:2600,usa:8000,aus:5000};ball(g,q,id=>id in C?heat(C[id]):"","poster")}const x=min(HW*.62,230);pa.forEach((a,k)=>{a.step(dt);a.draw(g,k?x:-x,2,min(.62,H/520))})},
- music:RIDE_TUNE,frame:frame_,start,end(){shut();P_.clear();S=null},
+ music:CHASE_TUNE,frame:frame_,start,end(){shut();P_.clear();S=null},
  versus:{dare:"We both look for the same secret country on the globe. Play me at Secret Country:",rounds:false,clean:clean_,start:startNet_,sync,signal:heard}});
 Globe.peek=()=>S;
 })()}

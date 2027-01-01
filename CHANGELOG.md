@@ -2,6 +2,14 @@
 
 Every update of No Such Thing, newest first. The first number changes for a big update, the second for new features, the third for fixes.
 
+## 4.45: Two bangers
+
+2027-01-01
+
+- The ticking clock music is gone. Two new tracks take its place, with real strings, horns, timpani and piano
+- Undercover, a spy tune, plays in No Such Thing, Pro mode, parties and the practice round
+- The Palace Job, a heist tune with big drums, plays in Secret Country and Next Station
+
 ## 4.44: A calmer chat, notes and time to talk
 
 2026-12-28

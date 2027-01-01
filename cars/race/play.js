@@ -221,7 +221,7 @@ let pa=null;
 carriage({id:"race",ready:[LONG+" races",SECS,SECS],no:9,name:"Next Station",genre:"A race by links",line:"You start on one page and race to another. Tap the links in the text to get there first.",
  theme:{paper:"#fff3cf",paper2:"#fffaf0",ink:"#10243e",hot:"#d3294c",cool:"#0d7672",good:"#8ff0cb"},
  poster(g,dt){pa=pa||[actor(CH[7],{mood:"think"}),actor(CH[9],{mood:"glad"})];set(g);const x=min(HW*.48,190);pa.forEach((a,k)=>{a.step(dt);a.draw(g,k?x:-x,-6,min(.9,H/380))});fill(g,"#6d7686",g=>g.rect(-HW-20,-8,HW*2+40,2000));sign(g,"Next Station")},
- music:RIDE_TUNE,frame:frame_,start,end(){shut();S=null},key:e=>!!pg,
+ music:CHASE_TUNE,frame:frame_,start,end(){shut();S=null},key:e=>!!pg,
  versus:{dare:"Race me from one page to another, using only the links. Play me at Next Station:",rounds:false,clean:clean_,start:startNet_,sync,signal:heard}});
 Race.peek=()=>S;
 })()}
